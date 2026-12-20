@@ -24,6 +24,7 @@ const clientOrigin = new URL(myEnv.CLIENT_URL).origin;
 app.use(
     cors({
         credentials: false,
+        maxAge: 86400,
         origin: (origin, callback) => callback(null, !origin || origin === clientOrigin),
     }),
 );

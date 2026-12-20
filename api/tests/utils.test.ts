@@ -170,7 +170,7 @@ describe("cache de upload", () => {
     test("migra stream grande para disco e remove temporário", async () => {
         const key = `large-${crypto.randomUUID()}`;
         const stream = cacheService.getStream(key, ".bin");
-        stream.write(Buffer.alloc(1024 * 1024 + 1, 1));
+        stream.write(Buffer.alloc(5 * 1024 * 1024 + 1, 1));
         stream.end(Buffer.from("tail"));
         await new Promise<void>((resolve, reject) => stream.on("finish", resolve).on("error", reject));
         const item = cacheService.getCacheItem(key)!;
@@ -190,7 +190,7 @@ describe("cache de upload", () => {
 
         const diskKey = `error-disk-${crypto.randomUUID()}`;
         const diskStream = cacheService.getStream(diskKey, ".bin");
-        diskStream.end(Buffer.alloc(1024 * 1024 + 1));
+        diskStream.end(Buffer.alloc(5 * 1024 * 1024 + 1));
         await new Promise<void>((resolve, reject) => diskStream.on("finish", resolve).on("error", reject));
         const filePath = cacheService.getCacheItem(diskKey)?.filePath;
         expect(filePath).toBeTruthy();
