@@ -30,6 +30,9 @@ model Upload {
 
   accessDates DateTime[] @default([])
   createdAt   DateTime   @default(now())
+
+  @@index([userId])
+  @@index([albumId])
 }
 
 model ApiKey {
@@ -58,6 +61,8 @@ model Album {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }
 
 enum UserRole {

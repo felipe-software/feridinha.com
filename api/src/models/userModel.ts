@@ -1,8 +1,6 @@
 import type { Prisma } from "@prisma/client";
 
 export const AUTHENTICATED_USER_INCLUDE = {
-    albums: true,
-    uploads: true,
     achievements: true,
     oauthAccounts: {
         select: {
