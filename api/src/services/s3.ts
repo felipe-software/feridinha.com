@@ -15,9 +15,9 @@ const uploadFile = async ({ from, to, isAbsolute = false }: { from: string; to: 
     const fileWithPath = isAbsolute ? from : fileUtils.getUploadFilePath(from);
     const file = bun.file(fileWithPath);
 
-    const result = await s3Client.write(to, file, { acl: "public-read" });
+    await s3Client.write(to, file, { acl: "public-read" });
 
-    return result === 0;
+    return true;
 };
 
 const deleteFile = async ({ from }: { from: string }) => {
