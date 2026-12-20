@@ -592,7 +592,11 @@ const unlinkAccount: RequestHandler = async (req, res) => {
 const validateLogin: RequestHandler = async (req, res) => {
     const user = req.session.user!;
     await achievements.handleUpdate(user, { context: "login" });
-    const allAchievements = await database.achievement.findMany({});
+    const [allAchievements, albums, uploads] = await Promise.all([
+        database.achievement.findMany({}),
+        database.album.findMany({ where: { userId: user.id } }),
+        database.upload.findMany({ where: { userId: user.id } }),
+    ]);
     const userAchievementsIds = user.achievements.map((achievement) => achievement.id);
     const resultAchievements = allAchievements
         .map((achievement) => {
@@ -611,8 +615,8 @@ const validateLogin: RequestHandler = async (req, res) => {
         color: user.color,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
-        albums: user.albums,
-        uploads: user.uploads,
+        albums,
+        uploads,
         uploadCount: user.uploadCount,
         moderatedCommunities: user.moderatedCommunities,
         achievements: resultAchievements,

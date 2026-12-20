@@ -43,6 +43,7 @@ export default async function RootLayout({ children, params }: LocaleLayoutProps
         <ViewTransitions>
             <html lang={locale}>
                 <head>
+                    <link rel="preconnect" href={process.env.NEXT_PUBLIC_API_URL} crossOrigin="anonymous" />
                     <script
                         type="application/ld+json"
                         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
