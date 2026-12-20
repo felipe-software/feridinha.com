@@ -1,6 +1,7 @@
 import { ButtonIcon } from "@/components/ButtonIcon"
 import { getFileType } from "@/components/FilePreviewGrid"
 
+import useMediaUrl from "@/hooks/useMediaUrl"
 import { cdnUrl, formatFileSize } from "@/utils"
 import { useTranslations } from "next-intl"
 import { useInView } from "motion/react"
@@ -60,7 +61,7 @@ export const FileUploadRenderer = ({
     upload,
     skipLazy,
 }: {
-    upload: { name: string; mimeType: string }
+    upload: { name: string; mimeType: string; createdAt?: string }
     skipLazy?: boolean
 }) => {
     const [hasLoaded, setHasLoaded] = useState(false)
@@ -69,11 +70,12 @@ export const FileUploadRenderer = ({
 
     const invalidType = type === "invalid"
     const url = `${cdnUrl}/${upload.name}`
+    const mediaUrl = useMediaUrl(upload)
     return (
         <>
             {type === "image" && (
                 <img
-                    src={url}
+                    src={mediaUrl}
                     alt={upload.name}
                     className="preview"
                     draggable={false}
@@ -89,7 +91,7 @@ export const FileUploadRenderer = ({
 
             {type === "video" && (
                 <video
-                    src={url}
+                    src={mediaUrl}
                     controls={true}
                     className="preview"
                     autoPlay={false}
@@ -99,7 +101,7 @@ export const FileUploadRenderer = ({
 
             {type === "audio" && (
                 <audio
-                    src={url}
+                    src={mediaUrl}
                     controls={true}
                     className="preview"
                     autoPlay={false}
@@ -128,7 +130,12 @@ export const FilePreview = ({
     shouldHideData,
     ...props
 }: {
-    upload: { name: string; mimeType: string; size?: number }
+    upload: {
+        name: string
+        mimeType: string
+        size?: number
+        createdAt?: string
+    }
     autoplay?: boolean
     imageProps?: ImgProps
     videoProps?: VideoProps
@@ -144,6 +151,7 @@ export const FilePreview = ({
 
     const invalidType = type === "invalid"
     const url = `${cdnUrl}/${upload.name}`
+    const mediaUrl = useMediaUrl(upload)
 
     useEffect(() => {
         if (!isInView) return
@@ -169,7 +177,7 @@ export const FilePreview = ({
         >
             {type === "image" && (
                 <img
-                    src={url}
+                    src={mediaUrl}
                     alt={upload.name}
                     className="preview"
                     draggable={false}
@@ -186,7 +194,7 @@ export const FilePreview = ({
 
             {type === "video" && (
                 <video
-                    src={url}
+                    src={mediaUrl}
                     controls={true}
                     className="preview"
                     autoPlay={autoplay}
@@ -197,7 +205,7 @@ export const FilePreview = ({
 
             {type === "audio" && (
                 <audio
-                    src={url}
+                    src={mediaUrl}
                     controls={true}
                     className="preview"
                     autoPlay={autoplay}

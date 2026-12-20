@@ -3,6 +3,7 @@
 import Loading from "@/components/Loading"
 import { useAlbumQuery } from "@/hooks/useAlbumQuery"
 import { PageContainer } from "@/components/dashboard/styles"
+import useMediaUrl from "@/hooks/useMediaUrl"
 import { cdnUrl, formatFileSize } from "@/utils"
 import { motion } from "motion/react"
 import { useLocale, useTranslations } from "next-intl"
@@ -103,6 +104,7 @@ const Container = styled(PageContainer)`
 
 const AlbumItem = ({ upload }: { upload: Upload }) => {
     const type = getFileType(upload.mimeType)
+    const mediaUrl = useMediaUrl(upload)
     const t = useTranslations("Album")
 
     return (
@@ -119,7 +121,7 @@ const AlbumItem = ({ upload }: { upload: Upload }) => {
             {type === "image" && (
                 <div className="preview-wrapper">
                     <img
-                        src={`${cdnUrl}/${upload.name}`}
+                        src={mediaUrl}
                         alt={upload.name}
                         className="preview"
                     />
@@ -129,7 +131,7 @@ const AlbumItem = ({ upload }: { upload: Upload }) => {
             {type === "video" && (
                 <div className="preview-wrapper">
                     <video
-                        src={`${cdnUrl}/${upload.name}`}
+                        src={mediaUrl}
                         controls={true}
                         className="preview"
                     />
