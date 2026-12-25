@@ -4,8 +4,8 @@ import fileUtils from "@/utils/file";
 import tmpUtils from "@/utils/tmp";
 import type { RedditParsed } from "@/validations/externalPostParsed";
 import { myEnv } from "@/config/env";
-import { PLATFORM_MEDIA_HOSTS, PROXY_DOMAINS } from "@/services/external-post/constants";
-import { safeFetchExternal } from "@/services/external-post/safeFetchExternal";
+import { INSTAGRAM_VIDEO_FALLBACK_URL, PLATFORM_MEDIA_HOSTS, PROXY_DOMAINS } from "@/services/external-post/constants";
+import { SafeFetchError, safeFetchExternal } from "@/services/external-post/safeFetchExternal";
 
 const MAX_BYTES = 100 * 1024 * 1024;
 
@@ -86,24 +86,41 @@ export interface ExternalMediaDownload {
     size: number;
 }
 
+const toInstagramFallbackUrl = (contentUrl: string): string | null => {
+    const shortcode = new URL(contentUrl).pathname.match(/^\/videos\/([\w-]+)\/1$/)?.[1];
+    return shortcode ? `${INSTAGRAM_VIDEO_FALLBACK_URL}/${shortcode}` : null;
+};
+
 export async function downloadExternalMedia(
     parsed: RedditParsed,
     platform: keyof typeof PROXY_DOMAINS,
     maxBytes = MAX_BYTES,
     fetcher: typeof safeFetchExternal = safeFetchExternal,
 ): Promise<ExternalMediaDownload> {
-    const result = await fetcher(parsed.contentUrl, {
-        hostPolicy: { mode: "initial-only", hosts: PLATFORM_MEDIA_HOSTS[platform] },
-        maxBytes,
-    });
-    const mediaType = resolveExternalMediaType(result.contentType, result.contentDisposition, result.finalUrl);
+    const download = async (url: string): Promise<ExternalMediaDownload> => {
+        const result = await fetcher(url, {
+            hostPolicy: { mode: "initial-only", hosts: PLATFORM_MEDIA_HOSTS[platform] },
+            maxBytes,
+        });
+        const mediaType = resolveExternalMediaType(result.contentType, result.contentDisposition, result.finalUrl);
 
-    return {
-        body: result.body,
-        contentType: mediaType.contentType,
-        extension: mediaType.extension,
-        size: result.body.byteLength,
+        return {
+            body: result.body,
+            contentType: mediaType.contentType,
+            extension: mediaType.extension,
+            size: result.body.byteLength,
+        };
     };
+
+    const media = await download(parsed.contentUrl);
+    const isThumbnailInsteadOfVideo =
+        platform === "instagram" && parsed.contentType === "VIDEO" && media.contentType.startsWith("image/");
+    if (!isThumbnailInsteadOfVideo) return media;
+
+    const fallbackUrl = toInstagramFallbackUrl(parsed.contentUrl);
+    const fallbackMedia = fallbackUrl ? await download(fallbackUrl) : null;
+    if (!fallbackMedia?.contentType.startsWith("video/")) throw new SafeFetchError("video_unavailable");
+    return fallbackMedia;
 }
 
 export async function uploadExternalPost(

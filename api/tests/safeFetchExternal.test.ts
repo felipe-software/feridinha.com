@@ -251,6 +251,7 @@ describe("safeFetchExternal", () => {
                         "oginstagram.com",
                         "eeinstagram.com",
                         "uuinstagram.com",
+                        "hhinstagram.com",
                     ],
                 });
                 expect(options.maxBytes).toBe(15 * 1024 * 1024);
@@ -280,6 +281,7 @@ describe("safeFetchExternal", () => {
                         "oginstagram.com",
                         "eeinstagram.com",
                         "uuinstagram.com",
+                        "hhinstagram.com",
                     ],
                 });
                 expect(options.maxBytes).toBe(15 * 1024 * 1024);
@@ -319,6 +321,50 @@ describe("safeFetchExternal", () => {
             );
 
             expect(media).toMatchObject({ extension: "mp4", contentType: "video/mp4", size: 5 });
+        },
+    );
+
+    test("regressão Instagram busca o MP4 no fallback quando o proxy devolve a capa do vídeo", async () => {
+        const requestedUrls: string[] = [];
+        const media = await downloadExternalMedia(
+            { contentUrl: "https://www.uuinstagram.com/videos/DhXUMSHNvIq/1", contentType: "VIDEO" },
+            "instagram",
+            15 * 1024 * 1024,
+            (async (url: string) => {
+                requestedUrls.push(url);
+                const isFallback = new URL(url).hostname === "hhinstagram.com";
+                return {
+                    body: Buffer.from(isFallback ? "video" : "thumbnail"),
+                    contentType: isFallback ? "video/mp4" : "image/jpeg",
+                    contentDisposition: null,
+                    finalUrl: new URL(url),
+                };
+            }) as never,
+        );
+
+        expect(requestedUrls).toEqual([
+            "https://www.uuinstagram.com/videos/DhXUMSHNvIq/1",
+            "https://hhinstagram.com/proxy/video/DhXUMSHNvIq",
+        ]);
+        expect(media).toMatchObject({ extension: "mp4", contentType: "video/mp4", size: 5 });
+    });
+
+    test.each(["/videos/DhXUMSHNvIq/1", "/videos/DhXUMSHNvIq/2"])(
+        "Instagram rejeita a capa no lugar do vídeo em %s quando não há MP4",
+        async (path) => {
+            await expect(
+                downloadExternalMedia(
+                    { contentUrl: `https://www.uuinstagram.com${path}`, contentType: "VIDEO" },
+                    "instagram",
+                    15 * 1024 * 1024,
+                    (async (url: string) => ({
+                        body: Buffer.from("thumbnail"),
+                        contentType: "image/jpeg",
+                        contentDisposition: null,
+                        finalUrl: new URL(url),
+                    })) as never,
+                ),
+            ).rejects.toThrow("video_unavailable");
         },
     );
 
