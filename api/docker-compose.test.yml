@@ -10,6 +10,11 @@ services:
             - "32054:5432"
         tmpfs:
             - /var/lib/postgresql/data
+        healthcheck:
+            test: "pg_isready -h localhost -U postgres -d test"
+            interval: 1s
+            timeout: 1s
+            retries: 30
 
     minio:
         image: cgr.dev/chainguard/minio:latest

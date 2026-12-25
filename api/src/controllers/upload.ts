@@ -11,7 +11,7 @@ import { s3Service } from "@/services/s3";
 import fileUtils from "@/utils/file";
 import { tryP } from "@/utils/promises";
 import uploadUtils, { UploadErrorType, UploadNameResult } from "@/utils/upload";
-import { DeleteCodeVersion, Upload, UserRole } from "@prisma/client";
+import { DeleteCodeVersion, MuralPostOrigin, Upload, UserRole } from "@prisma/client";
 import crypto from "crypto";
 import { Request, RequestHandler } from "express";
 import formidable, { Fields, File, Files } from "formidable";
@@ -41,6 +41,8 @@ export const saveUserUploadAndAchievements =
         mimeType,
         userAgent,
         deleteCode,
+        origin,
+        originRawUrl,
     }: {
         user?: Required<Request["session"]["user"]>;
         uploadName: UploadNameResult;
@@ -48,6 +50,8 @@ export const saveUserUploadAndAchievements =
         mimeType?: string;
         userAgent?: string;
         deleteCode: string;
+        origin?: MuralPostOrigin;
+        originRawUrl?: string;
     }) =>
     async () => {
         logger.info({
@@ -68,6 +72,8 @@ export const saveUserUploadAndAchievements =
             mimeType: mimeType ?? (mimetype.lookup(uploadName.filename) || "application/octet-stream"),
             userId: user?.id,
             userAgent,
+            origin,
+            originRawUrl,
         } as Upload;
         const [dbError, dbData] = await tryP(
             database.upload.create({

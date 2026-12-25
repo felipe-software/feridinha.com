@@ -1,9 +1,12 @@
 import { create } from "zustand"
 
+export type UploadOrigin = "TIKTOK" | "INSTAGRAM" | "REDDIT" | "TWITTER"
+
 export interface Upload {
     name: string
     size: number
     mimeType: string
+    origin: UploadOrigin | null
     description?: string | null
     userId: string
     deletedAt?: string

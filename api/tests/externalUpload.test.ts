@@ -122,7 +122,13 @@ describe("POST /upload/link", () => {
         createdUploads.push(json.filename);
 
         const saved = await database.upload.findUniqueOrThrow({ where: { name: json.filename } });
-        expect(saved).toMatchObject({ size: 5, mimeType: "video/mp4", userId: null });
+        expect(saved).toMatchObject({
+            size: 5,
+            mimeType: "video/mp4",
+            userId: null,
+            origin: "TIKTOK",
+            originRawUrl: "https://www.tiktok.com/@user/video/123",
+        });
         expect(json.delete).toContain(saved.deleteCode);
     });
 

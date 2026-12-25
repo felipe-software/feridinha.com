@@ -248,6 +248,16 @@
     "achievements": "Conquistas",
     "achievementsLocked": "Você ainda não liberou essa conquista",
     "yourUploads": "Seus uploads ({count})",
+    "filters": "Filtros",
+    "uploadFilters": {
+      "ALL": "Todos",
+      "IMPORTED": "Importados",
+      "TIKTOK": "TikTok",
+      "INSTAGRAM": "Instagram",
+      "REDDIT": "Reddit",
+      "TWITTER": "X"
+    },
+    "noFilteredUploads": "Nenhum arquivo encontrado com esse filtro",
     "yourAlbums": "Seus álbuns ({count})",
     "albumsWip": "O desenvolvimento dessa parte ainda está sendo concluído =)",
     "viewMyAlbums": "Ver meus álbuns",

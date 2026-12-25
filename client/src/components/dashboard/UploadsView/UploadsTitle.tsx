@@ -1,4 +1,5 @@
 import { Button } from "@/components/Button"
+import { UploadFilter, UploadsFilterDropdown } from "@/components/dashboard/UploadsView/UploadsFilterDropdown"
 import { UploadsActionsDropdown } from "@/components/dashboard/UploadsView/UploadsViewGrid"
 import { motion } from "motion/react"
 import { useTranslations } from "next-intl"
@@ -11,6 +12,8 @@ export interface UploadsTitleProps {
     isPortal?: boolean
     itemsCount: number
     currentView: "table" | "grid"
+    filter: UploadFilter
+    onFilterChange: (filter: UploadFilter) => void
     selected: Set<string>
     setSelected: React.Dispatch<React.SetStateAction<Set<string>>>
     onViewAlbums: () => void
@@ -25,6 +28,7 @@ export interface UploadsTitleProps {
 
 const Container = styled(motion.div)`
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     /* justify-content: space-between; */
     width: 100%;
@@ -61,6 +65,8 @@ const UploadsTitleInner = (
         isPortal,
         itemsCount,
         currentView,
+        filter,
+        onFilterChange,
         selected,
         setSelected,
         onViewAlbums,
@@ -122,6 +128,7 @@ const UploadsTitleInner = (
                     handleDeselect={handleDeselect}
                 />
             )}
+            <UploadsFilterDropdown filter={filter} onFilterChange={onFilterChange} />
             <Button
                 size="slim"
                 variant="purple"
