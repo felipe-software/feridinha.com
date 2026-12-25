@@ -1,7 +1,8 @@
 {
-    "description": { "message": "Send posts, reels and stories to Feridinha.com and copy the link, right from X and Instagram." },
+    "description": { "message": "Send posts, reels and stories to Feridinha.com and copy the link, right from X, Instagram, TikTok and Reddit." },
     "idle": { "message": "Send to Feridinha" },
     "loading": { "message": "Sending to Feridinha" },
     "done": { "message": "Link copied" },
-    "error": { "message": "Could not send to Feridinha" }
+    "error": { "message": "Could not send to Feridinha" },
+    "sessionExpired": { "message": "Your session expired. Log in again at feridinha.com" }
 }

@@ -161,6 +161,15 @@
     "imageLink": "Link da imagem",
     "deletionLink": "Link de deleção"
   },
+  "Extension": {
+    "title": "Extensão do Feridinha",
+    "connectedAs": "Conectado como {name}. Seus envios vão para a sua conta.",
+    "guestNotice": "Entre para guardar os envios na sua conta.",
+    "continueAsGuest": "Ou continue sem conta:",
+    "tryIt": "Abra um post com mídia e aperte o F:",
+    "reloadTabs": "Já estava com um desses sites aberto? Recarregue a aba.",
+    "extensionNotFound": "Extensão não encontrada. Instale a extensão neste navegador e recarregue esta página."
+  },
   "Reviews": {
     "sectionTitle": "Reviews",
     "writeReview": "Escrever review",

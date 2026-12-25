@@ -1,5 +1,7 @@
 import type { OAuthProviderName } from "@/hooks/useUserDataStore"
 
+export const LOGIN_RETURN_PATH_KEY = "login-return-path"
+
 export const OAUTH_PROVIDERS = [
     "twitch",
     "google",

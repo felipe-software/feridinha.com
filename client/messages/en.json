@@ -161,6 +161,15 @@
     "imageLink": "Image link",
     "deletionLink": "Deletion link"
   },
+  "Extension": {
+    "title": "Feridinha extension",
+    "connectedAs": "Connected as {name}. Your uploads go to your account.",
+    "guestNotice": "Log in to keep uploads in your account.",
+    "continueAsGuest": "Or continue without an account:",
+    "tryIt": "Open a post with media and press the F:",
+    "reloadTabs": "Already had one of these sites open? Reload the tab.",
+    "extensionNotFound": "Extension not found. Install it in this browser and reload this page."
+  },
   "Reviews": {
     "sectionTitle": "Reviews",
     "writeReview": "Write a review",

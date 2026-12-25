@@ -1,5 +1,7 @@
-import { icons, type ButtonState } from "@/utils/icons"
+import { icon } from "@/utils/icon"
 import type { ImportRequest, ImportResult } from "@/utils/messages"
+
+type ButtonState = "idle" | "loading" | "done" | "error"
 
 export const BUTTON_SELECTOR = "[data-feridinha]"
 
@@ -7,8 +9,8 @@ const RESET_DELAY = 2500
 const KEPT_ATTRIBUTES = ["class", "style", "type", "role", "tabindex", "dir", "width", "height"]
 const importedUrls = new Map<string, string>()
 
-const parseIcon = (markup: string) => {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg">${markup}</svg>`
+const createIcon = () => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg">${icon}</svg>`
     return [...new DOMParser().parseFromString(svg, "image/svg+xml").documentElement.childNodes]
 }
 
@@ -44,15 +46,15 @@ export const createImportButton = (template: Element, getLink: () => string | nu
     const button = root.matches("button, [role=button]")
         ? root
         : root.querySelector<HTMLElement>("button, [role=button]")!
-    const icon = root.querySelector("svg")!
-    icon.setAttribute("viewBox", "0 0 24 24")
-    icon.setAttribute("aria-hidden", "true")
+    const svg = root.querySelector("svg")!
+    svg.setAttribute("viewBox", "0 0 24 24")
+    svg.setAttribute("aria-hidden", "true")
+    svg.replaceChildren(...createIcon())
 
     let state: ButtonState
     const setState = (next: ButtonState, label: string = browser.i18n.getMessage(next)) => {
         state = next
         root.dataset.feridinha = next
-        icon.replaceChildren(...parseIcon(icons[next]))
         button.title = label
         button.setAttribute("aria-label", label)
         button.setAttribute("aria-busy", String(next === "loading"))

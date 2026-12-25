@@ -1,7 +1,8 @@
 # extension
 
-Adds a Feridinha button to posts, reels and stories on X and Instagram. It imports the media and copies the link.
+Adds a Feridinha button to posts, reels and stories on X, Instagram, TikTok and Reddit. It imports the media and copies the link.
 Uploads go to the account signed in at feridinha.com, or are anonymous.
+Installing opens feridinha.com/?extension, which connects the account. The same page opens when the session expires.
 
 ```bash
 bun install

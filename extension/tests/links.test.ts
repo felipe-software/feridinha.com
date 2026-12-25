@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { getInstagramLink, getTweetLink } from "../utils/links"
+import { getInstagramLink, getRedditLink, getTikTokLink, getTweetLink } from "../utils/links"
 import { toShortcode } from "../utils/mediaId"
 
 test("normalizes tweet links", () => {
@@ -13,6 +13,15 @@ test("normalizes instagram links", () => {
     expect(getInstagramLink("/stories/some.user/123456/")).toBe("https://www.instagram.com/stories/some.user/123456/")
     expect(getInstagramLink("/stories/highlights/123456/")).toBeNull()
     expect(getInstagramLink("/reels/audio/123456/")).toBeNull()
+})
+
+test("normalizes tiktok and reddit links", () => {
+    expect(getTikTokLink("/@some.user/video/6718335390845095173")).toBe(
+        "https://www.tiktok.com/@some.user/video/6718335390845095173",
+    )
+    expect(getTikTokLink("/foryou")).toBeNull()
+    expect(getRedditLink("/r/nba/comments/1ytloel/some_title/")).toBe("https://www.reddit.com/r/nba/comments/1ytloel/")
+    expect(getRedditLink("/user/someone/comments/1ytloel/some_title/")).toBeNull()
 })
 
 test("converts instagram media ids to shortcodes", () => {

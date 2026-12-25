@@ -1,27 +1,178 @@
 [data-feridinha] {
-    --feridinha-accent: #bd93f9;
+    --feridinha-bar: #b13aec;
+    --feridinha-stem: #c76be4;
+    --feridinha-hook: #9d33d6;
+    --feridinha-error: #e5484d;
+    --feridinha-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --feridinha-smooth: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-[data-feridinha] :is(button, [role="button"]):hover,
-[data-feridinha]:is(button, [role="button"]):hover,
-[data-feridinha="done"],
-[data-feridinha="done"] * {
-    color: var(--feridinha-accent) !important;
+[data-feridinha] svg {
+    overflow: visible;
 }
 
-[data-feridinha="loading"] svg path {
-    transform-origin: center;
-    animation: feridinha-spin 0.8s linear infinite;
+[data-feridinha] svg * {
+    transform-box: view-box;
+    transform-origin: 12px 12px;
+}
+
+.feridinha-bar,
+.feridinha-stem,
+.feridinha-hook {
+    transition:
+        transform 0.45s var(--feridinha-spring),
+        opacity 0.2s ease;
+}
+
+.feridinha-bar {
+    fill: var(--feridinha-bar);
+    transition-delay: 0.16s;
+}
+
+.feridinha-stem {
+    fill: var(--feridinha-stem);
+    transition-delay: 0.08s;
+}
+
+.feridinha-hook {
+    fill: var(--feridinha-hook);
+    transition-delay: 0.12s;
+}
+
+[data-feridinha="idle"]:hover :is(.feridinha-bar, .feridinha-stem, .feridinha-hook) {
+    transform: scale(1.1);
+    transition-delay: 0s;
+}
+
+[data-feridinha]:not([data-feridinha="idle"]) :is(.feridinha-bar, .feridinha-stem, .feridinha-hook) {
+    opacity: 0;
+    transition:
+        transform 0.25s var(--feridinha-smooth),
+        opacity 0.2s ease;
+}
+
+[data-feridinha]:not([data-feridinha="idle"]) .feridinha-bar {
+    transform: translate(3px, 4px) scale(0.3) rotate(40deg);
+}
+
+[data-feridinha]:not([data-feridinha="idle"]) .feridinha-stem {
+    transform: scale(0.3);
+}
+
+[data-feridinha]:not([data-feridinha="idle"]) .feridinha-hook {
+    transform: translate(-3px, -4px) scale(0.3) rotate(40deg);
+}
+
+.feridinha-track,
+.feridinha-ring {
+    fill: none;
+    stroke-width: 2.25;
+    opacity: 0;
+    transition:
+        opacity 0.2s ease,
+        stroke-dasharray 0.4s var(--feridinha-smooth);
+}
+
+.feridinha-track {
+    stroke: currentColor;
+}
+
+.feridinha-ring {
+    stroke: var(--feridinha-bar);
+    stroke-linecap: round;
+    stroke-dasharray: 0 100;
+    animation: feridinha-spin 0.9s linear infinite paused;
+}
+
+[data-feridinha="loading"] .feridinha-track {
+    opacity: 0.2;
+}
+
+[data-feridinha]:not([data-feridinha="idle"]) .feridinha-ring {
+    opacity: 1;
+    animation-play-state: running;
+}
+
+[data-feridinha="loading"] .feridinha-ring {
+    stroke-dasharray: 30 100;
+}
+
+[data-feridinha="done"] .feridinha-ring,
+[data-feridinha="error"] .feridinha-ring {
+    stroke-dasharray: 100 100;
+}
+
+.feridinha-disc {
+    fill: var(--feridinha-hook);
+    transform: scale(0);
+    transition: transform 0.2s var(--feridinha-smooth);
+}
+
+[data-feridinha="done"] .feridinha-disc,
+[data-feridinha="error"] .feridinha-disc {
+    transform: scale(1);
+    transition: transform 0.4s var(--feridinha-spring) 0.25s;
+}
+
+[data-feridinha="error"] .feridinha-disc {
+    fill: var(--feridinha-error);
+}
+
+[data-feridinha="error"] .feridinha-ring {
+    stroke: var(--feridinha-error);
+}
+
+.feridinha-mark {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    opacity: 0;
+}
+
+[data-feridinha="done"] .feridinha-check,
+[data-feridinha="error"] .feridinha-alert {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition:
+        stroke-dashoffset 0.3s var(--feridinha-smooth) 0.42s,
+        opacity 0.05s linear 0.42s;
+}
+
+[data-feridinha="error"] svg {
+    animation: feridinha-shake 0.4s ease 0.3s;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    [data-feridinha="loading"] svg path {
+    [data-feridinha] svg * {
+        transition-duration: 0.01s !important;
+        transition-delay: 0s !important;
+    }
+
+    .feridinha-ring {
         animation-duration: 3s;
+    }
+
+    [data-feridinha="error"] svg {
+        animation: none;
     }
 }
 
 @keyframes feridinha-spin {
     to {
         transform: rotate(360deg);
+    }
+}
+
+@keyframes feridinha-shake {
+    25% {
+        transform: translateX(-2px);
+    }
+
+    75% {
+        transform: translateX(2px);
     }
 }

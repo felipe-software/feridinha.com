@@ -1,5 +1,7 @@
-import { API_URL } from "@/utils/config"
+import { API_URL, ONBOARDING_URL } from "@/utils/config"
 import type { ImportRequest, ImportResult } from "@/utils/messages"
+
+const openOnboarding = () => browser.tabs.create({ url: ONBOARDING_URL })
 
 const requestImport = (link: string, token?: string) =>
     fetch(`${API_URL}/upload/link`, {
@@ -14,11 +16,12 @@ const requestImport = (link: string, token?: string) =>
 
 const importLink = async (link: string): Promise<ImportResult> => {
     const { token } = await browser.storage.local.get<{ token?: string }>("token")
-    let response = await requestImport(link, token)
+    const response = await requestImport(link, token)
 
     if (response.status === 401 && token) {
         await browser.storage.local.remove("token")
-        response = await requestImport(link)
+        await openOnboarding()
+        return { error: browser.i18n.getMessage("sessionExpired") }
     }
 
     const body = await response.json()
@@ -26,6 +29,9 @@ const importLink = async (link: string): Promise<ImportResult> => {
 }
 
 export default defineBackground(() => {
+    browser.runtime.onInstalled.addListener(({ reason }) => {
+        if (reason === "install") void openOnboarding()
+    })
     browser.runtime.onMessage.addListener((request: ImportRequest, _sender, sendResponse) => {
         importLink(request.link)
             .catch((): ImportResult => ({ error: null }))
