@@ -52,7 +52,7 @@ const Container = styled(motion.div)`
         backdrop-filter: blur(37px);
         z-index: 3;
         left: 0;
-        padding: 1.5rem 0.5rem;
+        padding: 0.75rem 0.5rem;
         overflow: hidden;
         border-radius: 1rem;
         visibility: hidden;
@@ -84,7 +84,6 @@ const UploadsTitleInner = (
         isPortal && size
             ? {
                   left: size.left,
-                  height: size.height,
                   right: size.right,
                   width: size.width,
               }
