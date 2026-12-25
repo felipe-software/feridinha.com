@@ -23,7 +23,7 @@ const updateKey = (key: string, data: Partial<CacheItem>) => {
     cache.set(key, { ...cache.get(key)!, ...data });
 };
 
-const MAX_BUFFER_SIZE = 1 * 1024 * 1024; // 1MB
+const MAX_BUFFER_SIZE = 5 * 1024 * 1024; // 5MB
 const getStream = (key: string, extension: string = "") => {
     const chunks: Buffer[] = [];
     let streamBytes = 0;

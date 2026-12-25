@@ -1,10 +1,11 @@
 import { Button } from "@/components/Button"
 import { ButtonIcon } from "@/components/ButtonIcon"
 import Tooltip from "@/components/Tooltip"
+import useMediaUrl from "@/hooks/useMediaUrl"
 import { Upload } from "@/hooks/useUserDataStore"
 import { cdnUrl, formatFileSize } from "@/utils"
 import { useFormatter, useTranslations } from "next-intl"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { DivProps, ImgProps, VideoProps } from "react-html-props"
 import { LuCheck } from "react-icons/lu"
 import { useInView } from "react-intersection-observer"
@@ -24,15 +25,16 @@ const Container = styled.div`
     position: relative;
     display: flex;
     width: 100%;
+    aspect-ratio: 1/1;
     outline: 2px solid #00000000;
     transition: all 0.2s;
 
-    &.loading-mock {
-        width: 100%;
+    .preview:not(audio) {
+        height: 100%;
+        object-fit: cover;
     }
 
     &.invalid-type {
-        min-height: 15rem;
         /* background-color: var(--dracula-base); */
         padding: 0.5rem;
 
@@ -44,8 +46,6 @@ const Container = styled.div`
         }
     }
     &.audio {
-        aspect-ratio: 1/1;
-
         display: flex;
         justify-content: center;
         align-items: center;
@@ -257,6 +257,7 @@ export const FilePreviewGrid = ({
 
     const type = useMemo(() => getFileType(upload.mimeType), [upload.mimeType])
     const url = useMemo(() => `${cdnUrl}/${upload.name}`, [upload.name])
+    const mediaUrl = useMediaUrl(upload)
 
     useEffect(() => {
         if ((inView && !canRender && hasLoaded) || type === "invalid") {
@@ -306,73 +307,67 @@ export const FilePreviewGrid = ({
         []
     )
 
-    const Renderer = useMemo(
-        () => () =>
-            (
-                <>
-                    {type === "image" && (
-                        <img
-                            src={url}
-                            alt={upload.name}
-                            className={`preview ${
-                                hasLoaded ? "loaded" : "loading"
-                            }`}
-                            draggable={false}
-                            {...imageProps}
-                            onLoad={() => setHasLoaded(true)}
-                            loading="lazy"
-                            // onClick={handleCheckboxClick}
-                            onPointerDown={handlePointerDown}
-                            onPointerUp={handlePointerUp}
-                        />
-                    )}
+    const preview = (
+        <Fragment key="preview">
+            {type === "image" && (
+                <img
+                    src={mediaUrl}
+                    alt={upload.name}
+                    className={`preview ${
+                        hasLoaded ? "loaded" : "loading"
+                    }`}
+                    draggable={false}
+                    {...imageProps}
+                    onLoad={() => setHasLoaded(true)}
+                    loading="lazy"
+                    // onClick={handleCheckboxClick}
+                    onPointerDown={handlePointerDown}
+                    onPointerUp={handlePointerUp}
+                />
+            )}
 
-                    {type === "video" && (
-                        <video
-                            src={url}
-                            controls={false}
-                            className="preview"
-                            autoPlay={false}
-                            draggable={false}
-                            onLoadStart={() => setHasLoaded(true)}
-                            {...videoProps}
-                            onPointerDown={handlePointerDown}
-                            onPointerUp={handlePointerUp}
-                            onMouseEnter={handleVideoPlayback("play")}
-                            onMouseLeave={handleVideoPlayback("pause")}
-                            muted={true}
-                            // preload="metadata"
-                            
-                            ref={videoRef}
-                        />
-                    )}
+            {type === "video" && (
+                <video
+                    src={mediaUrl}
+                    controls={false}
+                    className="preview"
+                    autoPlay={false}
+                    draggable={false}
+                    onLoadStart={() => setHasLoaded(true)}
+                    {...videoProps}
+                    onPointerDown={handlePointerDown}
+                    onPointerUp={handlePointerUp}
+                    onMouseEnter={handleVideoPlayback("play")}
+                    onMouseLeave={handleVideoPlayback("pause")}
+                    muted={true}
+                    // preload="metadata"
+                    
+                    ref={videoRef}
+                />
+            )}
 
-                    {type === "audio" && (
-                        <audio
-                            src={url}
-                            controls
-                            className="preview"
-                            autoPlay={false}
-                            draggable={false}
-                            onLoadStart={() => setHasLoaded(true)}
-                            {...videoProps}
-                            onPointerDown={handlePointerDown}
-                            onPointerUp={handlePointerUp}
-                        />
-                    )}
-                </>
-            ),
-        [url, type, hasLoaded]
+            {type === "audio" && (
+                <audio
+                    src={mediaUrl}
+                    controls
+                    className="preview"
+                    autoPlay={false}
+                    draggable={false}
+                    onLoadStart={() => setHasLoaded(true)}
+                    {...videoProps}
+                    onPointerDown={handlePointerDown}
+                    onPointerUp={handlePointerUp}
+                />
+            )}
+        </Fragment>
     )
 
     if (!canRender)
         return (
             <Container
                 {...rest}
-                className="loading-mock"
-                style={{ height: "5rem", opacity: 0 }}
                 ref={inViewRef}
-                children={inView && <Renderer />}
+                children={inView && preview}
             />
         )
 
@@ -434,7 +429,7 @@ export const FilePreviewGrid = ({
                     />
                 </div>
             )}
-            <Renderer />
+            {preview}
             <Tooltip content={tDashboard("selectFile")}>
                 <div className="checkbox-wrapper">
                     <Button
