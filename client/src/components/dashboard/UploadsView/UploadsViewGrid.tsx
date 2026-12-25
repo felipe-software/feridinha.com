@@ -91,8 +91,7 @@ export const UploadsActionsDropdown = ({
             })
         }
 
-        selected = new Set()
-        setSelected(selected)
+        setSelected(new Set())
 
         toast.update(toastId, {
             render: t("batchDeleteSuccess", { count: totalSelected }),

@@ -104,7 +104,7 @@ export const CreatePostForm = ({ communityId }: { communityId: string }) => {
 
     type FormValues = z.infer<typeof formSchema>
 
-    const form = useForm<FormValues>({
+    const form = useForm<z.input<typeof formSchema>, unknown, FormValues>({
         resolver: zodResolver(formSchema),
         defaultValues: { link: "" },
         mode: "onSubmit",

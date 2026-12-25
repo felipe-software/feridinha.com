@@ -49,6 +49,8 @@ describe("Album Routes", () => {
                 body: JSON.stringify({}),
             });
             expect(res.status).toBe(422);
+            const { details } = (await res.json()) as { details: { path: string[] }[] };
+            expect(details[0]?.path).toEqual(["files"]);
         });
 
         test("files vazio → 422", async () => {
