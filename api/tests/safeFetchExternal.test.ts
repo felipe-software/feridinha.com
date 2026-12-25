@@ -4,6 +4,7 @@ import {
     hostMatchesRule,
     isBlockedIp,
     readBodyWithLimit,
+    SafeFetchError,
     safeFetchExternal,
     validateExternalDestination,
 } from "@/services/external-post/safeFetchExternal";
@@ -347,6 +348,54 @@ describe("safeFetchExternal", () => {
             "https://hhinstagram.com/proxy/video/DhXUMSHNvIq",
         ]);
         expect(media).toMatchObject({ extension: "mp4", contentType: "video/mp4", size: 5 });
+    });
+
+    test("regressão Instagram usa o segundo fallback quando o primeiro não tem o Story", async () => {
+        const videoUrl = "https://www.oginstagram.com/offload/DhWQc_TB_1V/1?sig=test";
+        const responses: Record<string, { body: string; contentType: string }> = {
+            "https://www.uuinstagram.com/videos/DhWQc_TB_1V/1": { body: "thumbnail", contentType: "image/jpeg" },
+            "https://www.oginstagram.com/p/DhWQc_TB_1V/": {
+                body: `<meta property="og:video" content="${videoUrl}">`,
+                contentType: "text/html",
+            },
+            [videoUrl]: { body: "video", contentType: "video/mp4" },
+        };
+        const media = await downloadExternalMedia(
+            { contentUrl: "https://www.uuinstagram.com/videos/DhWQc_TB_1V/1", contentType: "VIDEO" },
+            "instagram",
+            15 * 1024 * 1024,
+            (async (url: string) => {
+                const response = responses[url];
+                if (!response) throw new SafeFetchError("upstream_fetch_failed");
+                return {
+                    body: Buffer.from(response.body),
+                    contentType: response.contentType,
+                    contentDisposition: null,
+                    finalUrl: new URL(url),
+                };
+            }) as never,
+        );
+
+        expect(media).toMatchObject({ extension: "mp4", contentType: "video/mp4", size: 5 });
+    });
+
+    test("Instagram mantém o erro de tamanho vindo do fallback", async () => {
+        await expect(
+            downloadExternalMedia(
+                { contentUrl: "https://www.uuinstagram.com/videos/DhWQc_TB_1V/1", contentType: "VIDEO" },
+                "instagram",
+                15 * 1024 * 1024,
+                (async (url: string) => {
+                    if (new URL(url).hostname === "hhinstagram.com") throw new SafeFetchError("body_too_large");
+                    return {
+                        body: Buffer.from("thumbnail"),
+                        contentType: "image/jpeg",
+                        contentDisposition: null,
+                        finalUrl: new URL(url),
+                    };
+                }) as never,
+            ),
+        ).rejects.toThrow("body_too_large");
     });
 
     test.each(["/videos/DhXUMSHNvIq/1", "/videos/DhXUMSHNvIq/2"])(

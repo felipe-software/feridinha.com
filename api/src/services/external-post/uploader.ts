@@ -1,10 +1,18 @@
 import logger from "@/config/logger";
 import { s3Service } from "@/services/s3";
 import fileUtils from "@/utils/file";
+import { tryP } from "@/utils/promises";
 import tmpUtils from "@/utils/tmp";
 import type { RedditParsed } from "@/validations/externalPostParsed";
 import { myEnv } from "@/config/env";
-import { INSTAGRAM_VIDEO_FALLBACK_URL, PLATFORM_MEDIA_HOSTS, PROXY_DOMAINS } from "@/services/external-post/constants";
+import {
+    INSTAGRAM_PAGE_FALLBACK_URL,
+    INSTAGRAM_VIDEO_FALLBACK_URL,
+    PLATFORM_MEDIA_HOSTS,
+    PROXY_DOMAINS,
+} from "@/services/external-post/constants";
+import { parseInstagramHtml } from "@/services/external-post/parser";
+import { fetchHtml } from "@/services/external-post/resolver";
 import { SafeFetchError, safeFetchExternal } from "@/services/external-post/safeFetchExternal";
 
 const MAX_BYTES = 100 * 1024 * 1024;
@@ -86,11 +94,6 @@ export interface ExternalMediaDownload {
     size: number;
 }
 
-const toInstagramFallbackUrl = (contentUrl: string): string | null => {
-    const shortcode = new URL(contentUrl).pathname.match(/^\/videos\/([\w-]+)\/1$/)?.[1];
-    return shortcode ? `${INSTAGRAM_VIDEO_FALLBACK_URL}/${shortcode}` : null;
-};
-
 export async function downloadExternalMedia(
     parsed: RedditParsed,
     platform: keyof typeof PROXY_DOMAINS,
@@ -117,10 +120,22 @@ export async function downloadExternalMedia(
         platform === "instagram" && parsed.contentType === "VIDEO" && media.contentType.startsWith("image/");
     if (!isThumbnailInsteadOfVideo) return media;
 
-    const fallbackUrl = toInstagramFallbackUrl(parsed.contentUrl);
-    const fallbackMedia = fallbackUrl ? await download(fallbackUrl) : null;
-    if (!fallbackMedia?.contentType.startsWith("video/")) throw new SafeFetchError("video_unavailable");
-    return fallbackMedia;
+    const shortcode = new URL(parsed.contentUrl).pathname.match(/^\/videos\/([\w-]+)\/1$/)?.[1];
+    if (!shortcode) throw new SafeFetchError("video_unavailable");
+
+    const fallbacks = [
+        () => download(`${INSTAGRAM_VIDEO_FALLBACK_URL}/${shortcode}`),
+        async () => {
+            const html = await fetchHtml(`${INSTAGRAM_PAGE_FALLBACK_URL}/${shortcode}/`, "instagram", fetcher);
+            return download(parseInstagramHtml(html).contentUrl);
+        },
+    ];
+    for (const fetchFallback of fallbacks) {
+        const [error, fallbackMedia] = await tryP(fetchFallback());
+        if (error instanceof SafeFetchError && error.code === "body_too_large") throw error;
+        if (fallbackMedia?.contentType.startsWith("video/")) return fallbackMedia;
+    }
+    throw new SafeFetchError("video_unavailable");
 }
 
 export async function uploadExternalPost(
