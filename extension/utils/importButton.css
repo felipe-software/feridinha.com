@@ -1,0 +1,27 @@
+[data-feridinha] {
+    --feridinha-accent: #bd93f9;
+}
+
+[data-feridinha] :is(button, [role="button"]):hover,
+[data-feridinha]:is(button, [role="button"]):hover,
+[data-feridinha="done"],
+[data-feridinha="done"] * {
+    color: var(--feridinha-accent) !important;
+}
+
+[data-feridinha="loading"] svg path {
+    transform-origin: center;
+    animation: feridinha-spin 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-feridinha="loading"] svg path {
+        animation-duration: 3s;
+    }
+}
+
+@keyframes feridinha-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

@@ -1,0 +1,14 @@
+# extension
+
+Adds a Feridinha button to posts, reels and stories on X and Instagram. It imports the media and copies the link.
+Uploads go to the account signed in at feridinha.com, or are anonymous.
+
+```bash
+bun install
+bun run build          # .output/chrome-mv3
+bun run build:firefox  # .output/firefox-mv3 (desktop and Android)
+```
+
+- **Chrome, Ardia:** extensions page, developer mode, "Load unpacked", pick `.output/chrome-mv3`.
+- **Firefox:** `about:debugging`, "This Firefox", "Load Temporary Add-on", pick `.output/firefox-mv3/manifest.json`.
+- **Firefox for Android:** `bunx web-ext run -t firefox-android --adb-device <id> -s .output/firefox-mv3`.

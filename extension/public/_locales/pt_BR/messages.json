@@ -1,0 +1,7 @@
+{
+    "description": { "message": "Envie posts, reels e stories para o Feridinha.com e copie o link, direto do X e do Instagram." },
+    "idle": { "message": "Enviar para o Feridinha" },
+    "loading": { "message": "Enviando para o Feridinha" },
+    "done": { "message": "Link copiado" },
+    "error": { "message": "Não foi possível enviar para o Feridinha" }
+}
