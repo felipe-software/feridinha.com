@@ -25,6 +25,13 @@ const rateLimit = {
         message: rateLimitMessage,
     }),
 
+    largeUpload: expressRateLimit({
+        windowMs: 1 * 60 * 1000,
+        max: forcedRateLimit ?? 5,
+        ...headers,
+        message: rateLimitMessage,
+    }),
+
     delete: expressRateLimit({
         windowMs: 1 * 60 * 1000,
         max: forcedRateLimit ?? 15,

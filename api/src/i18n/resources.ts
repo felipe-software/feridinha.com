@@ -51,7 +51,12 @@ export const resources = {
                 wrongFormField: "O campo do formulário deve ser 'file'",
                 extensionNotAllowed: "Extensão não permitida",
                 badRequest: "Requisição inválida",
-                maxFileSizeReached: "Esse arquivo é maior que {{mb}}MB"
+                maxFileSizeReached: "Esse arquivo é maior que {{limit}}",
+                largeUploadUnavailable: "Uploads grandes não estão disponíveis agora",
+                serverStorageFull: "O servidor está sem espaço para esse upload, tente novamente mais tarde",
+                largeStorageQuotaReached:
+                    "Você já usou {{used}} dos seus {{limit}} para arquivos grandes, apague algum para liberar espaço",
+                largeUploadNotFound: "Upload não encontrado"
             },
             album: {
                 forbiddenFilesOwner: "Você não é dono destes arquivos",
@@ -154,7 +159,12 @@ export const resources = {
                 wrongFormField: "The form field must be 'file'",
                 extensionNotAllowed: "File extension not allowed",
                 badRequest: "Bad request",
-                maxFileSizeReached: "This file is larger than {{mb}}MB"
+                maxFileSizeReached: "This file is larger than {{limit}}",
+                largeUploadUnavailable: "Large uploads are not available right now",
+                serverStorageFull: "The server has no room for this upload, please try again later",
+                largeStorageQuotaReached:
+                    "You already used {{used}} of your {{limit}} for large files, delete one to free up space",
+                largeUploadNotFound: "Upload not found"
             },
             album: {
                 forbiddenFilesOwner: "You do not own these files",

@@ -3,7 +3,10 @@ import logger from "@/config/logger";
 import { previewHandler } from "@/handlers/preview";
 import { cacheService } from "@/services/cache";
 import database from "@/services/database";
+import { trackLargeFileServed } from "@/services/largeFileMetrics";
+import { isLargeStorageEnabled, s3Service } from "@/services/s3";
 import { tryP } from "@/utils/promises";
+import { isLargeFile, shouldOpenViewer } from "@/utils/largeFile";
 import dayjs from "dayjs";
 import timezone from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
@@ -59,7 +62,8 @@ export const getPreviewContent = async (
     const ext = upload.name.split(".").pop();
     const cdnUrl = env.S3_RESULT_URL + "/" + rawName;
     let customPreviewUrl: string | null = null;
-    if (ext && safePreviewMediaTypes.includes(ext)) {
+    const isLarge = isLargeFile(upload);
+    if (!isLarge && ext && safePreviewMediaTypes.includes(ext)) {
         const [previewError, customPreview] = await tryP(previewHandler.generateGifPreview(upload.name, cdnUrl));
         if (previewError) {
             logger.error`[preview/${upload.name}](16): Erro ao gerar preview customizado: ${previewError.message}`;
@@ -70,7 +74,7 @@ export const getPreviewContent = async (
 
     return {
         title: upload.name,
-        cdnUrl: `${customPreviewUrl ?? cdnUrl}?chatterino`,
+        cdnUrl: isLarge ? null : `${customPreviewUrl ?? cdnUrl}?chatterino`,
         size: `${prettyBytes(upload.size, { space: false })}`,
         contentType: contentTypeFormatted,
         createdAt: dayjs(upload.createdAt).tz("America/Sao_Paulo").format("HH:mm DD/MM/YYYY"),
@@ -98,6 +102,20 @@ const middleware = async (req: Request, res: Response, next: NextFunction) => {
     const cacheItem = cacheService.getCacheByUploadName(rawName);
     if (cacheItem?.stream || cacheItem?.buffer) {
         await waitForCacheRelease(rawName, { contentType, isChatterinoResolver });
+    }
+
+    const [, upload] = isLargeStorageEnabled
+        ? await tryP(database.upload.findUnique({ where: { name: req.path.slice(1) } }))
+        : [null, null];
+
+    if (upload && isLargeFile(upload)) {
+        const opensViewer = shouldOpenViewer(req);
+        const viewerUrl = `${env.LARGE_VIEWER_URL}/${upload.name}`;
+        const location = opensViewer ? viewerUrl : s3Service.getPublicUrl(upload.name, "LARGE");
+        if (!opensViewer) trackLargeFileServed(req, upload, "file");
+        res.vary("Accept, Sec-Fetch-Dest, User-Agent");
+        res.setHeader("Cache-Control", "private, no-cache");
+        return res.redirect(302, location);
     }
 
     res.status(302).setHeader("Location", `${env.S3_RESULT_URL}/${rawName}`);

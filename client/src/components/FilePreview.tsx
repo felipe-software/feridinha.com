@@ -1,7 +1,8 @@
 import { ButtonIcon } from "@/components/ButtonIcon"
-import { getFileType } from "@/components/FilePreviewGrid"
+import { getUnavailableMessage, getUploadType } from "@/components/FilePreviewGrid"
 
 import useMediaUrl from "@/hooks/useMediaUrl"
+import type { Upload } from "@/hooks/useUserDataStore"
 import { cdnUrl, formatFileSize } from "@/utils"
 import { useTranslations } from "next-intl"
 import { useInView } from "motion/react"
@@ -38,6 +39,10 @@ const Container = styled.div`
             gap: 0.5rem;
             margin: auto;
         }
+
+        a {
+            color: var(--dracula-cyan);
+        }
     }
 
     > * {
@@ -61,11 +66,11 @@ export const FileUploadRenderer = ({
     upload,
     skipLazy,
 }: {
-    upload: { name: string; mimeType: string; createdAt?: string }
+    upload: { name: string; mimeType: string; createdAt?: string } & Pick<Upload, "storage">
     skipLazy?: boolean
 }) => {
     const [hasLoaded, setHasLoaded] = useState(false)
-    const type = getFileType(upload.mimeType)
+    const type = getUploadType(upload)
     const t = useTranslations("Album")
 
     const invalidType = type === "invalid"
@@ -111,7 +116,7 @@ export const FileUploadRenderer = ({
 
             {invalidType && (
                 <p draggable={false}>
-                    {t("previewUnavailableInline")}{" "}
+                    {t(getUnavailableMessage(upload))}{" "}
                     <a href={url} target="_blank">
                         {t("openLink")}
                     </a>
@@ -135,7 +140,7 @@ export const FilePreview = ({
         mimeType: string
         size?: number
         createdAt?: string
-    }
+    } & Pick<Upload, "storage">
     autoplay?: boolean
     imageProps?: ImgProps
     videoProps?: VideoProps
@@ -147,7 +152,7 @@ export const FilePreview = ({
     const t = useTranslations("Album")
     const [canRender, setCanRender] = useState(false)
     const [hasLoaded, setHasLoaded] = useState(false)
-    const type = getFileType(upload.mimeType)
+    const type = getUploadType(upload)
 
     const invalidType = type === "invalid"
     const url = `${cdnUrl}/${upload.name}`
@@ -216,7 +221,7 @@ export const FilePreview = ({
 
             {invalidType && (
                 <p draggable={false}>
-                    {t("previewUnavailableInline")}{" "}
+                    {t(getUnavailableMessage(upload))}{" "}
                     <a href={url} target="_blank">
                         {t("openLink")}
                     </a>

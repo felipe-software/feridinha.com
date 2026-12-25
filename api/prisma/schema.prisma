@@ -13,9 +13,14 @@ enum DeleteCodeVersion {
   NEW
 }
 
+enum UploadStorage {
+  DEFAULT
+  LARGE
+}
+
 model Upload {
   name      String  @id @unique
-  size      Int
+  size      Float
   mimeType  String
   userAgent String?
   user      User?   @relation(fields: [userId], references: [id])
@@ -23,6 +28,9 @@ model Upload {
 
   Album   Album?  @relation(fields: [albumId], references: [id])
   albumId String?
+
+  storage           UploadStorage @default(DEFAULT)
+  countsTowardQuota Boolean       @default(false)
 
   deleteCode        String            @unique
   deleteCodeVersion DeleteCodeVersion

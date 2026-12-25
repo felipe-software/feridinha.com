@@ -21,6 +21,9 @@ export function formatFileSize(bytes: number, si = false, dp = 1) {
     return bytes.toFixed(dp) + " " + units[u]
 }
 
+export const formatUploadLimit = (megabytes: number) =>
+    megabytes >= 1024 ? `${megabytes / 1024}GB` : `${megabytes}MB`
+
 export function formatDatePtBr(date: Date): string {
     return new Intl.DateTimeFormat("pt-BR", {
         day: "numeric",

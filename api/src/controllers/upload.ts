@@ -11,7 +11,7 @@ import { s3Service } from "@/services/s3";
 import fileUtils from "@/utils/file";
 import { tryP } from "@/utils/promises";
 import uploadUtils, { UploadErrorType, UploadNameResult } from "@/utils/upload";
-import { DeleteCodeVersion, Upload, UserRole } from "@prisma/client";
+import { DeleteCodeVersion, Upload, UploadStorage, UserRole } from "@prisma/client";
 import crypto from "crypto";
 import { Request, RequestHandler } from "express";
 import formidable, { Fields, File, Files } from "formidable";
@@ -27,7 +27,7 @@ export const translateUploadError = (req: Request, code?: string, fallbackMessag
         case "bad_request":
             return req.t("upload.badRequest");
         case "max_file_size_reached":
-            return req.t("upload.maxFileSizeReached", { mb: userLimitMb });
+            return req.t("upload.maxFileSizeReached", { limit: `${userLimitMb}MB` });
         default:
             return fallbackMessage ?? req.t("common.internalError");
     }
@@ -41,6 +41,7 @@ export const saveUserUploadAndAchievements =
         mimeType,
         userAgent,
         deleteCode,
+        storage = "DEFAULT",
     }: {
         user?: Required<Request["session"]["user"]>;
         uploadName: UploadNameResult;
@@ -48,6 +49,7 @@ export const saveUserUploadAndAchievements =
         mimeType?: string;
         userAgent?: string;
         deleteCode: string;
+        storage?: UploadStorage;
     }) =>
     async () => {
         logger.info({
@@ -68,6 +70,8 @@ export const saveUserUploadAndAchievements =
             mimeType: mimeType ?? (mimetype.lookup(uploadName.filename) || "application/octet-stream"),
             userId: user?.id,
             userAgent,
+            storage,
+            countsTowardQuota: storage === "LARGE",
         } as Upload;
         const [dbError, dbData] = await tryP(
             database.upload.create({
@@ -223,8 +227,8 @@ const deleteUpload: RequestHandler = async (req, res) => {
     const name = await cryptography.decryptLegacyDeletionCode(encryptedFilename);
     if (name !== target.name) return res.status(400).error(req.t("upload.invalidDeleteCode"));
 
-    await database.upload.update({ where: { name: target.name }, data: { deletedAt: new Date() } });
-    const [delErr] = await tryP(s3Service.deleteFile({ from: target.name }));
+    const deleted = await database.upload.update({ where: { name: target.name }, data: { deletedAt: new Date() } });
+    const [delErr] = await tryP(s3Service.deleteFile({ from: target.name, storage: target.storage }));
     if (delErr) {
         logger.error({ msg: "Erro ao deletar arquivo (s3)", delErr });
         return res.status(500).error(req.t("upload.deleteCdnError"));
@@ -242,7 +246,7 @@ const deleteUpload: RequestHandler = async (req, res) => {
         user: req.session.user?.name || "anonymous",
         upload: target.name,
     });
-    return res.success(req.t("upload.fileDeleted"), target);
+    return res.success(req.t("upload.fileDeleted"), deleted);
 };
 
 export default { handleUpload, deleteUpload };

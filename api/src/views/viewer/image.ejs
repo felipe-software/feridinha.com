@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html style="height: 100%;">
+<head>
+<%- include("head") %>
+<% if (engine === "webkit") { %>
+<meta name="viewport" content="width=device-width,viewport-fit=cover">
+<% } else if (engine === "firefox") { %>
+<meta name="viewport" content="width=device-width; height=device-height;">
+<% } else { %>
+<meta name="viewport" content="width=device-width, minimum-scale=0.1">
+<% } %>
+<title><%= name %></title>
+<style>
+    body { margin: 0; }
+    img { display: block; }
+    <% if (engine === "firefox") { %>
+    @media not print {
+        :root { color: #eee; background: url("<%= noise.dark %>") fixed; }
+        img { position: absolute; inset: 0; margin: auto; text-align: center; image-orientation: from-image; }
+        img.transparent { color: #222; background: hsl(0, 0%, 90%) url("<%= noise.light %>"); }
+        img.overflowingVertical { margin-top: 0; }
+        .shrinkToFit { cursor: zoom-in; }
+        .overflowingVertical, .overflowingHorizontalOnly { cursor: zoom-out; }
+    }
+    <% } else { %>
+    body { height: 100%; }
+    img { margin: auto; -webkit-user-select: none; user-select: none; }
+    <% } %>
+    <% if (engine === "webkit") { %>
+    :root { color-scheme: light dark; }
+    img { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    <% } %>
+    <% if (engine === "chromium") { %>
+    body { background-color: rgb(14, 14, 14); }
+    main { display: flex; flex-direction: column; align-items: flex-start; min-width: min-content; height: 100%; width: 100%; }
+    img { background-color: hsl(0, 0%, 25%); transition: background-color 300ms; }
+    img.loaded { background-color: hsl(0, 0%, 90%); }
+    <% } %>
+</style>
+</head>
+<body>
+<% if (engine === "chromium") { %><main><img src="<%= fileUrl %>"></main><% } else { %><img src="<%= fileUrl %>"><% } %>
+<script>
+    const engine = <%- JSON.stringify(engine) %>
+    const name = <%- JSON.stringify(name) %>
+    const type = <%- JSON.stringify(mimeType.split("/")[1].replace(/^x-/, "").toUpperCase()) %>
+    const isPortuguese = <%- JSON.stringify(isPortuguese) %>
+</script>
+<script>
+<%- include("image.js") %>
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@ import {
 } from "@/hooks/useUserDataStore"
 import { axiosClient } from "@/services/api/axiosClient"
 import { handleAuthSessionError } from "@/services/api/authSession"
+import { uploadLargeFile } from "@/services/api/uploadLargeFile"
 import { AxiosError, AxiosProgressEvent, AxiosResponse } from "axios"
 
 export type ApiResponse<T = undefined> =
@@ -70,6 +71,18 @@ const uploadFile = async (file: File, onProgress: (progress: AxiosProgressEvent)
     })
 
     return rawResponse.data
+}
+
+export interface LargeStorage {
+    used: number
+    limit: number
+    files: Pick<Upload, "name" | "size" | "createdAt" | "deleteCode">[]
+}
+
+const fetchLargeStorage = async (): Promise<ApiResponse<LargeStorage>> => {
+    const response = await axiosClient.get("/upload/tus/storage")
+
+    return response.data
 }
 
 const uploadSocialLink = async (link: string): Promise<UploadResponse> => {
@@ -247,6 +260,8 @@ axiosClient.interceptors.response.use(
 
 const apiService = {
     uploadFile,
+    uploadLargeFile,
+    fetchLargeStorage,
     uploadSocialLink,
     fetchUserData,
     startOAuthLink,

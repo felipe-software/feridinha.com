@@ -1,4 +1,4 @@
-FROM oven/bun:latest
+FROM oven/bun:1.5.0
 
 WORKDIR /app
 RUN apt update -y && apt install git -y

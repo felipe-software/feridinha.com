@@ -10,6 +10,7 @@ export interface Upload {
     accessDates: string[]
     createdAt: string
     deleteCode: string
+    storage?: "DEFAULT" | "LARGE"
 }
 
 export interface ApiAchievement {

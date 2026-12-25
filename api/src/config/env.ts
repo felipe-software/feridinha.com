@@ -37,6 +37,14 @@ export const envSchema = z.object({
     S3_BUCKET: z.string(),
     S3_RESULT_URL: z.string(),
 
+    S3_LARGE_REGION: optionalEnvString,
+    S3_LARGE_ENDPOINT: optionalEnvUrl,
+    S3_LARGE_ACCESS_KEY_ID: optionalEnvString,
+    S3_LARGE_SECRET_ACCESS_KEY: optionalEnvString,
+    S3_LARGE_BUCKET: optionalEnvString,
+    S3_LARGE_RESULT_URL: optionalEnvUrl,
+    LARGE_VIEWER_URL: optionalEnvUrl,
+
     CLOUDFLARE_PURGE_CACHE_TOKEN: z.string().optional(),
     CLOUDFLARE_PURGE_ZONE_ID: z.string().optional(),
 

@@ -77,7 +77,7 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
                 return res
                     .status(413)
                     .error(
-                        req.t("upload.maxFileSizeReached", { mb: userLimit / 1024 / 1024 }),
+                        req.t("upload.maxFileSizeReached", { limit: `${userLimit / 1024 / 1024}MB` }),
                         "max_file_size_reached",
                     );
             }

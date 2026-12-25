@@ -4,6 +4,7 @@ import achievements from "@/handlers/achievements";
 import { i18nMiddleware } from "@/i18n";
 import { ensureGeralCommunity } from "@/services/muralCommunity";
 import staticServe from "@/services/static";
+import viewer from "@/services/viewer";
 import bodyParser from "body-parser";
 import cors from "cors";
 import express from "express";
@@ -35,6 +36,7 @@ app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 app.use("/f/p", express.static(tempPreviewDir));
 app.use("/f", asyncHandler(staticServe.middleware));
+app.use("/b", asyncHandler(viewer.middleware));
 app.use(routes);
 
 

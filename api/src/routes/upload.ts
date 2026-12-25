@@ -1,6 +1,7 @@
 import uploadController from "@/controllers/upload";
 import uploadLinkController from "@/controllers/uploadLink";
 import middlewares from "@/middlewares";
+import largeUploadRoute from "@/routes/largeUpload";
 import { validateSchema } from "@/middlewares/zod";
 import { Router } from "express";
 import { z } from "zod";
@@ -9,6 +10,7 @@ import { uploadValidations } from "@/validations/upload";
 
 const route = Router();
 
+route.use("/tus", largeUploadRoute);
 route.use(middlewares.rateLimit.upload);
 route.post("/", middlewares.auth({ strict: false }), asyncHandler(uploadController.handleUpload));
 route.post(

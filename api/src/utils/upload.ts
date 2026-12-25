@@ -11,6 +11,15 @@ const exiftool = new ExifTool({
     exiftoolArgs: ["-overwrite_original_in_place", "-stay_open", "True", "-@", "-"],
 });
 
+const LARGE_FILE_TIMEOUT_MS = 10 * 60 * 1000;
+
+const largeFileExiftool = new ExifTool({
+    ...DefaultExifToolOptions,
+    taskTimeoutMillis: LARGE_FILE_TIMEOUT_MS,
+    maxProcAgeMillis: LARGE_FILE_TIMEOUT_MS,
+    exiftoolArgs: ["-overwrite_original", "-stay_open", "True", "-@", "-"],
+});
+
 export type UploadErrorType = {
     message: string;
     code: string;
@@ -102,5 +111,7 @@ const stripMetadata = async (
     return response;
 };
 
-const uploadUtils = { filterUpload, generateUploadName, stripMetadata, generateAlbumName };
+const stripLargeFileMetadata = (tempPath: string) => stripMetadata(tempPath, largeFileExiftool);
+
+const uploadUtils = { filterUpload, generateUploadName, stripMetadata, stripLargeFileMetadata, generateAlbumName };
 export default uploadUtils;

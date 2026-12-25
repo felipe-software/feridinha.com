@@ -47,11 +47,19 @@ S3_SECRET_ACCESS_KEY: z.string(), // S3 Credencial. Fully required for uploading
 S3_BUCKET: z.string(), // S3 Credencial. Fully required for uploading
 S3_RESULT_URL: z.string(), // The prefix for the image result. For example: "https://c.feridinha.com/" + imageName. The imageName will be appended to the result url.
 
+S3_LARGE_REGION: z.string().optional(), // Storage for files above 100MB (Backblaze B2). Large uploads are disabled when any S3_LARGE_* or LARGE_VIEWER_URL is missing
+S3_LARGE_ENDPOINT: z.string().url().optional(),
+S3_LARGE_ACCESS_KEY_ID: z.string().optional(),
+S3_LARGE_SECRET_ACCESS_KEY: z.string().optional(),
+S3_LARGE_BUCKET: z.string().optional(),
+S3_LARGE_RESULT_URL: z.string().url().optional(), // Public prefix of the bucket. For example: "https://f005.backblazeb2.com/file/feridinha"
+LARGE_VIEWER_URL: z.string().url().optional(), // The page that opens large files. For example: "https://b.feridinha.com", which must point to the API's /b route, like f.feridinha.com points to /f
+
 CLOUDFLARE_PURGE_CACHE_TOKEN: z.string(), // Cloudflare CDN token for purging cache when someone deletes an image
 CLOUDFLARE_PURGE_ZONE_ID: z.string(), // Cloudflare CDN token for purging cache when someone deletes an image
 
 DELETE_REPLACER_PATH: z.string().default(path.join(process.cwd(), "cache")), // The image that will be copyied to the destination when someone delestes an image
-UPLOAD_PATH: z.string().default(path.join(process.cwd(), "uploads")), // The path where stuff will be stored, not used anymore
+UPLOAD_PATH: z.string().default(path.join(process.cwd(), "uploads")), // Where large uploads are assembled before going to S3, must be on a real disk. A 5GB upload needs 11GB free while it is processed
 
 ENCRYPTION_KEY: z.string().length(32), // Used for generating delete tokens
 ENCRYPTION_IV: z.string().length(16), // Used for generating delete tokens

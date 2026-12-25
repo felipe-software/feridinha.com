@@ -30,6 +30,7 @@ import crypto from "crypto";
 import type { Request, RequestHandler, Response } from "express";
 import constants from "@/constants";
 import posthog from "@/services/posthog";
+import { isLargeStorageEnabled } from "@/services/s3";
 
 export { createOAuthState, oauthStatesMatch };
 
@@ -605,7 +606,10 @@ const validateLogin: RequestHandler = async (req, res) => {
             return { ...achievement, secretUrl: null, description: null, order };
         })
         .toSorted((a, b) => a.order - b.order);
-    const readableLimit = constants.upload.fileLimitPerRole[user.role] / 1024 / 1024;
+    const uploadLimit = isLargeStorageEnabled
+        ? constants.upload.largeFileLimit
+        : constants.upload.fileLimitPerRole[user.role];
+    const readableLimit = uploadLimit / 1024 / 1024;
 
     return res.success(null, {
         id: user.id,
