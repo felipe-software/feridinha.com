@@ -103,6 +103,7 @@ const getAlbum: RequestHandler = async (req, res) => {
                         deletedAt: true,
                         accessDates: true,
                         userAgent: true,
+                        originRawUrl: true,
                     },
                 },
                 user: { select: { name: true, color: true } },

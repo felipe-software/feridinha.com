@@ -19,6 +19,7 @@ model Upload {
   mimeType  String
   userAgent String?
   origin    MuralPostOrigin?
+  originRawUrl String?
   user      User?   @relation(fields: [userId], references: [id])
   userId    String?
 

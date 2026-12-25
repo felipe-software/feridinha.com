@@ -42,6 +42,7 @@ export const saveUserUploadAndAchievements =
         userAgent,
         deleteCode,
         origin,
+        originRawUrl,
     }: {
         user?: Required<Request["session"]["user"]>;
         uploadName: UploadNameResult;
@@ -50,6 +51,7 @@ export const saveUserUploadAndAchievements =
         userAgent?: string;
         deleteCode: string;
         origin?: MuralPostOrigin;
+        originRawUrl?: string;
     }) =>
     async () => {
         logger.info({
@@ -71,6 +73,7 @@ export const saveUserUploadAndAchievements =
             userId: user?.id,
             userAgent,
             origin,
+            originRawUrl,
         } as Upload;
         const [dbError, dbData] = await tryP(
             database.upload.create({
