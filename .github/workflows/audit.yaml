@@ -1,0 +1,26 @@
+name: Run dependency audit
+
+on: [pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [api, client]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Audit dependencies
+        working-directory: ${{ matrix.project }}
+        run: bun audit
