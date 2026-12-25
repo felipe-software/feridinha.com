@@ -43,12 +43,13 @@ export const PROXY_HOSTS: Record<keyof typeof PROXY_DOMAINS, readonly string[]> 
         "redditmedia.com",
         "redditstatic.com",
     ],
-    instagram: ["uuinstagram.com"],
+    instagram: ["uuinstagram.com", "oginstagram.com"],
     tiktok: ["tnktok.com"],
     twitter: ["vxtwitter.com"],
 };
 
 export const INSTAGRAM_VIDEO_FALLBACK_URL = "https://hhinstagram.com/proxy/video";
+export const INSTAGRAM_PAGE_FALLBACK_URL = "https://www.oginstagram.com/p";
 
 export const PLATFORM_MEDIA_HOSTS = {
     reddit: [
