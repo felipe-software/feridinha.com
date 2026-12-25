@@ -5,9 +5,9 @@
     "": {
       "name": "api",
       "dependencies": {
-        "@ffmpeg-installer/ffmpeg": "^1.1.0",
-        "@ffprobe-installer/ffprobe": "^2.1.2",
         "@prisma/client": "^6.19.3",
+        "@seankit/ffmpeg": "9.0.2",
+        "@seankit/ffprobe": "9.0.2",
         "axios": "^1.22.0",
         "body-parser": "^2.4.0",
         "cors": "^2.8.6",
@@ -57,42 +57,6 @@
     "path-to-regexp": "0.1.13",
   },
   "packages": {
-    "@ffmpeg-installer/darwin-arm64": ["@ffmpeg-installer/darwin-arm64@4.1.5", "", { "os": "darwin", "cpu": "arm64" }, "sha512-hYqTiP63mXz7wSQfuqfFwfLOfwwFChUedeCVKkBtl/cliaTM7/ePI9bVzfZ2c+dWu3TqCwLDRWNSJ5pqZl8otA=="],
-
-    "@ffmpeg-installer/darwin-x64": ["@ffmpeg-installer/darwin-x64@4.1.0", "", { "os": "darwin", "cpu": "x64" }, "sha512-Z4EyG3cIFjdhlY8wI9aLUXuH8nVt7E9SlMVZtWvSPnm2sm37/yC2CwjUzyCQbJbySnef1tQwGG2Sx+uWhd9IAw=="],
-
-    "@ffmpeg-installer/ffmpeg": ["@ffmpeg-installer/ffmpeg@1.1.0", "", { "optionalDependencies": { "@ffmpeg-installer/darwin-arm64": "4.1.5", "@ffmpeg-installer/darwin-x64": "4.1.0", "@ffmpeg-installer/linux-arm": "4.1.3", "@ffmpeg-installer/linux-arm64": "4.1.4", "@ffmpeg-installer/linux-ia32": "4.1.0", "@ffmpeg-installer/linux-x64": "4.1.0", "@ffmpeg-installer/win32-ia32": "4.1.0", "@ffmpeg-installer/win32-x64": "4.1.0" } }, "sha512-Uq4rmwkdGxIa9A6Bd/VqqYbT7zqh1GrT5/rFwCwKM70b42W5gIjWeVETq6SdcL0zXqDtY081Ws/iJWhr1+xvQg=="],
-
-    "@ffmpeg-installer/linux-arm": ["@ffmpeg-installer/linux-arm@4.1.3", "", { "os": "linux", "cpu": "arm" }, "sha512-NDf5V6l8AfzZ8WzUGZ5mV8O/xMzRag2ETR6+TlGIsMHp81agx51cqpPItXPib/nAZYmo55Bl2L6/WOMI3A5YRg=="],
-
-    "@ffmpeg-installer/linux-arm64": ["@ffmpeg-installer/linux-arm64@4.1.4", "", { "os": "linux", "cpu": "arm64" }, "sha512-dljEqAOD0oIM6O6DxBW9US/FkvqvQwgJ2lGHOwHDDwu/pX8+V0YsDL1xqHbj1DMX/+nP9rxw7G7gcUvGspSoKg=="],
-
-    "@ffmpeg-installer/linux-ia32": ["@ffmpeg-installer/linux-ia32@4.1.0", "", { "os": "linux", "cpu": "ia32" }, "sha512-0LWyFQnPf+Ij9GQGD034hS6A90URNu9HCtQ5cTqo5MxOEc7Rd8gLXrJvn++UmxhU0J5RyRE9KRYstdCVUjkNOQ=="],
-
-    "@ffmpeg-installer/linux-x64": ["@ffmpeg-installer/linux-x64@4.1.0", "", { "os": "linux", "cpu": "x64" }, "sha512-Y5BWhGLU/WpQjOArNIgXD3z5mxxdV8c41C+U15nsE5yF8tVcdCGet5zPs5Zy3Ta6bU7haGpIzryutqCGQA/W8A=="],
-
-    "@ffmpeg-installer/win32-ia32": ["@ffmpeg-installer/win32-ia32@4.1.0", "", { "os": "win32", "cpu": "ia32" }, "sha512-FV2D7RlaZv/lrtdhaQ4oETwoFUsUjlUiasiZLDxhEUPdNDWcH1OU9K1xTvqz+OXLdsmYelUDuBS/zkMOTtlUAw=="],
-
-    "@ffmpeg-installer/win32-x64": ["@ffmpeg-installer/win32-x64@4.1.0", "", { "os": "win32", "cpu": "x64" }, "sha512-Drt5u2vzDnIONf4ZEkKtFlbvwj6rI3kxw1Ck9fpudmtgaZIHD4ucsWB2lCZBXRxJgXR+2IMSti+4rtM4C4rXgg=="],
-
-    "@ffprobe-installer/darwin-arm64": ["@ffprobe-installer/darwin-arm64@5.0.1", "", { "os": "darwin", "cpu": "arm64" }, "sha512-vwNCNjokH8hfkbl6m95zICHwkSzhEvDC3GVBcUp5HX8+4wsX10SP3B+bGur7XUzTIZ4cQpgJmEIAx6TUwRepMg=="],
-
-    "@ffprobe-installer/darwin-x64": ["@ffprobe-installer/darwin-x64@5.1.0", "", { "os": "darwin", "cpu": "x64" }, "sha512-J+YGscZMpQclFg31O4cfVRGmDpkVsQ2fZujoUdMAAYcP0NtqpC49Hs3SWJpBdsGB4VeqOt5TTm1vSZQzs1NkhA=="],
-
-    "@ffprobe-installer/ffprobe": ["@ffprobe-installer/ffprobe@2.1.2", "", { "optionalDependencies": { "@ffprobe-installer/darwin-arm64": "5.0.1", "@ffprobe-installer/darwin-x64": "5.1.0", "@ffprobe-installer/linux-arm": "5.2.0", "@ffprobe-installer/linux-arm64": "5.2.0", "@ffprobe-installer/linux-ia32": "5.2.0", "@ffprobe-installer/linux-x64": "5.2.0", "@ffprobe-installer/win32-ia32": "5.1.0", "@ffprobe-installer/win32-x64": "5.1.0" } }, "sha512-ZNvwk4f2magF42Zji2Ese16SMj9BS7Fui4kRjg6gTYTxY3gWZNpg85n4MIfQyI9nimHg4x/gT6FVkp/bBDuBwg=="],
-
-    "@ffprobe-installer/linux-arm": ["@ffprobe-installer/linux-arm@5.2.0", "", { "os": "linux", "cpu": "arm" }, "sha512-PF5HqEhCY7WTWHtLDYbA/+rLS+rhslWvyBlAG1Fk8VzVlnRdl93o6hy7DE2kJgxWQbFaR3ZktPQGEzfkrmQHvQ=="],
-
-    "@ffprobe-installer/linux-arm64": ["@ffprobe-installer/linux-arm64@5.2.0", "", { "os": "linux", "cpu": "arm64" }, "sha512-X1VvWtlLs6ScP73biVLuHD5ohKJKsMTa0vafCESOen4mOoNeLAYbxOVxDWAdFz9cpZgRiloFj5QD6nDj8E28yQ=="],
-
-    "@ffprobe-installer/linux-ia32": ["@ffprobe-installer/linux-ia32@5.2.0", "", { "os": "linux", "cpu": "ia32" }, "sha512-TFVK5sasXyXhbIG7LtPRDmtkrkOsInwKcL43iEvEw+D9vCS2rc//mn9/0Q+BR0UoJEiMK4+ApYr/3LLVUBPOCQ=="],
-
-    "@ffprobe-installer/linux-x64": ["@ffprobe-installer/linux-x64@5.2.0", "", { "os": "linux", "cpu": "x64" }, "sha512-D3UeqTLYPNs7pBWPLUYGehPdRVqU8eACox4OZy3pZUZatxye2YKlvBwEfaLdL1v2Z4FOAlLUhms0kY8m8kqSRA=="],
-
-    "@ffprobe-installer/win32-ia32": ["@ffprobe-installer/win32-ia32@5.1.0", "", { "os": "win32", "cpu": "ia32" }, "sha512-5O3vOoNRxmut0/Nu9vSazTdSHasrr+zPT2B3Hm7kjmO3QVFcIfVImS6ReQnZeSy8JPJOqXts5kX5x/3KOX54XQ=="],
-
-    "@ffprobe-installer/win32-x64": ["@ffprobe-installer/win32-x64@5.1.0", "", { "os": "win32", "cpu": "x64" }, "sha512-jMGYeAgkrdn4e2vvYt/qakgHRE3CPju4bn5TmdPfoAm1BlX1mY9cyMd8gf5vSzI8gH8Zq5WQAyAkmekX/8TSTg=="],
-
     "@noble/hashes": ["@noble/hashes@1.8.0", "", {}, "sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A=="],
 
     "@paralleldrive/cuid2": ["@paralleldrive/cuid2@2.2.2", "", { "dependencies": { "@noble/hashes": "^1.1.5" } }, "sha512-ZOBkgDwEdoYVlSeRbYYXs0S9MejQofiVYoTbKzy/6GQa39/q5tQU2IX46+shYnUkpEl3wc+J6wRlar7r2EK2xA=="],
@@ -118,6 +82,30 @@
     "@prisma/fetch-engine": ["@prisma/fetch-engine@6.19.3", "", { "dependencies": { "@prisma/debug": "6.19.3", "@prisma/engines-version": "7.1.1-3.c2990dca591cba766e3b7ef5d9e8a84796e47ab7", "@prisma/get-platform": "6.19.3" } }, "sha512-tKtl/qco9Nt7LU5iKhpultD8O4vMCZcU2CHjNTnRrL1QvSUr5W/GcyFPjNL87GtRrwBc7ubXXD9xy4EvLvt8JA=="],
 
     "@prisma/get-platform": ["@prisma/get-platform@6.19.3", "", { "dependencies": { "@prisma/debug": "6.19.3" } }, "sha512-xFj1VcJ1N3MKooOQAGO0W5tsd0W2QzIvW7DD7c/8H14Zmp4jseeWAITm+w2LLoLrlhoHdPPh0NMZ8mfL6puoHA=="],
+
+    "@seankit/ffmpeg": ["@seankit/ffmpeg@9.0.2", "", { "optionalDependencies": { "@seankit/ffmpeg-darwin-arm64": "9.0.2", "@seankit/ffmpeg-darwin-x64": "9.0.2", "@seankit/ffmpeg-linux-arm64": "9.0.2", "@seankit/ffmpeg-linux-x64": "9.0.2", "@seankit/ffmpeg-win32-x64": "9.0.2" } }, "sha512-SFkbbyysScrnr7bPZa2T3P52m4caoi20oN9yKwySz2QMSD6B5xPHzEVhb5FPvtOAdci2NJ8rp/GeGNs5cuqcXw=="],
+
+    "@seankit/ffmpeg-darwin-arm64": ["@seankit/ffmpeg-darwin-arm64@9.0.2", "", { "os": "darwin", "cpu": "arm64" }, "sha512-PhoVSG3pUti6ZlCcftQjfnrqkIt8TIfjuvj7N3yrTe0HucA7K/tEVGfRfDdnQ+YsiekvKdpfh2a3/9bepuCcvw=="],
+
+    "@seankit/ffmpeg-darwin-x64": ["@seankit/ffmpeg-darwin-x64@9.0.2", "", { "os": "darwin", "cpu": "x64" }, "sha512-8iBwGbha0ewEF7dtWyrjXmi/V+PiR2srVLA57C0N+hsRhkk1+lA7quVW8cdemHOjp3clgICJS/r0+NToK1B3Ow=="],
+
+    "@seankit/ffmpeg-linux-arm64": ["@seankit/ffmpeg-linux-arm64@9.0.2", "", { "os": "linux", "cpu": "arm64" }, "sha512-NoYYc+lLCrs7w7Ii6Vh2QTRGzwmp6iqjtcxJnEdTs1eKwt+uwS9yNQ0KqRApnCfIqWY7kOtKH51T3Xr0DlEA2g=="],
+
+    "@seankit/ffmpeg-linux-x64": ["@seankit/ffmpeg-linux-x64@9.0.2", "", { "os": "linux", "cpu": "x64" }, "sha512-aNMGg6wt+Fj4KMZfIGbUe0EzJlBq1kD8JZdt4OaqFfEL/s7N93Dnsir+gwOkgjw108EhLbRtW5IxaOSeXJDssQ=="],
+
+    "@seankit/ffmpeg-win32-x64": ["@seankit/ffmpeg-win32-x64@9.0.2", "", { "os": "win32", "cpu": [ "x64", "arm64", ] }, "sha512-ZmG0sLKb3Zh011cb/3JUfejLuXF9RLUEPOQzw1Uj6EzOOaIxNdzIvGZlS0C5Szn2c/kQFiM+riFJnqKbgSbeFg=="],
+
+    "@seankit/ffprobe": ["@seankit/ffprobe@9.0.2", "", { "optionalDependencies": { "@seankit/ffprobe-darwin-arm64": "9.0.2", "@seankit/ffprobe-darwin-x64": "9.0.2", "@seankit/ffprobe-linux-arm64": "9.0.2", "@seankit/ffprobe-linux-x64": "9.0.2", "@seankit/ffprobe-win32-x64": "9.0.2" } }, "sha512-pu/ElDuNJPfMRDAD4dq9jDJJmx/JldvpKdIgdBnFMGXGlb+64YrtHEapu7lsaf1qYEFi+ngTsidV5SQ2ON1kXA=="],
+
+    "@seankit/ffprobe-darwin-arm64": ["@seankit/ffprobe-darwin-arm64@9.0.2", "", { "os": "darwin", "cpu": "arm64" }, "sha512-8iSW6z74+TbhRPWzeBJdFRZsQStStvuAQK3PZfd00Uw0Hg9zpIc9TZjm7ia3s5gtFhlJ4OGHWZNuAhCIc4EvmA=="],
+
+    "@seankit/ffprobe-darwin-x64": ["@seankit/ffprobe-darwin-x64@9.0.2", "", { "os": "darwin", "cpu": "x64" }, "sha512-gVl+2bQ3Inuh/1Zq3Y8iWeRIbqttat45qWqlvzEvKFUuyzGiOBFCZtc6720NUMw7wBX+kMLcAw+ya3gt/muW0Q=="],
+
+    "@seankit/ffprobe-linux-arm64": ["@seankit/ffprobe-linux-arm64@9.0.2", "", { "os": "linux", "cpu": "arm64" }, "sha512-+Nl0ixV3DsZcCQgAoVM2Ksn0B9GCtvT68BddaIishQM28DIPLp5qkj/vs0OPD/m6T8dU+/QBVFweMDPh85wO8Q=="],
+
+    "@seankit/ffprobe-linux-x64": ["@seankit/ffprobe-linux-x64@9.0.2", "", { "os": "linux", "cpu": "x64" }, "sha512-isieiFAUC86jw3zAENXl1dbC6OtIKsyAFfQmMoT7WxILiz+zoDTkdZaQUT+ALInQZvkjn+2w5CK6SU4Be6cedw=="],
+
+    "@seankit/ffprobe-win32-x64": ["@seankit/ffprobe-win32-x64@9.0.2", "", { "os": "win32", "cpu": [ "x64", "arm64", ] }, "sha512-dbe5m51KG2Hg6+zWGftzqqitlfxV5dRhzBRe3P7sO6vJQrJkKS87GLh1hZdhX62ltuU48pxKRd/MHPxb525Nvg=="],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.0.0", "", {}, "sha512-m2bOd0f2RT9k8QJx1JN85cZYyH1RqFBdlwtkSlf4tBDYLCiiZnv1fIIwacK6cqwXavOydf0NPToMQgpKq+dVlA=="],
 

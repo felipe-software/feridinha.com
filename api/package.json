@@ -31,9 +31,9 @@
         "typescript": "^5.8.3"
     },
     "dependencies": {
-        "@ffmpeg-installer/ffmpeg": "^1.1.0",
-        "@ffprobe-installer/ffprobe": "^2.1.2",
         "@prisma/client": "^6.19.3",
+        "@seankit/ffmpeg": "9.0.2",
+        "@seankit/ffprobe": "9.0.2",
         "axios": "^1.22.0",
         "body-parser": "^2.4.0",
         "cors": "^2.8.6",

@@ -1,8 +1,8 @@
 import { $ } from "bun";
 import path from "path";
 import fs from "fs/promises";
-import ffmpegPath from "@ffmpeg-installer/ffmpeg";
-import ffprobePath from "@ffprobe-installer/ffprobe";
+import { path as ffmpegPath } from "@seankit/ffmpeg";
+import { path as ffprobePath } from "@seankit/ffprobe";
 import { tryP } from "@/utils/promises";
 import logger from "@/config/logger";
 import tmpUtils from "@/utils/tmp";
@@ -55,8 +55,11 @@ async function generateWebpPreview(
     const inputPath = path.join(tempPreviewDir, `input-${filename}`);
     const outputName = `preview-${filename}.webp`;
     const outputPath = path.join(tempPreviewDir, outputName);
-    const ffmpeg = ffmpegPath.path;
-    const ffprobe = ffprobePath.path;
+    const ffmpeg = ffmpegPath;
+    const ffprobe = ffprobePath;
+    if (!ffmpeg || !ffprobe) {
+        throw new Error("FFmpeg is not available for this platform");
+    }
 
     try {
         await fs.mkdir(tempPreviewDir, { recursive: true });
