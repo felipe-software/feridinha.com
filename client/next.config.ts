@@ -23,9 +23,6 @@ const nextConfig: NextConfig = {
             { hostname: "feridinha.com" },
         ],
     },
-    experimental: {
-        viewTransition: true,
-    },
     async rewrites() {
         return {
             afterFiles: [

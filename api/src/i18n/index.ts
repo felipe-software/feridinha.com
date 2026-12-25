@@ -28,7 +28,7 @@ void i18next
             order: ["x-locale", "header"],
             lookupHeader: "accept-language",
         },
-        initImmediate: false,
+        initAsync: false,
     });
 
 export const i18nMiddleware = middleware.handle(i18next);

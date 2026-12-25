@@ -41,6 +41,18 @@ describe("externalPostParser", () => {
             });
         });
 
+        test("decodifica entidades e usa só a primeira meta tag repetida", () => {
+            const result = externalPostParser.parseInstagramHtml(`
+                <META PROPERTY='og:video' content='https://cdn.example.com/v.mp4?a=1&amp;b=2'>
+                <meta property="og:video" content="https://cdn.example.com/other.mp4">
+                <meta property="og:title" content="">
+                <meta name="twitter:title" content="Tom &amp; Jerry &#39;s">
+            `);
+
+            expect(result.contentUrl).toBe("https://cdn.example.com/v.mp4?a=1&b=2");
+            expect(result.title).toBe("Tom & Jerry 's");
+        });
+
         test("preserva URL absoluta de mídia", () => {
             const result = externalPostParser.parseInstagramHtml(
                 '<meta property="og:video" content="https://cdn.example.com/video.mp4">',
