@@ -48,6 +48,8 @@ export const PROXY_HOSTS: Record<keyof typeof PROXY_DOMAINS, readonly string[]> 
     twitter: ["vxtwitter.com"],
 };
 
+export const INSTAGRAM_VIDEO_FALLBACK_URL = "https://hhinstagram.com/proxy/video";
+
 export const PLATFORM_MEDIA_HOSTS = {
     reddit: [
         "vxreddit.com",
@@ -63,6 +65,7 @@ export const PLATFORM_MEDIA_HOSTS = {
         "oginstagram.com",
         "eeinstagram.com",
         "uuinstagram.com",
+        "hhinstagram.com",
     ],
     tiktok: ["tnktok.com"],
     twitter: ["vxtwitter.com", "twimg.com"],
