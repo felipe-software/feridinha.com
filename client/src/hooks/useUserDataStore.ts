@@ -7,6 +7,7 @@ export interface Upload {
     size: number
     mimeType: string
     origin: UploadOrigin | null
+    description?: string | null
     userId: string
     deletedAt?: string
     albumId: null
