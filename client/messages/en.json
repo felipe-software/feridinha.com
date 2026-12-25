@@ -248,6 +248,16 @@
     "achievements": "Achievements",
     "achievementsLocked": "You haven't unlocked this achievement yet",
     "yourUploads": "Your uploads ({count})",
+    "filters": "Filters",
+    "uploadFilters": {
+      "ALL": "All",
+      "IMPORTED": "Imported",
+      "TIKTOK": "TikTok",
+      "INSTAGRAM": "Instagram",
+      "REDDIT": "Reddit",
+      "TWITTER": "X"
+    },
+    "noFilteredUploads": "No files match this filter",
     "yourAlbums": "Your albums ({count})",
     "albumsWip": "This section is still being finished =)",
     "viewMyAlbums": "View my albums",

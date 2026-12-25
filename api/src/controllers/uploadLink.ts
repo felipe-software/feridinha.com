@@ -138,6 +138,7 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
                 mimeType: media.contentType,
                 uploadName,
                 userAgent,
+                origin: platform.toUpperCase() as Uppercase<typeof platform>,
                 user: req.session.user,
             })(),
         );

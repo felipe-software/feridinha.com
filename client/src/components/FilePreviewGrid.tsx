@@ -1,5 +1,6 @@
 import { Button } from "@/components/Button"
 import { ButtonIcon } from "@/components/ButtonIcon"
+import { originIcons } from "@/components/dashboard/originIcons"
 import Tooltip from "@/components/Tooltip"
 import useMediaUrl from "@/hooks/useMediaUrl"
 import { Upload } from "@/hooks/useUserDataStore"
@@ -156,8 +157,25 @@ const Container = styled.div`
         }
     }
 
-    & > *:not(.checkbox-wrapper) {
+    & > *:not(.checkbox-wrapper, .origin-badge) {
         width: 100%;
+    }
+
+    .origin-badge {
+        position: absolute;
+        display: flex;
+        top: 0.5rem;
+        right: 0.5rem;
+        padding: 0.35rem;
+        border-radius: var(--border-radius-m);
+        background-color: var(--base-dark-transparent);
+        color: var(--foreground);
+        pointer-events: none;
+
+        svg {
+            width: 1rem;
+            height: 1rem;
+        }
     }
 
     .checkbox-wrapper {
@@ -258,6 +276,7 @@ export const FilePreviewGrid = ({
     const type = useMemo(() => getFileType(upload.mimeType), [upload.mimeType])
     const url = useMemo(() => `${cdnUrl}/${upload.name}`, [upload.name])
     const mediaUrl = useMediaUrl(upload)
+    const OriginIcon = upload.origin && originIcons[upload.origin]
 
     useEffect(() => {
         if ((inView && !canRender && hasLoaded) || type === "invalid") {
@@ -430,6 +449,15 @@ export const FilePreviewGrid = ({
                 </div>
             )}
             {preview}
+            {OriginIcon && (
+                <div
+                    className="origin-badge"
+                    role="img"
+                    aria-label={tDashboard(`uploadFilters.${upload.origin!}`)}
+                >
+                    <OriginIcon aria-hidden="true" />
+                </div>
+            )}
             <Tooltip content={tDashboard("selectFile")}>
                 <div className="checkbox-wrapper">
                     <Button
