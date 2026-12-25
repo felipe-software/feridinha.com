@@ -3,6 +3,7 @@
 import Loading from "@/components/Loading"
 import { useAlbumQuery } from "@/hooks/useAlbumQuery"
 import { PageContainer } from "@/components/dashboard/styles"
+import useMediaUrl from "@/hooks/useMediaUrl"
 import { cdnUrl, formatFileSize } from "@/utils"
 import { motion } from "motion/react"
 import { useLocale, useTranslations } from "next-intl"
@@ -199,6 +200,7 @@ const AlbumItem = ({
     onDescriptionChange: (description: string) => void
 }) => {
     const type = getFileType(upload.mimeType)
+    const mediaUrl = useMediaUrl(upload)
     const t = useTranslations("Album")
 
     return (
@@ -215,7 +217,7 @@ const AlbumItem = ({
             {type === "image" && (
                 <div className="preview-wrapper">
                     <img
-                        src={`${cdnUrl}/${upload.name}`}
+                        src={mediaUrl}
                         alt={upload.description || upload.name}
                         className="preview"
                     />
@@ -225,7 +227,7 @@ const AlbumItem = ({
             {type === "video" && (
                 <div className="preview-wrapper">
                     <video
-                        src={`${cdnUrl}/${upload.name}`}
+                        src={mediaUrl}
                         controls={true}
                         className="preview"
                     />
@@ -366,10 +368,10 @@ export default function AlbumPageClient() {
                         </p>
                         {isEditing && (
                             <div className="edit-actions">
-                                <Button variant="transparent" onClick={cancelEditing} disabled={isSaving}>
+                                <Button variant="deselect" onClick={cancelEditing} disabled={isSaving}>
                                     {t("cancel")}
                                 </Button>
-                                <Button variant="green" onClick={saveMetadata} isLoading={isSaving}>
+                                <Button variant="purple" onClick={saveMetadata} isLoading={isSaving}>
                                     {t("save")}
                                 </Button>
                             </div>

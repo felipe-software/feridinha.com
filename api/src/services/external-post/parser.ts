@@ -7,25 +7,42 @@ import {
     twitterParsedSchema,
 } from "@/validations/externalPostParsed";
 import { MuralPostType } from "@prisma/client";
-import * as cheerio from "cheerio";
+import { Parser } from "htmlparser2";
 import z from "zod";
 
-function getMeta($: cheerio.CheerioAPI, property: string | string[]): string | undefined {
-    const props = Array.isArray(property) ? property : [property];
-    for (const prop of props) {
-        const selector = prop.startsWith("og:") ? `meta[property="${prop}"]` : `meta[name="${prop}"]`;
-        const content = $(selector).first().attr("content");
-        if (content) return content;
-    }
-    return undefined;
+function parseMetaTags(html: string) {
+    const metaTags = new Map<string, string>();
+    const parser = new Parser({
+        onopentag(name, attributes) {
+            if (name !== "meta") return;
+            for (const attribute of ["property", "name"]) {
+                const key = `${attribute}:${attributes[attribute]}`;
+                if (!metaTags.has(key)) metaTags.set(key, attributes.content ?? "");
+            }
+        },
+    });
+    parser.end(html);
+    return metaTags;
+}
+
+function getMeta(metaTags: Map<string, string>, tag: string): string | undefined {
+    const attribute = tag.startsWith("og:") ? "property" : "name";
+    return metaTags.get(`${attribute}:${tag}`) || undefined;
+}
+
+function normalizeInstagramMediaUrl(url: string | undefined): string | undefined {
+    if (!url) return undefined;
+    return new URL(url, PROXY_DOMAINS.instagram).toString();
 }
 
 export function parseInstagramHtml(html: string) {
-    const $ = cheerio.load(html);
-    const videoUrl = getMeta($, "og:video:secure_url") ?? getMeta($, "og:video") ?? getMeta($, "twitter:player:stream");
-    const imageUrl = getMeta($, "og:image");
-    const title = getMeta($, "og:title") ?? getMeta($, "twitter:title");
-    const description = getMeta($, "og:description");
+    const metaTags = parseMetaTags(html);
+    const videoUrl = normalizeInstagramMediaUrl(
+        getMeta(metaTags, "og:video:secure_url") ?? getMeta(metaTags, "og:video") ?? getMeta(metaTags, "twitter:player:stream"),
+    );
+    const imageUrl = normalizeInstagramMediaUrl(getMeta(metaTags, "og:image"));
+    const title = getMeta(metaTags, "og:title") ?? getMeta(metaTags, "twitter:title");
+    const description = getMeta(metaTags, "og:description");
 
     return instagramParsedSchema.parse({
         contentUrl: videoUrl ?? imageUrl,
@@ -36,10 +53,10 @@ export function parseInstagramHtml(html: string) {
 }
 
 export function parseTiktokHtml(html: string) {
-    const $ = cheerio.load(html);
-    const videoUrl = getMeta($, "og:video") ?? getMeta($, "twitter:player") ?? getMeta($, "twitter:player:stream");
-    const title = getMeta($, "og:title") ?? getMeta($, "twitter:title");
-    const description = getMeta($, "og:description");
+    const metaTags = parseMetaTags(html);
+    const videoUrl = getMeta(metaTags, "og:video") ?? getMeta(metaTags, "twitter:player") ?? getMeta(metaTags, "twitter:player:stream");
+    const title = getMeta(metaTags, "og:title") ?? getMeta(metaTags, "twitter:title");
+    const description = getMeta(metaTags, "og:description");
 
     return tiktokParsedSchema.parse({
         contentUrl: videoUrl,
@@ -50,20 +67,20 @@ export function parseTiktokHtml(html: string) {
 }
 
 export function parseRedditHtml(html: string) {
-    const $ = cheerio.load(html);
-    const videoUrl = getMeta($, "og:video:secure_url") ?? getMeta($, "og:video") ?? getMeta($, "twitter:player:stream");
+    const metaTags = parseMetaTags(html);
+    const videoUrl = getMeta(metaTags, "og:video:secure_url") ?? getMeta(metaTags, "og:video") ?? getMeta(metaTags, "twitter:player:stream");
 
-    const imageUrl = getMeta($, "twitter:image");
-    const title = getMeta($, "og:title") ?? getMeta($, "twitter:title");
-    const description = getMeta($, "og:description");
+    const imageUrl = getMeta(metaTags, "twitter:image");
+    const title = getMeta(metaTags, "og:title") ?? getMeta(metaTags, "twitter:title");
+    const description = getMeta(metaTags, "og:description");
 
     let subreddit: string | undefined;
-    const ogUrl = getMeta($, "og:url");
+    const ogUrl = getMeta(metaTags, "og:url");
     if (ogUrl) {
         const match = ogUrl.match(/reddit\.com\/(r\/[\w]+)/);
         if (match) subreddit = match[1];
     }
-    const creator = getMeta($, "twitter:creator");
+    const creator = getMeta(metaTags, "twitter:creator");
     if (!subreddit && creator) {
         const match = creator.match(/on\s+(r\/[\w]+)/);
         if (match) subreddit = match[1];
@@ -90,11 +107,11 @@ export function parseRedditHtml(html: string) {
 }
 
 export function parseTwitterHtml(html: string) {
-    const $ = cheerio.load(html);
-    const videoUrl = getMeta($, "og:video:secure_url") ?? getMeta($, "og:video") ?? getMeta($, "twitter:player:stream");
-    const imageUrl = getMeta($, "og:image") ?? getMeta($, "twitter:image");
-    const title = getMeta($, "og:title") ?? getMeta($, "twitter:title");
-    const description = getMeta($, "og:description");
+    const metaTags = parseMetaTags(html);
+    const videoUrl = getMeta(metaTags, "og:video:secure_url") ?? getMeta(metaTags, "og:video") ?? getMeta(metaTags, "twitter:player:stream");
+    const imageUrl = getMeta(metaTags, "og:image") ?? getMeta(metaTags, "twitter:image");
+    const title = getMeta(metaTags, "og:title") ?? getMeta(metaTags, "twitter:title");
+    const description = getMeta(metaTags, "og:description");
 
     return twitterParsedSchema.parse({
         contentUrl: videoUrl ?? imageUrl,

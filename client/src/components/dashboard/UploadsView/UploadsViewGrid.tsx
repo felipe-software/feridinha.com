@@ -91,8 +91,7 @@ export const UploadsActionsDropdown = ({
             })
         }
 
-        selected = new Set()
-        setSelected(selected)
+        setSelected(new Set())
 
         toast.update(toastId, {
             render: t("batchDeleteSuccess", { count: totalSelected }),
@@ -280,6 +279,16 @@ const UploadsGrid_ = ({
                     return false
                 }
             })
+            .on("start", ({ event }) => {
+                if (event && "clientX" in event) {
+                    mousePositionRef.current = {
+                        x: event.clientX,
+                        y: event.clientY,
+                    }
+                }
+                setIsDragging(true)
+            })
+            .on("stop", () => setIsDragging(false))
             .on(
                 "move",
                 ({
@@ -379,14 +388,6 @@ const UploadsGrid_ = ({
         }
     }, [isDragging])
 
-    const handleMouseDown = () => {
-        setIsDragging(true)
-    }
-
-    const handleMouseUp = () => {
-        setIsDragging(false)
-    }
-
     const handleSelectSingleItem = useCallback(
         (itemName: string) => {
             const isSelected = !!selectionRef.current
@@ -408,8 +409,6 @@ const UploadsGrid_ = ({
 
     return (
         <MansoryContainer
-            onMouseDown={handleMouseDown}
-            onMouseUp={handleMouseUp}
             ref={containerRef}
             className="erm-mansory-container"
         >

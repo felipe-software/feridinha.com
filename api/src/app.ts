@@ -1,6 +1,5 @@
 import { myEnv } from "@/config/env";
 import logger from "@/config/logger";
-import "@/config/sentry";
 import achievements from "@/handlers/achievements";
 import { i18nMiddleware } from "@/i18n";
 import { ensureGeralCommunity } from "@/services/muralCommunity";
@@ -25,6 +24,7 @@ const clientOrigin = new URL(myEnv.CLIENT_URL).origin;
 app.use(
     cors({
         credentials: false,
+        maxAge: 86400,
         origin: (origin, callback) => callback(null, !origin || origin === clientOrigin),
     }),
 );

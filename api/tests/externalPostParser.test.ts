@@ -15,6 +15,51 @@ describe("externalPostParser", () => {
             expect(result.title).toBe("@jumoproject");
             expect(result.description).toContain("Paris, c'est le génial");
         });
+
+        test("normaliza URL relativa de vídeo de Story usando o proxy do Instagram", () => {
+            const result = externalPostParser.parseInstagramHtml(`
+                <meta name="twitter:title" content="@vincentlerisson">
+                <meta property="og:video:secure_url" content="/videos/DbecORXjCE3/1">
+                <meta property="og:image" content="/images/DbecORXjCE3/1.jpg">
+            `);
+
+            expect(result).toMatchObject({
+                contentUrl: "https://www.uuinstagram.com/videos/DbecORXjCE3/1",
+                contentType: "VIDEO",
+                title: "@vincentlerisson",
+            });
+        });
+
+        test("normaliza URL relativa de imagem de Story usando o proxy do Instagram", () => {
+            const result = externalPostParser.parseInstagramHtml(
+                '<meta property="og:image" content="/images/story-image.webp">',
+            );
+
+            expect(result).toEqual({
+                contentUrl: "https://www.uuinstagram.com/images/story-image.webp",
+                contentType: "IMAGE",
+            });
+        });
+
+        test("decodifica entidades e usa só a primeira meta tag repetida", () => {
+            const result = externalPostParser.parseInstagramHtml(`
+                <META PROPERTY='og:video' content='https://cdn.example.com/v.mp4?a=1&amp;b=2'>
+                <meta property="og:video" content="https://cdn.example.com/other.mp4">
+                <meta property="og:title" content="">
+                <meta name="twitter:title" content="Tom &amp; Jerry &#39;s">
+            `);
+
+            expect(result.contentUrl).toBe("https://cdn.example.com/v.mp4?a=1&b=2");
+            expect(result.title).toBe("Tom & Jerry 's");
+        });
+
+        test("preserva URL absoluta de mídia", () => {
+            const result = externalPostParser.parseInstagramHtml(
+                '<meta property="og:video" content="https://cdn.example.com/video.mp4">',
+            );
+
+            expect(result.contentUrl).toBe("https://cdn.example.com/video.mp4");
+        });
     });
 
     describe("parseTiktokHtml", () => {
