@@ -2,7 +2,7 @@
 
 import LoginButton from "@/components/LoginButton"
 import Tooltip from "@/components/Tooltip"
-import useTokenStore from "@/hooks/useToken"
+import { useIsLoggedIn } from "@/hooks/useSession"
 import { AnimatePresence, motion } from "motion/react"
 import { useCallback, useEffect, useState } from "react"
 import { hideAll } from "tippy.js"
@@ -13,7 +13,7 @@ import { useTranslations } from "next-intl"
 
 export default function TutorialPage() {
     const [currentActive, setCurrentActive] = useState<string | null>(null)
-    const tokenStore = useTokenStore()
+    const isLoggedIn = useIsLoggedIn()
     const t = useTranslations("Tutorial")
 
     const handleActive = useCallback(
@@ -116,7 +116,7 @@ export default function TutorialPage() {
                 />
 
                 <AnimatePresence initial={false}>
-                    {!currentActive && tokenStore.token && (
+                    {!currentActive && isLoggedIn && (
                         <motion.div
                             className="bottom-notice"
                             initial={{ opacity: 0 }}
@@ -135,7 +135,7 @@ export default function TutorialPage() {
                         </motion.div>
                     )}
                 </AnimatePresence>
-                {!currentActive && !tokenStore.token && (
+                {!currentActive && !isLoggedIn && (
                     <div className="special-box">
                         <div className="bottom-notice">
                             <p>{t("guestNotice")}</p>

@@ -1,6 +1,6 @@
 import { LoginModal } from "@/components/LoginButton"
 import { useModalStore } from "@/hooks/useModalStore"
-import useTokenStore from "@/hooks/useToken"
+import { useIsLoggedIn } from "@/hooks/useSession"
 import { motion } from "motion/react"
 import { useTranslations } from "next-intl"
 import { useRouter } from "@/i18n/navigation"
@@ -123,7 +123,7 @@ const Container = styled(motion.div)`
 
 export default function Banner() {
     const router = useRouter()
-    const tokenStore = useTokenStore()
+    const isLoggedIn = useIsLoggedIn()
     const { setPage } = useModalStore()
     const t = useTranslations("Landing")
     const containerVariants = {
@@ -156,7 +156,7 @@ export default function Banner() {
                 <div className={"buttons"}>
                     <button
                         onClick={() => {
-                            if(tokenStore.token) {
+                            if(isLoggedIn) {
                                 return router.push("/dashboard")
                             }
                             setPage({
@@ -165,7 +165,7 @@ export default function Banner() {
                         }}
                         className={"reset-button button"}
                     >
-                        {tokenStore.token ? t("banner.ctaLogged") : t("banner.ctaGuest")}
+                        {isLoggedIn ? t("banner.ctaLogged") : t("banner.ctaGuest")}
                     </button>
                     <button
                         className={"reset-button button"}

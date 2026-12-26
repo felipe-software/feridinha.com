@@ -1,12 +1,15 @@
 import { QueryClient } from "@tanstack/react-query";
 
-const queryClient = new QueryClient({
-    defaultOptions: {
-        queries: {
-            refetchOnWindowFocus: false,
-            staleTime: Infinity,
+export const createQueryClient = () =>
+    new QueryClient({
+        defaultOptions: {
+            queries: {
+                refetchOnWindowFocus: false,
+                staleTime: Infinity,
+            },
         },
-    },
-})
+    })
+
+const queryClient = createQueryClient()
 
 export default queryClient

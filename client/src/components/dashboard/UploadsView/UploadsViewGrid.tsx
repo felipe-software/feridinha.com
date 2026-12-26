@@ -1,8 +1,10 @@
 import { Button } from "@/components/Button"
 import { Dropdown } from "@/components/Dropdown"
 import { FilePreviewGrid } from "@/components/FilePreviewGrid"
-import useUserDataStore, { Upload } from "@/hooks/useUserDataStore"
-import { MansoryContainer } from "@/components/dashboard/styles"
+import { useUpdateUpload } from "@/hooks/queries/useUserDataQuery"
+import useUserData from "@/hooks/useUserData"
+import { Upload } from "@/hooks/useUserDataStore"
+import { MansoryContainer, UploadsGrid } from "@/components/dashboard/styles"
 import apiService from "@/services/api"
 import SelectionArea from "@viselect/vanilla"
 import { useInView } from "motion/react"
@@ -22,7 +24,6 @@ import {
     LuTrash2,
     LuX,
 } from "react-icons/lu"
-import Masonry, { ResponsiveMasonry } from "react-responsive-masonry"
 import { toast } from "react-toastify"
 
 export const UploadsActionsDropdown = ({
@@ -35,8 +36,8 @@ export const UploadsActionsDropdown = ({
     handleDeselect: () => void
 }) => {
     const t = useTranslations("Dashboard")
-    const userUploads = useUserDataStore((d) => d.userData?.uploads)
-    const updateUpload = useUserDataStore((d) => d.updateUpload)
+    const userUploads = useUserData({ refetchOnMount: false }).data?.uploads
+    const updateUpload = useUpdateUpload()
 
     const itemsToDelete = useMemo(() => {
         const items = new Set<{ name: string; code: string }>()
@@ -422,32 +423,22 @@ const UploadsGrid_ = ({
                     left: 0,
                 }}
             ></div>
-            <ResponsiveMasonry
-                columnsCountBreakPoints={{
-                    350: 2,
-                    750: 2,
-                    900: 3,
-                    1200: 4,
-                    1600: 5,
-                }}
-            >
-                <Masonry sequential={true}>
-                    {splicedData.map((item, index) => (
-                        <FilePreviewGrid
-                            className={"file-preview selectable "}
-                            key={item.name}
-                            upload={item}
-                            data-key={item.name}
-                            id={`selectable-${item.name}`}
-                            imageProps={{ loading: "lazy" }}
-                            videoProps={{}}
-                            handleInspect={handleInspectCallback(item)}
-                            index={index}
-                            handleSelect={handleSelectSingleItem}
-                        />
-                    ))}
-                </Masonry>
-            </ResponsiveMasonry>
+            <UploadsGrid>
+                {splicedData.map((item, index) => (
+                    <FilePreviewGrid
+                        className={"file-preview selectable "}
+                        key={item.name}
+                        upload={item}
+                        data-key={item.name}
+                        id={`selectable-${item.name}`}
+                        imageProps={{ loading: "lazy" }}
+                        videoProps={{}}
+                        handleInspect={handleInspectCallback(item)}
+                        index={index}
+                        handleSelect={handleSelectSingleItem}
+                    />
+                ))}
+            </UploadsGrid>
             <div
                 className="bottom"
                 style={{

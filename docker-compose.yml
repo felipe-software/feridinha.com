@@ -54,10 +54,13 @@ services:
         required: false
       - path: ./.env
         required: false
+    environment:
+      INTERNAL_API_URL: http://feridinha-api:${PORT-3000}
     container_name: feridinha-client
     ports:
       - ${CLIENT_PORT:-3001}:${PORT:-3000}
     networks:
+      - feridinha-network
       - external-network
     restart: unless-stopped
   feridinha-valkey:

@@ -73,6 +73,7 @@ export const CarouselBase = styled(Carousel)`
     display: flex;
     max-width: 45rem;
     width: 100%;
+    min-height: 18rem;
     height: fit-content;
     justify-content: center;
     border-radius: 1.5rem;

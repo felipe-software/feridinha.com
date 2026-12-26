@@ -4,8 +4,10 @@ export const dynamic = "force-dynamic"
 
 import { Button } from "@/components/Button"
 import Loading from "@/components/Loading"
+import { HOME_REVIEWS_QUERY_KEY } from "@/hooks/useHomeReviews"
 import apiService, { ApiResponse } from "@/services/api"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useQueryClient } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
@@ -158,6 +160,7 @@ const getFormSchema = (t: ReturnType<typeof useTranslations<"CreateReview">>) =>
 
 export default function CreateReviewPage() {
     const t = useTranslations("CreateReview")
+    const queryClient = useQueryClient()
     const formSchema = getFormSchema(t)
     const [response, setResponse] = useState<ApiResponse | null>(null)
     const [isLoading, setLoading] = useState(false)
@@ -174,6 +177,9 @@ export default function CreateReviewPage() {
         )
         setLoading(false)
         setResponse(response)
+        if (response.success) {
+            queryClient.invalidateQueries({ queryKey: HOME_REVIEWS_QUERY_KEY })
+        }
     }
 
     return (
