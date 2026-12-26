@@ -16,6 +16,8 @@ services:
       feridinha-db:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - feridinha-api-logs:/app/logs
 
   feridinha-db:
     container_name: feridinha-db
@@ -82,3 +84,4 @@ networks:
 
 volumes:
   feridinha-db-data:
+  feridinha-api-logs:
