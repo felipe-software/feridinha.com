@@ -1,0 +1,30 @@
+{
+    "expo": {
+        "name": "Feridinha",
+        "slug": "feridinha",
+        "scheme": "feridinha",
+        "version": "0.1.0",
+        "orientation": "portrait",
+        "icon": "./assets/icon.png",
+        "userInterfaceStyle": "dark",
+        "backgroundColor": "#111218",
+        "platforms": ["android"],
+        "android": {
+            "package": "com.feridinha.app",
+            "adaptiveIcon": {
+                "foregroundImage": "./assets/adaptive-icon.png",
+                "backgroundColor": "#181922"
+            },
+            "blockedPermissions": [
+                "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+                "android.permission.READ_EXTERNAL_STORAGE",
+                "android.permission.SYSTEM_ALERT_WINDOW"
+            ]
+        },
+        "plugins": [
+            "expo-localization",
+            "./plugins/withShareSheet",
+            ["expo-media-library", { "granularPermissions": [] }]
+        ]
+    }
+}
