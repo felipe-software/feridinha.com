@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Linking, Pressable, Text, useWindowDimensions, View } from "react-native"
 import { useReducedMotion } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { requestLogin } from "@/auth/loginRequest"
 import { useLogin } from "@/auth/useLogin"
 import AnonymousSheet from "@/components/onboarding/AnonymousSheet"
 import ClosingCircle from "@/components/onboarding/ClosingCircle"
@@ -11,20 +12,28 @@ import ProviderButtons from "@/components/onboarding/ProviderButtons"
 import StepLayout from "@/components/onboarding/StepLayout"
 import { useArea } from "@/hooks/useArea"
 import { messages } from "@/i18n"
-import { closeOnboarding } from "@/onboarding/step"
+import shareSheet from "@/native/shareSheet"
+import { finishLogin } from "@/onboarding/step"
 import { colors } from "@/theme"
 
 const MAX_LOGO_SIZE = 200
 const TITLE_SHARE = 0.26
 const TITLE_DELAY = 350
 
-const LoginStep = () => {
+const LoginStep = ({ link }: { link?: string }) => {
     const { top } = useSafeAreaInsets()
     const { height } = useWindowDimensions()
     const isReduced = useReducedMotion()
     const [stage, onStageLayout] = useArea()
     const [isAnonymousSheetShown, setIsAnonymousSheetShown] = useState(false)
-    const { pendingProvider, hasError, enter } = useLogin(closeOnboarding)
+    const leave = () => {
+        finishLogin()
+        requestLogin()
+    }
+    const { pendingProvider, hasError, enter } = useLogin(() => {
+        if (link) shareSheet.openSheet(link)
+        leave()
+    })
     const isStillPurple = !stage && !isReduced
     const title = hasError ? messages.loginError : messages.onboardingLogin
 
@@ -78,7 +87,7 @@ const LoginStep = () => {
                 </StepLayout>
             </View>
             {isAnonymousSheetShown && (
-                <AnonymousSheet onAccept={closeOnboarding} onClosed={() => setIsAnonymousSheetShown(false)} />
+                <AnonymousSheet onAccept={leave} onClosed={() => setIsAnonymousSheetShown(false)} />
             )}
         </View>
     )

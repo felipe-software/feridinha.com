@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react"
 import Svg, { Path } from "react-native-svg"
-import { drawStatus, pickLoaderPoses, RESULT_DURATION, type LoaderColors, type Status } from "@/components/statusShapes"
+import { drawStatus, pickLoaderPoses, RESULT_DURATION, type Status } from "@/components/statusShapes"
 
 const VIEW_SIZE = 24
 const OVERFLOW = 2
 
 const getSeconds = () => performance.now() / 1000
 
-type Props = { status: Status; size: number; loaderColors?: LoaderColors }
+type Props = { status: Status; size: number }
 
-const StatusIcon = ({ status, size, loaderColors }: Props) => {
+const StatusIcon = ({ status, size }: Props) => {
     const [poses] = useState(pickLoaderPoses)
     const [startedAt] = useState(getSeconds)
     const [now, setNow] = useState(startedAt)
@@ -43,11 +43,9 @@ const StatusIcon = ({ status, size, loaderColors }: Props) => {
             viewBox={`${viewStart} ${viewStart} ${viewSize} ${viewSize}`}
             style={{ margin: -overflow }}
         >
-            {drawStatus(poses, shown.status, now - startedAt, now - shown.since, loaderColors).map(
-                ({ name, ...path }) => (
-                    <Path key={name} {...path} />
-                ),
-            )}
+            {drawStatus(poses, shown.status, now - startedAt, now - shown.since).map(({ name, ...path }) => (
+                <Path key={name} {...path} />
+            ))}
         </Svg>
     )
 }
