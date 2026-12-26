@@ -44,9 +44,11 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
     };
 
     if (!platform) {
+        logger.warn({ msg: "Link externo não suportado", link });
         posthog.capture(userId, "upload_error", {
             upload_source: "social_link",
             client,
+            link,
             error_stage: "resolve",
             error_code: "link_platform_unknown",
         });
