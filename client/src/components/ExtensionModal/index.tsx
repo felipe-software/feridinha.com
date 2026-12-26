@@ -9,7 +9,7 @@ import useUserDataStore from "@/hooks/useUserDataStore"
 import { useTranslations } from "next-intl"
 import { FiRefreshCw } from "react-icons/fi"
 
-const SETTINGS = ["autoDownload", "autoOpen"] as const
+const SETTINGS = ["autoCopy", "autoDownload", "autoOpen"] as const
 
 const ExtensionModal = () => {
     const t = useTranslations("Extension")

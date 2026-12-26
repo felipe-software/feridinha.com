@@ -1,9 +1,10 @@
 {
     "description": { "message": "Envie posts, reels e stories para o Feridinha.com e copie o link, direto do X, Instagram, TikTok e Reddit." },
-    "idle": { "message": "Salvar no Feridinha e copiar o link" },
+    "idle": { "message": "Salvar no Feridinha" },
     "loading": { "message": "Salvando no Feridinha" },
     "done": { "message": "Download concluído. Link copiado" },
+    "doneWithoutCopy": { "message": "Download concluído" },
     "error": { "message": "Não foi possível salvar no Feridinha" },
-    "downloadError": { "message": "Link copiado, mas o download falhou" },
+    "downloadError": { "message": "Salvo no Feridinha, mas o download falhou" },
     "sessionExpired": { "message": "Sua sessão expirou. Entre de novo no feridinha.com" }
 }
