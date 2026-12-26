@@ -18,7 +18,7 @@ interface WebpGenerationResult {
 
 export const tempPreviewDir = tmpUtils.paths.preview;
 
-const MIN_FILE_SIZE = 1 * 1024 * 1024;
+const MIN_FILE_SIZE = 100 * 1024;
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
 export const MAX_PREVIEW_FILES = 50;
@@ -142,6 +142,10 @@ async function generateWebpPreview(
     }
 
     const outputFile = Bun.file(outputPath);
+    if (outputFile.size === 0) {
+        await Promise.all([inputPath, outputPath].map((file) => fs.rm(file, { force: true })));
+        throw new Error("Generated preview is empty");
+    }
     logger.info`[preview/${filename}](15): Preview gerado com sucesso - ${outputFile.size} bytes`;
 
     await Bun.file(inputPath).delete();
