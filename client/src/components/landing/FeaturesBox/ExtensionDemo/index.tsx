@@ -20,6 +20,7 @@ import useExtensionDemo from "@/hooks/useExtensionDemo"
 import useLetterPosition from "@/hooks/useLetterPosition"
 import { getBrowserStoreUrl, PUBLISHED_STORES } from "@/lib/extensionStore"
 import { useTranslations } from "next-intl"
+import { FaArrowPointer, FaHandPointer } from "react-icons/fa6"
 import { useInView } from "react-intersection-observer"
 
 const ExtensionDemo = () => {
@@ -29,7 +30,7 @@ const ExtensionDemo = () => {
     const storeUrl = isAvailable ? getBrowserStoreUrl() : undefined
     const { textRef, letterRef, position } = useLetterPosition()
     const { ref: dockRef, inView: isInView } = useInView({ threshold: 0.25 })
-    const { isOpen, isPlaying, network, status } = useExtensionDemo({ isAvailable, isInView })
+    const { isOpen, isPlaying, network, status, cursor } = useExtensionDemo({ isAvailable, isInView })
 
     return (
         <>
@@ -68,7 +69,10 @@ const ExtensionDemo = () => {
                                 </ImportButton>
                                 <Copied data-shown={status === "done"}>{t("Extension.linkCopied")}</Copied>
                             </ImportSpot>
-                            <Cursor data-pressing={status === "loading"} aria-hidden="true" />
+                            <Cursor data-state={cursor} data-pressing={status === "loading"} aria-hidden="true">
+                                <FaArrowPointer className="arrow" />
+                                <FaHandPointer className="hand" />
+                            </Cursor>
                             <InstallDock ref={dockRef} storeUrl={storeUrl} activeId={network.id} />
                         </>
                     )}

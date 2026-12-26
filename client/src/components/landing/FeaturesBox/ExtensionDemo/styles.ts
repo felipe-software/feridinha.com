@@ -1,4 +1,3 @@
-import { FaHandPointer } from "react-icons/fa6"
 import styled, { css, keyframes } from "styled-components"
 
 const MEDIUM = "@media (max-width: 51.875rem)"
@@ -455,8 +454,12 @@ export const Post = styled.div`
 `
 
 const press = keyframes`
+    from {
+        animation-timing-function: ease-out;
+    }
     35% {
-        scale: 0.85;
+        scale: 0.8;
+        animation-timing-function: ${SPRING};
     }
 `
 
@@ -558,7 +561,7 @@ export const ImportButton = styled.div`
     }
 
     &[data-pressing="true"] {
-        animation: ${press} 0.34s;
+        animation: ${press} 0.4s;
 
         &::after {
             animation: ${spread} 0.7s ease-out;
@@ -612,46 +615,57 @@ export const Copied = styled.p`
     }
 `
 
-export const Cursor = styled(FaHandPointer)`
+export const Cursor = styled.div`
     position: absolute;
     z-index: 3;
     top: 50%;
     left: 50%;
-    width: 2.75rem;
-    height: 2.75rem;
-    overflow: visible;
-    fill: var(--foreground);
-    stroke: var(--base-dark);
-    stroke-width: 40;
-    stroke-linejoin: round;
-    paint-order: stroke;
+    width: 0;
+    height: 0;
     pointer-events: none;
-    opacity: 0;
-    transform-origin: 39% 0;
-    translate: 16rem 0;
-    transform: translateY(14rem);
+    translate: calc(var(--spot-x) + 0.6875rem) calc(var(--spot-y) + 0.625rem);
     transition:
-        translate 0.6s ${GLIDE},
-        transform 0.6s ${GLIDE},
-        opacity 0.3s;
+        opacity 0.25s,
+        translate 0.6s 0.55s ${GLIDE};
 
-    ${NARROW} {
-        translate: 5rem 0;
-        transform: translateY(16rem);
+    &[data-state="hidden"] {
+        opacity: 0;
+        translate: 16rem 14rem;
+
+        ${NARROW} {
+            translate: 5rem 16rem;
+        }
     }
 
-    ${OPEN} {
-        opacity: 1;
-        translate: calc(var(--spot-x) - 0.375rem) 0;
-        transform: translateY(calc(var(--spot-y) + 0.625rem));
-        transition:
-            translate 0.8s 0.3s ${GLIDE},
-            transform 0.8s 0.3s ${RISE},
-            opacity 0.3s 0.8s;
+    svg {
+        position: absolute;
+        overflow: visible;
+        fill: var(--foreground);
+        stroke: var(--base-dark);
+        stroke-width: 40;
+        stroke-linejoin: round;
+        paint-order: stroke;
+    }
+
+    .arrow {
+        top: -0.125rem;
+        width: 1.3125rem;
+        height: 2.125rem;
+    }
+
+    .hand {
+        left: -0.9375rem;
+        width: 2.375rem;
+        height: 2.375rem;
+    }
+
+    &[data-state="hand"] .arrow,
+    &:not([data-state="hand"]) .hand {
+        visibility: hidden;
     }
 
     &[data-pressing="true"] {
-        animation: ${press} 0.34s;
+        animation: ${press} 0.4s;
     }
 `
 
@@ -674,7 +688,8 @@ export const Dock = styled.div`
         translate 0.3s;
 
     ${NARROW} {
-        gap: 0.5rem;
+        flex-direction: column;
+        gap: 0.25rem;
         padding: 0.375rem;
     }
 
@@ -690,6 +705,10 @@ export const Dock = styled.div`
     .logos {
         position: relative;
         display: flex;
+
+        ${NARROW} {
+            align-self: stretch;
+        }
 
         &::before {
             content: "";
@@ -719,42 +738,77 @@ export const Dock = styled.div`
         }
 
         ${NARROW} {
-            width: 2rem;
-            height: 2.5rem;
+            flex: 1;
+            height: 2.25rem;
             font-size: 1.1875rem;
+        }
+    }
+
+    .install,
+    .stores {
+        display: flex;
+        align-items: center;
+    }
+
+    .install {
+        height: 3.25rem;
+        border-radius: 0.875rem;
+        background-color: color-mix(in srgb, var(--extension-purple) 88%, var(--base-dark));
+
+        ${NARROW} {
+            height: 2.875rem;
+        }
+    }
+
+    .stores {
+        height: 100%;
+        padding-right: 0.375rem;
+
+        &::before {
+            content: "";
+            width: 0.0625rem;
+            height: 1.625rem;
+            background-color: color-mix(in srgb, var(--foreground) 45%, transparent);
+        }
+
+        a {
+            padding-inline: 0.625rem;
+            font-size: 1.5rem;
+
+            &:first-child {
+                padding-left: 0.875rem;
+            }
         }
     }
 
     a {
         display: flex;
         align-items: center;
-        height: 3.25rem;
-        padding-inline: 1.5rem;
+        height: 100%;
+        padding-inline: 1.5rem 1.125rem;
         border-radius: 0.875rem;
-        background-color: color-mix(in srgb, var(--extension-purple) 88%, var(--base-dark));
         color: var(--foreground);
         font-size: 1.0625rem;
         font-weight: 700;
         white-space: nowrap;
         text-decoration: none;
-        transition: transform 0.2s;
+        transition: background-color 0.2s;
 
         &:hover {
-            transform: scale(1.05);
+            background-color: color-mix(in srgb, var(--foreground) 16%, transparent);
         }
 
         &:active {
-            transform: scale(0.97);
+            background-color: color-mix(in srgb, var(--foreground) 28%, transparent);
         }
 
         &:focus-visible {
             outline: 0.15rem solid var(--foreground);
-            outline-offset: 0.2rem;
+            outline-offset: -0.25rem;
         }
 
         ${NARROW} {
-            height: 2.875rem;
-            padding-inline: 1rem;
+            padding-inline: 1rem 0.75rem;
             font-size: 0.9375rem;
         }
     }
