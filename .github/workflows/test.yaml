@@ -16,11 +16,14 @@ jobs:
       - name: Install Docker Compose
         uses: docker/setup-compose-action@v1
 
-      - name: Install API dependencies
+      - name: Install API dependencies and start service containers
         working-directory: api
-        run: bun install --frozen-lockfile
+        run: |
+          bun --env-file=.env.test run test:db:up &
+          bun install --frozen-lockfile
+          wait $!
 
-      - name: Run API tests with service containers
+      - name: Run API tests
         working-directory: api
         run: |
           set -euo pipefail
@@ -33,7 +36,6 @@ jobs:
 
           trap cleanup EXIT
 
-          bun --env-file=.env.test run test:db:up
           bun --env-file=.env.test run test:prisma:setup
           mkdir -p /tmp/feridinha-dot-com/upload /tmp/feridinha-dot-com/preview
 
