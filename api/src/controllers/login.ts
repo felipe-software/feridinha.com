@@ -27,6 +27,7 @@ import { readCookie } from "@/utils/cookies";
 import { ExternalServiceError } from "@/utils/httpErrors";
 import { Prisma } from "@prisma/client";
 import crypto from "crypto";
+import type { AuthenticatedUser } from "@/models/userModel";
 import type { Request, RequestHandler, Response } from "express";
 import constants from "@/constants";
 import posthog from "@/services/posthog";
@@ -589,6 +590,13 @@ const unlinkAccount: RequestHandler = async (req, res) => {
     return res.success(req.t("auth.oauthUnlinked"), { provider: provider.slug }, "oauth_account_unlinked");
 };
 
+const readableUploadLimit = (role: AuthenticatedUser["role"]) =>
+    constants.upload.fileLimitPerRole[role] / 1024 / 1024;
+
+const getSession: RequestHandler = async (req, res) => {
+    res.success(null, { readableLimit: readableUploadLimit(req.session.user!.role) });
+};
+
 const validateLogin: RequestHandler = async (req, res) => {
     const user = req.session.user!;
     await achievements.handleUpdate(user, { context: "login" });
@@ -605,7 +613,6 @@ const validateLogin: RequestHandler = async (req, res) => {
             return { ...achievement, secretUrl: null, description: null, order };
         })
         .toSorted((a, b) => a.order - b.order);
-    const readableLimit = constants.upload.fileLimitPerRole[user.role] / 1024 / 1024;
 
     return res.success(null, {
         id: user.id,
@@ -620,7 +627,7 @@ const validateLogin: RequestHandler = async (req, res) => {
         uploadCount: user.uploadCount,
         moderatedCommunities: user.moderatedCommunities,
         achievements: resultAchievements,
-        readableLimit,
+        readableLimit: readableUploadLimit(user.role),
         authProviders: user.oauthAccounts.map((account) => ({
             provider: providerToSlug(account.provider),
             linkedAt: account.createdAt,
@@ -632,6 +639,7 @@ const validateLogin: RequestHandler = async (req, res) => {
 };
 
 const loginController = {
+    getSession,
     validateLogin,
     oauthCallback,
     oauthRedirect,

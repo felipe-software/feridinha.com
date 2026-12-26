@@ -7,15 +7,18 @@ import { AlbunsBox } from "@/components/dashboard/AlbunsView/styles"
 import { memo } from "react"
 import { useTranslations } from "next-intl"
 import { LuImage } from "react-icons/lu"
-import Masonry, { ResponsiveMasonry } from "react-responsive-masonry"
+import type { DashboardView } from "@/lib/dashboardViews"
+import type { Album } from "@/services/api"
 
 export const AlbunsView = memo(
     ({
         handleChangeView,
+        initialAlbums,
     }: {
-        handleChangeView: (view: "uploads" | "albuns") => void
+        handleChangeView: (view: DashboardView) => void
+        initialAlbums?: Album[]
     }) => {
-        const albums = useMyAlbumsQuery()
+        const albums = useMyAlbumsQuery(initialAlbums)
         const t = useTranslations("Dashboard")
 
         return (
@@ -40,20 +43,9 @@ export const AlbunsView = memo(
                 </div>
 
                 <div className="items-container">
-                    <ResponsiveMasonry
-                        columnsCountBreakPoints={{
-                            350: 1,
-                            750: 2,
-                            900: 3,
-                            1200: 4,
-                        }}
-                    >
-                        <Masonry sequential={true}>
-                            {albums.data?.map((album) => (
-                                <AlbumItem key={album.id} album={album} />
-                            ))}
-                        </Masonry>
-                    </ResponsiveMasonry>
+                    {albums.data?.map((album) => (
+                        <AlbumItem key={album.id} album={album} />
+                    ))}
                 </div>
             </AlbunsBox>
         )

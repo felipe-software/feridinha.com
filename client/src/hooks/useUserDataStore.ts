@@ -62,21 +62,11 @@ export interface UserData {
 interface UserDataState {
     userData: UserData | null
     setUserData: (userData: UserData | null) => void
-    updateUpload: (upload: Upload) => void
 }
 
 const useUserDataStore = create<UserDataState>()((set) => ({
     userData: null,
     setUserData: (userData) => set(() => ({ userData })),
-    updateUpload: (upload) =>
-        set((state) => ({
-            userData: state.userData
-                ? {
-                      ...state.userData,
-                      uploads: state.userData.uploads.map((u) => (u.name === upload.name ? upload : u)),
-                  }
-                : null,
-        })),
 }))
 
 export default useUserDataStore

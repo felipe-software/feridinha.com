@@ -10,8 +10,8 @@ import { BrainMadeIcon } from "@/components/Navbar/BrainMadeIcon"
 import Nav from "@/components/Navbar/styles"
 import { OpenSourceBadge } from "@/components/OpenSourceBadge"
 import Tooltip from "@/components/Tooltip"
+import { useIsLoggedIn } from "@/hooks/useSession"
 import useUserData from "@/hooks/useUserData"
-import { UserData } from "@/hooks/useUserDataStore"
 import { AnimatePresence, motion } from "motion/react"
 import { useLocale, useTranslations } from "next-intl"
 import { memo, useEffect, useState } from "react"
@@ -49,12 +49,10 @@ const LinkBase = ({
 }
 
 function NavLinks({
-    userData,
-    isLoading,
+    isLoggedIn,
     isMuralAvailable,
 }: {
-    userData?: UserData
-    isLoading?: boolean
+    isLoggedIn: boolean
     isMuralAvailable?: boolean
 }) {
     const t = useTranslations("Nav")
@@ -73,8 +71,7 @@ function NavLinks({
                 Sync
             </a>
 
-            {!userData && !isLoading && <LoginButton />}
-            {(isLoading || userData) && <LinkBase path="/dashboard">{t("dashboard")}</LinkBase>}
+            {isLoggedIn ? <LinkBase path="/dashboard">{t("dashboard")}</LinkBase> : <LoginButton />}
         </>
     )
 }
@@ -106,13 +103,14 @@ function NavBar_({
     isOpenSource?: boolean
 }) {
     const [isMenuActive, setMenuActive] = useState(false)
-    const [isMobile, setIsMobile] = useState(false)
+    const [isMobile, setIsMobile] = useState<boolean | null>(null)
     const pathname = usePathname()
     const router = useRouter()
     const locale = useLocale() as AppLocale
     const t = useTranslations("Nav")
 
     const user = useUserData()
+    const isLoggedIn = useIsLoggedIn()
 
     const handleMenu = () => {
         setMenuActive(!isMenuActive)
@@ -172,7 +170,7 @@ function NavBar_({
                     </Tooltip>
                 )}
             </div>
-            {isMobile && (
+            {isMobile !== false && (
                 <button
                     type="button"
                     className={"burgerMenu"}
@@ -188,22 +186,14 @@ function NavBar_({
             )}
             {!isMobile && (
                 <div className={"links"}>
-                    <NavLinks userData={user.data} isLoading={user.isLoading} isMuralAvailable={isMuralAvailable} />
+                    <NavLinks isLoggedIn={isLoggedIn} isMuralAvailable={isMuralAvailable} />
                 </div>
             )}
             <AnimatePresence initial={false} mode="wait" onExitComplete={() => null}>
-                {/* {!isMobile && (
-                    <div className={"links"}>
-                        <NavLinks
-                            userData={user.data}
-                            isLoading={user.isLoading}
-                        />
-                    </div>
-                )} */}
                 {isMobile && isMenuActive && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} key={2}>
                         <div className={"menu"} id="mobile-navigation">
-                            <NavLinks userData={user.data} isMuralAvailable={isMuralAvailable} />
+                            <NavLinks isLoggedIn={isLoggedIn} isMuralAvailable={isMuralAvailable} />
                         </div>
                     </motion.div>
                 )}

@@ -50,7 +50,7 @@ const LoginCallback = () => {
             }
         }
 
-        void checkAndSetupSession()
+        checkAndSetupSession()
     }, [setToken, t])
 
     useEffect(() => {
@@ -65,7 +65,7 @@ const LoginCallback = () => {
         if (!sessionQuery.error) return
 
         setCallbackToken(null)
-        void clearAuthSession().then(() => router.replace("/"))
+        clearAuthSession().then(() => router.replace("/"))
     }, [
         callbackToken,
         router,

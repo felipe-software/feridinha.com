@@ -34,7 +34,7 @@ export const Column = styled.div`
     flex-wrap: wrap;
     gap: 1rem;
     min-width: 70%;
-    flex-grow: 4;
+    flex: 4 1 0;
     /* max-height: calc(100vh - var(--navbar-height) - 2rem); */
 `
 
@@ -440,6 +440,24 @@ export const PaginationWrapper = styled.div`
         }
     }
     /* margin-top: 1rem; */
+`
+
+export const UploadsGrid = styled.div`
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+
+    @media (min-width: 56.25rem) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media (min-width: 75rem) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    @media (min-width: 100rem) {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
 `
 
 export const MansoryContainer = styled.div`

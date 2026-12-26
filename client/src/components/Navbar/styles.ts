@@ -171,7 +171,7 @@ const Nav = styled.nav`
 
     .burgerMenu {
         position: relative;
-        display: flex;
+        display: none;
         justify-content: center;
         align-items: center;
         z-index: 1000;
@@ -202,7 +202,12 @@ const Nav = styled.nav`
             padding: 0 1rem;
         }
 
+        .links {
+            display: none;
+        }
+
         .burgerMenu {
+            display: flex;
             padding: 0 0.5rem;
         }
 

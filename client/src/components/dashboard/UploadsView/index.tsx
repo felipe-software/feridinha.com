@@ -1,6 +1,11 @@
 import { subpageTransition } from "@/components/PageTransition"
 import { useModalStore } from "@/hooks/useModalStore"
-import useUserDataStore, { Upload } from "@/hooks/useUserDataStore"
+import { UPLOADS_VIEW_COOKIE } from "@/config/cookies"
+import { useUpdateUpload } from "@/hooks/queries/useUserDataQuery"
+import { useCookiePreference } from "@/hooks/useCookiePreference"
+import useUserData from "@/hooks/useUserData"
+import { Upload } from "@/hooks/useUserDataStore"
+import { parseUploadsViewMode, type DashboardView, type UploadsViewMode } from "@/lib/dashboardViews"
 import { UploadsBox } from "@/components/dashboard/styles"
 import { UploadFilter } from "@/components/dashboard/UploadsView/UploadsFilterDropdown"
 import { UploadsTitle } from "@/components/dashboard/UploadsView/UploadsTitle"
@@ -20,15 +25,17 @@ import useMeasure from "react-use-measure"
 export const UploadsView = memo(
     ({
         handleChangeView,
+        initialView,
     }: {
-        handleChangeView: (view: "uploads" | "albuns") => void
+        handleChangeView: (view: DashboardView) => void
+        initialView: UploadsViewMode
     }) => {
-        const updateUpload = useUserDataStore((d) => d.updateUpload)
-        const uploads = useUserDataStore((d) => d.userData?.uploads)
+        const updateUpload = useUpdateUpload()
+        const uploads = useUserData({ refetchOnMount: false }).data?.uploads
         const t = useTranslations("Dashboard")
         const [measureRef_, size] = useMeasure()
         const measureRef = useRef<HTMLDivElement>(null)
-        const isInView = useInView(measureRef)
+        const isInView = useInView(measureRef, { initial: true })
         const selectionRef = useRef<SelectionArea | null>(null)
 
         useEffect(() => {
@@ -36,11 +43,14 @@ export const UploadsView = memo(
             measureRef_(measureRef.current)
         }, [measureRef])
 
-        const [currentView, setView] = useState<"table" | "grid">(
-            localStorage.getItem("defaultGridView") === "table"
-                ? "table"
-                : "grid"
-        ) // comparação para evitar casos de corrupção no localstorage
+        const [currentView, setView] = useCookiePreference(
+            UPLOADS_VIEW_COOKIE,
+            parseUploadsViewMode,
+            initialView,
+        )
+        const [isMounted, setIsMounted] = useState(false)
+
+        useEffect(() => setIsMounted(true), [])
 
         const [filter, setFilter] = useState<UploadFilter>("ALL")
 
@@ -93,13 +103,9 @@ export const UploadsView = memo(
             [setPage]
         )
 
-        useEffect(() => {
-            localStorage.setItem("defaultGridView", currentView)
-        }, [currentView])
-
         const toggleView = useCallback(() => {
-            setView((prevView) => (prevView === "table" ? "grid" : "table"))
-        }, [])
+            setView(currentView === "table" ? "grid" : "table")
+        }, [currentView, setView])
 
         const handleViewAlbums = useCallback(() => {
             handleChangeView("albuns")
@@ -143,7 +149,7 @@ export const UploadsView = memo(
         return (
             <UploadsBox {...subpageTransition} ref={boxRef}>
                 <UploadsTitle ref={measureRef} {...uploadsTitleProps} />
-                {createPortal(
+                {isMounted && createPortal(
                     <UploadsTitle
                         {...uploadsTitleProps}
                         size={size}
