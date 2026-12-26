@@ -14,4 +14,6 @@ The output in `.output/firefox-mv3` is identical to the submitted package.
 
 - Built with WXT (https://wxt.dev), which bundles and minifies the TypeScript in `entrypoints/` and `utils/`.
 - Every dependency is a build tool from npm, pinned in `bun.lock`.
-- The extension runs no remote code. Its only request is `POST https://api.feridinha.com/upload/link`, in `entrypoints/background.ts`.
+- The extension runs no remote code. It makes two requests:
+  - `POST https://api.feridinha.com/upload/link`, in `entrypoints/background.ts`.
+  - `GET https://c.feridinha.com/<file>`, in `utils/downloadFile.ts`, only when the user turns on automatic downloads. Firefox sends it from the background, because a page's CSP also applies to content scripts there.

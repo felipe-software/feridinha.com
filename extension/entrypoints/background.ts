@@ -1,5 +1,6 @@
 import { API_URL, ONBOARDING_URL } from "@/utils/config"
-import type { ImportRequest, ImportResult } from "@/utils/messages"
+import { fetchFile } from "@/utils/downloadFile"
+import type { FileRequest, ImportRequest, ImportResult, OpenRequest } from "@/utils/messages"
 
 const openOnboarding = () => browser.tabs.create({ url: ONBOARDING_URL })
 
@@ -34,7 +35,17 @@ export default defineBackground(() => {
     browser.runtime.onInstalled.addListener(({ reason }) => {
         if (reason === "install") void openOnboarding()
     })
-    browser.runtime.onMessage.addListener((request: ImportRequest, sender, sendResponse) => {
+    browser.runtime.onMessage.addListener((request: ImportRequest | OpenRequest | FileRequest, sender, sendResponse) => {
+        if ("openUrl" in request) {
+            void browser.tabs.create({ url: request.openUrl, windowId: sender.tab?.windowId })
+            return
+        }
+        if ("fileName" in request) {
+            fetchFile(request.fileName)
+                .catch(() => null)
+                .then(sendResponse)
+            return true
+        }
         const isPrivate = import.meta.env.FIREFOX && !!sender.tab?.incognito
         importLink(request.link, isPrivate)
             .catch((): ImportResult => ({ error: null }))
