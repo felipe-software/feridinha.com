@@ -14,4 +14,8 @@ bun run build:firefox  # .output/firefox-mv3 (desktop and Android)
 - **Firefox:** `about:debugging`, "This Firefox", "Load Temporary Add-on", pick `.output/firefox-mv3/manifest.json`.
 - **Firefox for Android:** `bunx web-ext run -t firefox-android --adb-device <id> -s .output/firefox-mv3`.
 
+In Firefox private windows, uploads are always anonymous and nothing is stored, as Mozilla requires.
+
+Mozilla reviewers: build steps are in [SOURCE_CODE_REVIEW.md](SOURCE_CODE_REVIEW.md).
+
 Store listing images are in `store/`: 1280x800 screenshots per language (Chrome and Firefox), plus the 440x280 and 1400x560 Chrome promo tiles.
