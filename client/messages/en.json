@@ -61,7 +61,7 @@
     "invalidDeleteCode": "Invalid deletion code"
   },
   "Landing": {
-    "heroTitle": "The only upload service made for the rest of us.",
+    "heroTitle": "The only upload service made <f>f</f>or the rest of us.",
     "featureAccount": "Create an account to upload files up to 100MB",
     "featureUptime": "We deliver 99.99999999% yearly uptime on our servers",
     "featureApi": "Create API keys and use our services anywhere you want!",
@@ -171,6 +171,26 @@
     "reloadPage": "Reload page",
     "playDemo": "See how the button works",
     "linkCopied": "Link copied"
+  },
+  "ExtensionDemo": {
+    "install": "Install extension",
+    "installOn": "Install on {browser}",
+    "twitter": {
+      "author": "Turtles",
+      "handle": "@turtles",
+      "caption": "Brush time"
+    },
+    "instagram": {
+      "author": "ducklings"
+    },
+    "tiktok": {
+      "author": "@ducklings",
+      "caption": "Off to get the bread"
+    },
+    "reddit": {
+      "author": "r/music",
+      "caption": "Justice EXPLODES"
+    }
   },
   "Reviews": {
     "sectionTitle": "Reviews",

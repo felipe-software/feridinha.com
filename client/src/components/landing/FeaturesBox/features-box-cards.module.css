@@ -2,7 +2,7 @@
     position: absolute;
     height: 10rem;
     width: 7rem;
-    transition: ease 0.5s;
+    transition: ease 0.5s, opacity 0.6s 0.5s;
     border-radius: 1rem;
     background-color: rgba(61, 63, 81, 0.15);
     backdrop-filter: blur(15px);

@@ -61,7 +61,7 @@
     "invalidDeleteCode": "Código de exclusão inválido"
   },
   "Landing": {
-    "heroTitle": "O único serviço de uploads feito para o resto de nós.",
+    "heroTitle": "O único serviço de uploads <f>f</f>eito para o resto de nós.",
     "featureAccount": "Criando uma conta você pode fazer uploads de até 100MB",
     "featureUptime": "Temos 99.99999999% de uptime anual em nossos servidores",
     "featureApi": "Crie chaves de API e use nossos serviços onde quiser!",
@@ -171,6 +171,26 @@
     "reloadPage": "Recarregar página",
     "playDemo": "Ver como o botão funciona",
     "linkCopied": "Link copiado"
+  },
+  "ExtensionDemo": {
+    "install": "Instalar extensão",
+    "installOn": "Instalar no {browser}",
+    "twitter": {
+      "author": "Tartarugas",
+      "handle": "@tartarugas",
+      "caption": "Hora da escovinha"
+    },
+    "instagram": {
+      "author": "patinhos"
+    },
+    "tiktok": {
+      "author": "@patinhos",
+      "caption": "Indo buscar o pão"
+    },
+    "reddit": {
+      "author": "r/musica",
+      "caption": "Justice EXPLODE"
+    }
   },
   "Reviews": {
     "sectionTitle": "Reviews",
