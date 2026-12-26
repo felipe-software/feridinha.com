@@ -3,6 +3,7 @@ import { API_URL } from "./utils/config"
 
 export default defineConfig({
     manifestVersion: 3,
+    zip: { excludeSources: ["store/**"] },
     manifest: {
         name: "Feridinha.com",
         description: "__MSG_description__",

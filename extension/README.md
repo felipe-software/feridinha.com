@@ -13,3 +13,5 @@ bun run build:firefox  # .output/firefox-mv3 (desktop and Android)
 - **Chrome, Ardia:** extensions page, developer mode, "Load unpacked", pick `.output/chrome-mv3`.
 - **Firefox:** `about:debugging`, "This Firefox", "Load Temporary Add-on", pick `.output/firefox-mv3/manifest.json`.
 - **Firefox for Android:** `bunx web-ext run -t firefox-android --adb-device <id> -s .output/firefox-mv3`.
+
+Store listing images are in `store/`: 1280x800 screenshots per language (Chrome and Firefox), plus the 440x280 and 1400x560 Chrome promo tiles.
