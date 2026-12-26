@@ -1,23 +1,34 @@
 import { getItem, setItem } from "expo-secure-store"
 import { useSyncExternalStore } from "react"
+import { getToken } from "@/auth/session"
 
-export type OnboardingStep = "button" | "list" | "practice" | "done" | "closed"
+export type OnboardingStep = "button" | "list" | "practice" | "done" | "login" | "closed"
 
 const SEEN_KEY = "onboardingSeen"
 
 let currentStep: OnboardingStep | undefined
 const listeners = new Set<() => void>()
 
-const wasSeen = () => {
+const readSavedStep = (): OnboardingStep => {
     try {
-        return getItem(SEEN_KEY) !== null
+        const seen = getItem(SEEN_KEY)
+        if (seen === "login") return "login"
+        return seen ? "closed" : "button"
     } catch {
-        return false
+        return "button"
+    }
+}
+
+const saveSeen = (seen: "login" | "true") => {
+    try {
+        setItem(SEEN_KEY, seen)
+    } catch {
+        return
     }
 }
 
 const getStep = () => {
-    currentStep ??= wasSeen() ? "closed" : "button"
+    currentStep ??= readSavedStep()
     return currentStep
 }
 
@@ -35,11 +46,23 @@ export const goToStep = (step: OnboardingStep) => {
 
 export const closeOnboarding = () => {
     goToStep("closed")
-    try {
-        setItem(SEEN_KEY, "true")
-    } catch {
-        return
-    }
+    saveSeen("true")
+}
+
+export const finishLesson = async () => {
+    if (await getToken()) return closeOnboarding()
+    goToStep("login")
+    saveSeen("login")
+}
+
+export const leaveLogin = () => {
+    const isFromHome = readSavedStep() === "closed"
+    if (isFromHome) goToStep("closed")
+    return isFromHome
+}
+
+export const finishLogin = () => {
+    if (getStep() === "login") closeOnboarding()
 }
 
 export const finishPractice = () => {

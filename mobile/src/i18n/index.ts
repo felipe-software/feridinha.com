@@ -1,5 +1,5 @@
 import { getLocales } from "expo-localization"
-import { SITE_URL } from "@/config"
+import { LIMIT_MB, SITE_URL } from "@/config"
 
 const en = {
     loading: "Saving",
@@ -45,6 +45,12 @@ const en = {
     onboardingFindApp: "Find Feridinha",
     onboardingPractice: "Your turn",
     onboardingDone: "That’s it",
+    onboardingLogin: "Just sign in",
+    continueAnonymously: "Continue without an account",
+    anonymousTitle: "Going without an account?",
+    anonymousLimit: `${LIMIT_MB.anonymous}MB per file instead of ${LIMIT_MB.account}MB`,
+    anonymousHistory: "No history and no albums",
+    anonymousTransfer: "What you save now won't move to your account later",
 }
 
 const pt: typeof en = {
@@ -57,9 +63,9 @@ const pt: typeof en = {
     limit: "Esse arquivo só cabe com login",
     login: "Fazer login",
     loginTitle: "Entre para salvar até 100MB",
-    loginWithTwitch: "Entrar com Twitch",
-    loginWithGoogle: "Entrar com Google",
-    loginWithDiscord: "Entrar com Discord",
+    loginWithTwitch: "Continuar com Twitch",
+    loginWithGoogle: "Continuar com Google",
+    loginWithDiscord: "Continuar com Discord",
     loginAgreement: "Ao fazer login, você concorda com nossos termos de uso",
     termsUrl: `${SITE_URL}/termos-de-servico.html`,
     loginError: "Não deu para entrar, tente de novo",
@@ -91,6 +97,12 @@ const pt: typeof en = {
     onboardingFindApp: "Ache o Feridinha",
     onboardingPractice: "Sua vez",
     onboardingDone: "Só isso",
+    onboardingLogin: "Só falta entrar",
+    continueAnonymously: "Continuar sem conta",
+    anonymousTitle: "Vai sem conta mesmo?",
+    anonymousLimit: `${LIMIT_MB.anonymous}MB por arquivo, em vez de ${LIMIT_MB.account}MB`,
+    anonymousHistory: "Sem histórico e sem álbuns",
+    anonymousTransfer: "O que você salvar agora não vai para a sua conta depois",
 }
 
 export const languageTag = getLocales()[0]?.languageTag ?? "en"

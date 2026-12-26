@@ -1,16 +1,22 @@
 import { Pressable, Text } from "react-native"
 import { colors } from "@/theme"
 
-type Props = { label: string; onPress: () => void }
+const TONES = {
+    light: { button: "bg-foreground", label: "text-base-dark" },
+    purple: { button: "bg-purple", label: "text-foreground" },
+    quiet: { button: "bg-surface", label: "text-foreground" },
+}
 
-const OnboardingButton = ({ label, onPress }: Props) => (
+type Props = { label: string; tone?: keyof typeof TONES; onPress: () => void }
+
+const OnboardingButton = ({ label, tone = "light", onPress }: Props) => (
     <Pressable
         accessibilityRole="button"
         android_ripple={{ color: colors.listTile, foreground: true }}
         onPress={onPress}
-        className="h-14.5 items-center justify-center overflow-hidden rounded-full bg-foreground px-6"
+        className={`h-14.5 items-center justify-center overflow-hidden rounded-full px-6 ${TONES[tone].button}`}
     >
-        <Text maxFontSizeMultiplier={1.3} className="font-sans text-[17px] font-bold text-base-dark">
+        <Text maxFontSizeMultiplier={1.3} className={`font-sans text-[17px] font-bold ${TONES[tone].label}`}>
             {label}
         </Text>
     </Pressable>

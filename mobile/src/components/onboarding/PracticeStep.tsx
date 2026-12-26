@@ -8,7 +8,7 @@ import StepLayout from "@/components/onboarding/StepLayout"
 import { useArea } from "@/hooks/useArea"
 import { messages } from "@/i18n"
 import { PRACTICE_FILE } from "@/onboarding/practiceFile"
-import { closeOnboarding } from "@/onboarding/step"
+import { finishLesson } from "@/onboarding/step"
 
 const PRACTICE_TITLE_HEIGHT = 110
 const DONE_TITLE_HEIGHT = 154
@@ -48,7 +48,7 @@ const PracticeStep = ({ isDone }: { isDone: boolean }) => {
                             delay={DONE_TITLE_DELAY}
                         />
                         <Animated.View entering={FadeInDown.duration(500).delay(DONE_BUTTON_DELAY)}>
-                            <OnboardingButton label={messages.start} onPress={closeOnboarding} />
+                            <OnboardingButton label={messages.start} onPress={finishLesson} />
                         </Animated.View>
                     </StepLayout>
                 </View>

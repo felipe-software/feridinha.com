@@ -18,7 +18,7 @@ type Props = {
     isOpen: boolean
     height: number
     maxHeight: number
-    footer: ReactNode
+    footer?: ReactNode
     children: ReactNode
     onCloseRequest: () => void
     onClosed: () => void

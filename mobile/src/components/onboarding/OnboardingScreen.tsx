@@ -4,10 +4,11 @@ import Animated, { FadeIn, FadeOut } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import ButtonStep from "@/components/onboarding/ButtonStep"
 import ListStep from "@/components/onboarding/ListStep"
+import LoginStep from "@/components/onboarding/LoginStep"
 import PracticeStep from "@/components/onboarding/PracticeStep"
 import { messages } from "@/i18n"
 import { HEADER_HEIGHT } from "@/onboarding/layout"
-import { closeOnboarding, goToStep, type OnboardingStep } from "@/onboarding/step"
+import { finishLesson, goToStep, leaveLogin, type OnboardingStep } from "@/onboarding/step"
 
 const PREVIOUS_STEPS: Partial<Record<OnboardingStep, OnboardingStep>> = {
     list: "button",
@@ -20,19 +21,22 @@ const OnboardingScreen = ({ step }: { step: Exclude<OnboardingStep, "closed"> })
     const previousStep = PREVIOUS_STEPS[step]
     const isDone = step === "done"
     const isPracticing = step === "practice" || isDone
+    const hasSkip = !isDone && step !== "login"
 
     useEffect(() => {
         const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+            if (step === "login") return leaveLogin()
             if (!previousStep) return false
             goToStep(previousStep)
             return true
         })
         return () => subscription.remove()
-    }, [previousStep])
+    }, [previousStep, step])
 
     return (
         <View className="flex-1 overflow-hidden bg-purple">
             <Animated.View
+                needsOffscreenAlphaCompositing
                 key={isPracticing ? "practice" : step}
                 entering={FadeIn.duration(320)}
                 exiting={FadeOut.duration(320)}
@@ -41,11 +45,12 @@ const OnboardingScreen = ({ step }: { step: Exclude<OnboardingStep, "closed"> })
                 {step === "button" && <ButtonStep />}
                 {step === "list" && <ListStep />}
                 {isPracticing && <PracticeStep isDone={isDone} />}
+                {step === "login" && <LoginStep />}
             </Animated.View>
-            {!isDone && (
+            {hasSkip && (
                 <Pressable
                     accessibilityRole="button"
-                    onPress={closeOnboarding}
+                    onPress={finishLesson}
                     className="absolute right-4 justify-center px-3"
                     style={{ top, height: HEADER_HEIGHT }}
                 >
