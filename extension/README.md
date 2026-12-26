@@ -2,7 +2,8 @@
 
 Adds a Feridinha button to posts, reels and stories on X, Instagram, TikTok and Reddit. It imports the media and copies the link.
 Uploads go to the account signed in at feridinha.com, or are anonymous.
-Installing opens feridinha.com/?extension, which connects the account. The same page opens when the session expires.
+Installing opens feridinha.com/?extension, which connects the account. The same page opens when the session expires, from the toolbar icon and from the browser's "Options" entry.
+It also holds the settings: download the file automatically and open the link after uploading. Both start off.
 
 ```bash
 bun install
@@ -14,8 +15,8 @@ bun run build:firefox  # .output/firefox-mv3 (desktop and Android)
 - **Firefox:** `about:debugging`, "This Firefox", "Load Temporary Add-on", pick `.output/firefox-mv3/manifest.json`.
 - **Firefox for Android:** `bunx web-ext run -t firefox-android --adb-device <id> -s .output/firefox-mv3`.
 
-In Firefox private windows, uploads are always anonymous and nothing is stored, as Mozilla requires.
+In Firefox private windows, uploads are always anonymous and the session token is never stored, as Mozilla requires.
 
 Mozilla reviewers: build steps are in [SOURCE_CODE_REVIEW.md](SOURCE_CODE_REVIEW.md).
 
-Store listing images are in `store/`: 1280x800 screenshots per language (Chrome and Firefox), plus the 440x280 and 1400x560 Chrome promo tiles.
+Store listing images are in `store/`: 1280x800 screenshots per language (Chrome and Firefox), plus the 440x280 and 1400x560 Chrome promo tiles. Chrome accepts at most five screenshots, so `6-settings.jpg` has to replace one there.
