@@ -14,6 +14,17 @@ export const instagramParsedSchema = z.object({
     description: z.string().optional(),
 });
 
+const instagramMediaSchema = z.object({
+    video_versions: z.array(z.object({ url: httpsUrl })).nullish(),
+    image_versions2: z.object({ candidates: z.array(z.object({ url: httpsUrl })) }).nullish(),
+});
+
+export const instagramPageMediaSchema = instagramMediaSchema.extend({
+    carousel_media: z.array(instagramMediaSchema).nullish(),
+    user: z.object({ username: z.string() }).nullish(),
+    caption: z.object({ text: z.string() }).nullish(),
+});
+
 export const tiktokParsedSchema = z.object({
     contentUrl: httpsUrl,
     contentType: z.enum(["VIDEO", "IMAGE"]),

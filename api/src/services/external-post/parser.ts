@@ -1,6 +1,7 @@
 import logger from "@/config/logger";
-import { PROXY_DOMAINS } from "@/services/external-post/constants";
+import type { ExternalPlatform } from "@/services/external-post/constants";
 import {
+    instagramPageMediaSchema,
     instagramParsedSchema,
     redditParsedSchema,
     tiktokParsedSchema,
@@ -8,7 +9,6 @@ import {
 } from "@/validations/externalPostParsed";
 import { MuralPostType } from "@prisma/client";
 import { Parser } from "htmlparser2";
-import z from "zod";
 
 function parseMetaTags(html: string) {
     const metaTags = new Map<string, string>();
@@ -30,12 +30,30 @@ function getMeta(metaTags: Map<string, string>, tag: string): string | undefined
     return metaTags.get(`${attribute}:${tag}`) || undefined;
 }
 
-function normalizeInstagramMediaUrl(url: string | undefined): string | undefined {
-    if (!url) return undefined;
-    return new URL(url, PROXY_DOMAINS.instagram).toString();
+export function parseInstagramPage(html: string) {
+    let post: unknown;
+    for (const [, json] of html.matchAll(/<script\b[^>]*\bdata-sjs>(.+?)<\/script>/gs)) {
+        if (!json.includes("xig_polaris_media")) continue;
+        JSON.parse(json, (key, value) => {
+            if (key === "if_not_gated_logged_out" && value) post = value;
+            return value;
+        });
+    }
+
+    const { carousel_media: carousel, user, caption, ...single } = instagramPageMediaSchema.parse(post);
+    const { video_versions: videos, image_versions2: images } = carousel?.[0] ?? single;
+    const videoUrl = videos?.[0]?.url;
+
+    return instagramParsedSchema.parse({
+        contentUrl: videoUrl ?? images?.candidates[0]?.url,
+        title: user ? `@${user.username}` : undefined,
+        description: caption?.text,
+        contentType: videoUrl ? "VIDEO" : "IMAGE",
+    });
 }
 
-export function parseInstagramHtml(html: string) {
+export function parseInstagramHtml(html: string, baseUrl: string) {
+    const normalizeInstagramMediaUrl = (url: string | undefined) => (url ? new URL(url, baseUrl).toString() : undefined);
     const metaTags = parseMetaTags(html);
     const videoUrl = normalizeInstagramMediaUrl(
         getMeta(metaTags, "og:video:secure_url") ?? getMeta(metaTags, "og:video") ?? getMeta(metaTags, "twitter:player:stream"),
@@ -121,28 +139,13 @@ export function parseTwitterHtml(html: string) {
     });
 }
 
-export const parse = async (
-    platform: keyof typeof PROXY_DOMAINS,
-    html: string,
-): Promise<z.infer<typeof redditParsedSchema> | null> => {
+export function parseHtml(platform: Exclude<ExternalPlatform, "instagram">, html: string) {
     switch (platform) {
         case "reddit":
             return parseRedditHtml(html);
-        case "instagram":
-            return parseInstagramHtml(html);
         case "tiktok":
             return parseTiktokHtml(html);
         case "twitter":
             return parseTwitterHtml(html);
     }
-
-    return null;
-};
-
-export const externalPostParser = {
-    parseInstagramHtml,
-    parseTiktokHtml,
-    parseRedditHtml,
-    parseTwitterHtml,
-    parse,
-};
+}

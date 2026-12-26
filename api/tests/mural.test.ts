@@ -4,8 +4,7 @@ import database from "@/services/database";
 import { createTestUser, deleteTestUser, createTestMuralPost, TestUser } from "./helpers";
 import { ensureGeralCommunity } from "@/services/muralCommunity";
 import { MuralPost } from "@prisma/client";
-import { externalPostResolver } from "@/services/external-post/resolver";
-import { externalPostParser } from "@/services/external-post/parser";
+import { ExternalImportError, externalPostImporter } from "@/services/external-post/importer";
 import { externalPostUploader } from "@/services/external-post/uploader";
 import { redisClient } from "@/services/redis";
 
@@ -85,11 +84,9 @@ describe("Mural Routes", () => {
             expect(((await res.json()) as { success: boolean }).success).toBe(false);
         });
 
-        test.each(["fetch", "parse"] as const)("falha controlada no estágio %s", async (stage) => {
-            const originalResolve = externalPostResolver.resolveHtml;
-            const originalParse = externalPostParser.parse;
-            externalPostResolver.resolveHtml = stage === "fetch" ? async () => Promise.reject(new Error("fetch")) : async () => "<html>";
-            externalPostParser.parse = stage === "parse" ? async () => Promise.reject(new Error("parse")) : originalParse;
+        test.each(["resolve", "parse", "download"] as const)("falha controlada no estágio %s", async (stage) => {
+            const originalImport = externalPostImporter.importPost;
+            externalPostImporter.importPost = async () => Promise.reject(new ExternalImportError(stage, new Error(stage)));
             try {
                 const res = await fetch(`${baseURL}/mural/create`, {
                     method: "POST",
@@ -99,20 +96,21 @@ describe("Mural Routes", () => {
                 expect(res.status).toBe(200);
                 expect(((await res.json()) as { success: boolean }).success).toBe(false);
             } finally {
-                externalPostResolver.resolveHtml = originalResolve;
-                externalPostParser.parse = originalParse;
+                externalPostImporter.importPost = originalImport;
             }
         });
 
         test.each(["cdn", "fallback"] as const)("cria post com resultado de upload %s", async (mode) => {
-            const originalResolve = externalPostResolver.resolveHtml;
-            const originalParse = externalPostParser.parse;
+            const originalImport = externalPostImporter.importPost;
             const originalUpload = externalPostUploader.uploadExternalPost;
-            externalPostResolver.resolveHtml = async () => "<html>";
-            externalPostParser.parse = async () => ({
-                contentUrl: "https://offload.tnktok.com/video.mp4",
-                contentType: "VIDEO",
-                title: "Parsed title",
+            externalPostImporter.importPost = async () => ({
+                parsed: {
+                    contentUrl: "https://offload.tnktok.com/video.mp4",
+                    contentType: "VIDEO",
+                    title: "Parsed title",
+                },
+                media: { body: Buffer.from("video"), contentType: "video/mp4", extension: "mp4", size: 5 },
+                sourceHost: "www.tnktok.com",
             });
             externalPostUploader.uploadExternalPost =
                 mode === "cdn" ? async () => "https://cdn.example.com/mural/video.mp4" : async () => Promise.reject(new Error("upload"));
@@ -134,8 +132,7 @@ describe("Mural Routes", () => {
                     mode === "cdn" ? "https://cdn.example.com/mural/video.mp4" : "https://offload.tnktok.com/video.mp4",
                 );
             } finally {
-                externalPostResolver.resolveHtml = originalResolve;
-                externalPostParser.parse = originalParse;
+                externalPostImporter.importPost = originalImport;
                 externalPostUploader.uploadExternalPost = originalUpload;
             }
         });
