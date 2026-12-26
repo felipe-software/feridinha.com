@@ -171,6 +171,7 @@
     "playDemo": "See how the button works",
     "linkCopied": "Download complete. Link copied",
     "settings": "Settings",
+    "autoCopy": "Copy the link automatically",
     "autoDownload": "Download the file automatically",
     "autoOpen": "Open the link after uploading"
   },

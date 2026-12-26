@@ -116,11 +116,11 @@ export const createImportButton = (
             const link = getLink()
             if (!link) throw new Error()
             const url = importedUrls.get(link) ?? (await importLink(link))
-            await copyText(url)
-            const { autoDownload, autoOpen } = await getSettings()
+            const { autoCopy, autoDownload, autoOpen } = await getSettings()
+            if (autoCopy) await copyText(url)
             if (autoDownload) await saveFile(url)
             await loadingShown
-            setState("done")
+            setState("done", browser.i18n.getMessage(autoCopy ? "done" : "doneWithoutCopy"))
             if (autoOpen) void openLink(url)
         } catch (error) {
             setState("error", (error instanceof Error && error.message) || undefined)

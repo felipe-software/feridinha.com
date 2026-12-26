@@ -51,7 +51,6 @@ type Particle = {
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg"
 const SETTLE_TIME = 1.6
-const LOADING_SCALE = 1.3
 const PIECES: PieceName[] = ["bar", "stem", "hook"]
 
 const STAR =
@@ -95,7 +94,7 @@ const pickLoader = (() => {
 })()
 
 export const createIcon = (svg: Element, platform: Platform) => {
-    const { mass, weight } = platform
+    const { mass, weight, activeScale } = platform
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)")
     const logo = getLogo(weight)
     const root = document.createElementNS(SVG_NAMESPACE, "g")
@@ -312,7 +311,7 @@ export const createIcon = (svg: Element, platform: Platform) => {
         timers = timers.filter(({ left }) => left > 0)
         for (const { run } of due) run()
 
-        const targetScale = state === "loading" && !reduceMotion.matches ? LOADING_SCALE : 1
+        const targetScale = state === "idle" || reduceMotion.matches ? 1 : activeScale
         const springSteps = Math.ceil(elapsed / 0.004)
         for (let i = 0; i < springSteps; i++) {
             const step = elapsed / springSteps
