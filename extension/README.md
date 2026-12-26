@@ -19,4 +19,4 @@ In Firefox private windows, uploads are always anonymous and the session token i
 
 Mozilla reviewers: build steps are in [SOURCE_CODE_REVIEW.md](SOURCE_CODE_REVIEW.md).
 
-Store listing images are in `store/`: 1280x800 screenshots per language (Chrome and Firefox), plus the 440x280 and 1400x560 Chrome promo tiles.
+Store listing images are in `store/`: 1280x800 screenshots per language (Chrome and Firefox), plus the 440x280 and 1400x560 Chrome promo tiles. Chrome accepts at most five screenshots, so `6-settings.jpg` has to replace one there.
