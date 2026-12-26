@@ -344,7 +344,7 @@ export const Post = styled.div`
     }
 
     &[data-network="twitter"] header img {
-        object-position: 88% 0;
+        object-position: 40% 0;
     }
 
     &[data-network="instagram"] {
@@ -363,7 +363,7 @@ export const Post = styled.div`
         header img {
             width: 2.375rem;
             height: 2.375rem;
-            object-position: 40% 8%;
+            object-position: 0 50%;
             box-shadow:
                 0 0 0 0.125rem var(--base-dark),
                 0 0 0 0.25rem var(--pink-gradient);
@@ -374,7 +374,7 @@ export const Post = styled.div`
         header img {
             width: 2rem;
             height: 2rem;
-            object-position: 30% 20%;
+            object-position: 55% 0;
         }
 
         .caption {
@@ -422,7 +422,7 @@ export const Post = styled.div`
             position: absolute;
             right: 1rem;
             bottom: 25.75rem;
-            object-position: 60% 15%;
+            object-position: 0 36%;
             box-shadow: 0 0 0 0.125rem var(--foreground);
         }
 
