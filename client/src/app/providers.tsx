@@ -3,7 +3,8 @@
 import "@/lib/suppress-react-ref-warning"
 import { QueryClientProvider } from "@tanstack/react-query"
 import { useState } from "react"
-import queryClient from "@/config/queryClient"
+import queryClient, { createQueryClient } from "@/config/queryClient"
+import { ServerSessionContext, type ServerSession } from "@/hooks/useSession"
 import { PostHogProvider } from "posthog-js/react"
 import NavBar from "@/components/Navbar"
 import { Modal } from "@/components/Modal"
@@ -38,12 +39,14 @@ export function Providers({
     children,
     isMuralAvailable,
     isOpenSource,
+    session,
 }: {
     children: React.ReactNode
+    session: ServerSession
     isMuralAvailable: boolean
     isOpenSource: boolean
 }) {
-    const [client] = useState(() => queryClient)
+    const [client] = useState(() => (typeof window === "undefined" ? createQueryClient() : queryClient))
 
     return (
         <PostHogProvider
@@ -73,7 +76,7 @@ export function Providers({
             }}
         >
             <QueryClientProvider client={client}>
-                <>
+                <ServerSessionContext value={session}>
                     <NavBar isMuralAvailable={isMuralAvailable} isOpenSource={isOpenSource} />
                     <LoginCallback />
                     {children}
@@ -86,7 +89,7 @@ export function Providers({
                         icon={getIcon}
                     />
                     <Modal />
-                </>
+                </ServerSessionContext>
             </QueryClientProvider>
         </PostHogProvider>
     )

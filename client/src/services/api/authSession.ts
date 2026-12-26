@@ -1,7 +1,6 @@
 import queryClient from "@/config/queryClient"
 import useTokenStore from "@/hooks/useToken"
 import useUserDataStore from "@/hooks/useUserDataStore"
-import useApiKeysStore from "@/hooks/useApiKeysStore"
 import { useModalStore } from "@/hooks/useModalStore"
 import { cancelPendingApiRequests } from "@/services/api/axiosClient"
 import { getStoredLocale } from "@/i18n/client"
@@ -33,7 +32,6 @@ export const clearAuthSession = async ({ notifyExpired = false } = {}) => {
     queryClient.clear()
 
     useUserDataStore.getState().setUserData(null)
-    useApiKeysStore.getState().clear()
     useModalStore.getState().setPage(null)
     useTokenStore.getState().setToken(null)
     await useTokenStore.persist.clearStorage()
@@ -47,6 +45,6 @@ export const clearAuthSession = async ({ notifyExpired = false } = {}) => {
 export const handleAuthSessionError = (code: unknown, message?: unknown) => {
     if (!isAuthSessionError(code, message)) return false
 
-    void clearAuthSession({ notifyExpired: true })
+    clearAuthSession({ notifyExpired: true })
     return true
 }

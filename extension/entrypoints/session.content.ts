@@ -1,8 +1,19 @@
+import { SESSION_COOKIE } from "@/utils/config"
 import { getSettings, saveSettings } from "@/utils/settings"
 
-const saveToken = async () => {
+const getCookieToken = () => {
+    const prefix = `${SESSION_COOKIE}=`
+    const cookie = document.cookie.split("; ").find((entry) => entry.startsWith(prefix))
+    return cookie && decodeURIComponent(cookie.slice(prefix.length))
+}
+
+const getDeprecatedStorageToken = (): string | undefined => {
     const stored = localStorage.getItem("token-storage")
-    const token = stored && JSON.parse(stored).state?.token
+    return stored && JSON.parse(stored).state?.token
+}
+
+const saveToken = async () => {
+    const token = getCookieToken() || getDeprecatedStorageToken()
     if (token) await browser.storage.local.set({ token })
     else await browser.storage.local.remove("token")
 }
@@ -27,9 +38,9 @@ const updateSettings = async (event: Event) => {
 export default defineContentScript({
     matches: ["https://feridinha.com/*", "https://www.feridinha.com/*"],
     main() {
-        void syncToken()
-        document.addEventListener("feridinha:connect", () => void syncToken())
-        document.addEventListener("feridinha:settings", (event) => void updateSettings(event))
-        document.addEventListener("visibilitychange", () => void syncToken())
+        syncToken()
+        document.addEventListener("feridinha:connect", () => syncToken())
+        document.addEventListener("feridinha:settings", (event) => updateSettings(event))
+        document.addEventListener("visibilitychange", () => syncToken())
     },
 })

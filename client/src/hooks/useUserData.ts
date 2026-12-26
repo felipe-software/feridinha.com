@@ -1,12 +1,12 @@
-import useTokenStore from "@/hooks/useToken"
-import useUserDataStore from "@/hooks/useUserDataStore"
+import { useIsLoggedIn } from "@/hooks/useSession"
+import useUserDataStore, { type UserData } from "@/hooks/useUserDataStore"
 import { useUserDataQuery } from "@/hooks/queries/useUserDataQuery"
 import { useEffect } from "react"
 
-const useUserData = () => {
-    const { token } = useTokenStore()
+const useUserData = (options: { initialData?: UserData; refetchOnMount?: boolean } = {}) => {
+    const isLoggedIn = useIsLoggedIn()
     const { setUserData } = useUserDataStore()
-    const query = useUserDataQuery({ enabled: Boolean(token) })
+    const query = useUserDataQuery({ enabled: isLoggedIn, ...options })
 
     useEffect(() => {
         if (query.data) setUserData(query.data)

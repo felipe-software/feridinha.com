@@ -1,4 +1,3 @@
-import { ApiKey } from "@/hooks/useApiKeysStore"
 import useTokenStore from "@/hooks/useToken"
 import {
     LinkedAuthProvider,
@@ -22,6 +21,16 @@ export type ApiResponse<T = undefined> =
           message?: string
           code?: string
       }
+
+export interface ApiKey {
+    id: string
+    secret: string
+    name: string
+    tag?: string
+
+    lastUsedAt?: Date
+    createdAt: Date
+}
 
 export type OAuthLinkCompletion =
     | {
@@ -233,7 +242,12 @@ export interface MyReview extends Review {
     hasBeenApproved: boolean
 }
 
-const fetchReviews = async (): Promise<ApiResponse<{ public: Review[]; yours: MyReview }>> => {
+export interface HomeReviews {
+    public: Review[]
+    yours: MyReview | null
+}
+
+const fetchReviews = async (): Promise<ApiResponse<HomeReviews>> => {
     const response = await axiosClient.get("/feedback/home-reviews")
     return response.data
 }

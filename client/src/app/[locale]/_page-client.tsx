@@ -8,8 +8,9 @@ import FeaturesBox from "@/components/landing/FeaturesBox"
 import styles from "@/components/landing/landing.module.css"
 import Reviews from "@/components/landing/Reviews"
 import UploadBox from "@/components/landing/UploadBox"
+import type { HomeReviews } from "@/services/api"
 
-export default function HomePageClient() {
+export default function HomePageClient({ initialReviews }: { initialReviews?: HomeReviews }) {
     useEffect(() => {
         document.documentElement.style.setProperty(
             "--nav-highlight",
@@ -41,7 +42,7 @@ export default function HomePageClient() {
                 className={styles.wrapper}
                 style={{ backgroundColor: "var(--base)" }}
             >
-                <Reviews />
+                <Reviews initialReviews={initialReviews} />
             </div>
             <div
                 className={styles.wrapper}

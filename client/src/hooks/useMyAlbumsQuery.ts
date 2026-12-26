@@ -1,10 +1,12 @@
-import apiService from "@/services/api"
+import { useDocumentData, useIsLoggedIn } from "@/hooks/useSession"
+import apiService, { type Album } from "@/services/api"
 import { useQuery } from "@tanstack/react-query"
-import useTokenStore from "@/hooks/useToken"
 
-export const useMyAlbumsQuery = () => { 
-    const token = useTokenStore((state) => state.token)
-    const query = useQuery({
+export const useMyAlbumsQuery = (initialAlbums?: Album[]) => {
+    const isLoggedIn = useIsLoggedIn()
+    const initialData = useDocumentData(initialAlbums)
+
+    return useQuery({
         queryKey: ["my-albums"],
         queryFn: async () => {
             const response = await apiService.fetchMyAlbums()
@@ -12,8 +14,7 @@ export const useMyAlbumsQuery = () => {
                 return response.data
             }
         },
-        enabled: Boolean(token),
+        enabled: isLoggedIn,
+        initialData,
     })
-
-    return query
 }

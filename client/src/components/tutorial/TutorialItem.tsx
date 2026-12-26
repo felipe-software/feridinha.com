@@ -1,3 +1,4 @@
+import type { JSX } from "react"
 import { ExpandableCard } from "@/components/ExpandableCard"
 import styled from "styled-components"
 

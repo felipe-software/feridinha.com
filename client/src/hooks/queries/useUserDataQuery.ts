@@ -1,6 +1,9 @@
 import apiService from "@/services/api"
 import type { AuthSessionErrorCode } from "@/services/api/authSession"
-import { useQuery } from "@tanstack/react-query"
+import { useDocumentData, useHasHydrated } from "@/hooks/useSession"
+import type { Upload, UserData } from "@/hooks/useUserDataStore"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { useCallback } from "react"
 
 export const USER_DATA_QUERY_KEY = ["userData"] as const
 
@@ -43,15 +46,40 @@ export const fetchUserDataQuery = async () => {
 export const useUserDataQuery = ({
     enabled,
     retry,
+    initialData,
+    refetchOnMount = true,
 }: {
     enabled: boolean
     retry?: boolean
+    initialData?: UserData
+    refetchOnMount?: boolean
 }) => {
+    const hasHydrated = useHasHydrated()
+    const documentData = useDocumentData(initialData)
+
     return useQuery({
         queryKey: USER_DATA_QUERY_KEY,
         queryFn: fetchUserDataQuery,
         enabled,
         retry,
-        refetchOnMount: "always",
+        initialData: documentData,
+        refetchOnMount: hasHydrated && refetchOnMount ? "always" : false,
     })
+}
+
+export const useUpdateUpload = () => {
+    const queryClient = useQueryClient()
+
+    return useCallback(
+        (upload: Upload) => {
+            queryClient.setQueryData<UserData>(USER_DATA_QUERY_KEY, (userData) => {
+                if (!userData) return userData
+                return {
+                    ...userData,
+                    uploads: userData.uploads.map((current) => (current.name === upload.name ? upload : current)),
+                }
+            })
+        },
+        [queryClient],
+    )
 }

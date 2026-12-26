@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react"
-import { ReactNode, useState } from "react"
+import { type JSX, ReactNode, useState } from "react"
 import useMeasure from "react-use-measure"
 import styled from "styled-components"
 
