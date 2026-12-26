@@ -13,7 +13,8 @@
             "package": "com.feridinha.app",
             "adaptiveIcon": {
                 "foregroundImage": "./assets/adaptive-icon.png",
-                "backgroundColor": "#181922"
+                "backgroundImage": "./assets/adaptive-icon-background.png",
+                "backgroundColor": "#4c226f"
             },
             "blockedPermissions": [
                 "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",

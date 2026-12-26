@@ -9,8 +9,6 @@ export const colors = {
     surface: readColor("surface"),
     foreground: readColor("foreground"),
     purple: readColor("purple"),
-    purpleLight: readColor("purple-light"),
-    purpleDark: readColor("purple-dark"),
     twitch: readColor("twitch"),
     google: readColor("google"),
     discord: readColor("discord"),

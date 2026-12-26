@@ -12,5 +12,6 @@ bunx expo prebuild --platform android          # then, in android/: ./gradlew :a
 
 - `modules/share-sheet`: the see-through activity behind the sheet, the Direct Share shortcut, the tile, the file copy, the login tab and the circular reveal.
 - `plugins/withShareSheet.js`: declares the share target and drops the storage permission on Android 10+. Keep it before `expo-media-library` in `app.json`, because mods run in reverse order.
-- The link parser and the loading animations come from `../extension/utils`.
+- The link parser, the logo and the loading animations come from `../extension/utils`.
+- The icons in `assets/` and the tile are generated: see the logo notes in `../extension/README.md`.
 - `EXPO_PUBLIC_API_URL` points the app to another API. The default is production.

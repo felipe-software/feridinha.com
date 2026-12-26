@@ -19,4 +19,7 @@ In Firefox private windows, uploads are always anonymous and the session token i
 
 Mozilla reviewers: build steps are in [SOURCE_CODE_REVIEW.md](SOURCE_CODE_REVIEW.md).
 
+The logo lives here too: `utils/logo.ts` holds the F and `utils/logoBadge.ts` the cloud background. The site, the app and the animated icons draw from them.
+After changing either one, run `bun run build:logo` in `client/` to regenerate every PNG, ICO and SVG of the site, the extension and the app.
+
 Store listing images are in `store/`: 1280x800 screenshots per language (Chrome and Firefox), plus the 440x280 and 1400x560 Chrome promo tiles. Chrome accepts at most five screenshots, so `6-settings.jpg` has to replace one there.
