@@ -6,7 +6,7 @@ import tmpUtils from "@/utils/tmp";
 import type { RedditParsed } from "@/validations/externalPostParsed";
 import { myEnv } from "@/config/env";
 import {
-    INSTAGRAM_PAGE_FALLBACK_URL,
+    INSTAGRAM_FALLBACK_DOMAIN,
     INSTAGRAM_VIDEO_FALLBACK_URL,
     PLATFORM_MEDIA_HOSTS,
     PROXY_DOMAINS,
@@ -126,7 +126,7 @@ export async function downloadExternalMedia(
     const fallbacks = [
         () => download(`${INSTAGRAM_VIDEO_FALLBACK_URL}/${shortcode}`),
         async () => {
-            const html = await fetchHtml(`${INSTAGRAM_PAGE_FALLBACK_URL}/${shortcode}/`, "instagram", fetcher);
+            const html = await fetchHtml(`${INSTAGRAM_FALLBACK_DOMAIN}/p/${shortcode}/`, "instagram", fetcher);
             const page = parseInstagramHtml(html);
             // uuinstagram labels image carousels as videos; oginstagram only lists a video when there is one.
             return page.contentType === "VIDEO" ? download(page.contentUrl) : media;

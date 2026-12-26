@@ -49,7 +49,7 @@ export const PROXY_HOSTS: Record<keyof typeof PROXY_DOMAINS, readonly string[]> 
 };
 
 export const INSTAGRAM_VIDEO_FALLBACK_URL = "https://hhinstagram.com/proxy/video";
-export const INSTAGRAM_PAGE_FALLBACK_URL = "https://www.oginstagram.com/p";
+export const INSTAGRAM_FALLBACK_DOMAIN = "https://www.oginstagram.com";
 
 export const PLATFORM_MEDIA_HOSTS = {
     reddit: [

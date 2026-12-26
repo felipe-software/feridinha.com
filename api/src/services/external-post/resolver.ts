@@ -1,12 +1,22 @@
-import { externalPostRegexes, PROXY_DOMAINS, PROXY_HOSTS, PROXY_USER_AGENTS } from "@/services/external-post/constants";
+import {
+    externalPostRegexes,
+    INSTAGRAM_FALLBACK_DOMAIN,
+    PROXY_DOMAINS,
+    PROXY_HOSTS,
+    PROXY_USER_AGENTS,
+} from "@/services/external-post/constants";
 import { safeFetchExternal } from "@/services/external-post/safeFetchExternal";
+import { tryP } from "@/utils/promises";
 
 const MAX_HTML_BYTES = 5 * 1024 * 1024;
 
 type ExternalFetcher = typeof safeFetchExternal;
 
-export function toProxyUrl(url: string, platform: keyof typeof PROXY_DOMAINS): string {
-    const proxyBase = PROXY_DOMAINS[platform];
+export function toProxyUrl(
+    url: string,
+    platform: keyof typeof PROXY_DOMAINS,
+    proxyBase: string = PROXY_DOMAINS[platform],
+): string {
     try {
         const parsed = new URL(url);
         const proxy = new URL(proxyBase);
@@ -25,10 +35,7 @@ export async function fetchHtml(
     fetcher: ExternalFetcher = safeFetchExternal,
 ): Promise<string> {
     const result = await fetcher(url, {
-        hostPolicy:
-            source === "instagram"
-                ? { mode: "initial-only", hosts: PROXY_HOSTS[source] }
-                : { mode: "every-hop", hosts: PROXY_HOSTS[source] },
+        hostPolicy: { mode: "every-hop", hosts: PROXY_HOSTS[source] },
         trustedPrivateHosts: source === "reddit" ? [new URL(PROXY_DOMAINS.reddit).hostname] : undefined,
         maxBytes: MAX_HTML_BYTES,
         headers: { "User-Agent": PROXY_USER_AGENTS[source] },
@@ -43,7 +50,9 @@ async function resolveReddit(url: string, fetcher?: ExternalFetcher): Promise<st
 
 async function resolveInstagram(url: string, fetcher?: ExternalFetcher): Promise<string> {
     const proxyUrl = toProxyUrl(url, "instagram");
-    return fetchHtml(proxyUrl, "instagram", fetcher);
+    const [error, html] = await tryP(fetchHtml(proxyUrl, "instagram", fetcher));
+    if (!error) return html;
+    return fetchHtml(toProxyUrl(url, "instagram", INSTAGRAM_FALLBACK_DOMAIN), "instagram", fetcher);
 }
 
 async function resolveTiktok(url: string, fetcher?: ExternalFetcher): Promise<string> {

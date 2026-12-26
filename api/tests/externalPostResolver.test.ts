@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { PROXY_HOSTS } from "@/services/external-post/constants";
 import { externalPostParser } from "@/services/external-post/parser";
 import { externalPostResolver, fetchHtml, toProxyUrl } from "@/services/external-post/resolver";
+import { SafeFetchError } from "@/services/external-post/safeFetchExternal";
 import { INSTAGRAM_HTML, REDDIT_HTML, TIKTOK_HTML } from "./externalPostFixtures";
 
 const TEST_URLS = {
@@ -84,7 +85,7 @@ describe("externalPostResolver platform detection", () => {
     });
 
     test.each([
-        ["instagram", "initial-only"],
+        ["instagram", "every-hop"],
         ["reddit", "every-hop"],
         ["tiktok", "every-hop"],
         ["twitter", "every-hop"],
@@ -127,6 +128,21 @@ describe("externalPostResolver platform detection", () => {
             expect((await externalPostParser.parse(platform, direct))?.contentType).toBe("VIDEO");
         },
     );
+
+    test("resolve Instagram usa oginstagram quando uuinstagram falha", async () => {
+        const calls: string[] = [];
+        const fakeFetch = async (target: string) => {
+            calls.push(target);
+            if (target.includes("uuinstagram.com")) throw new SafeFetchError("platform_host_not_allowed");
+            return { body: Buffer.from(INSTAGRAM_HTML), contentType: "text/html", finalUrl: new URL(target) };
+        };
+
+        expect(await externalPostResolver.resolveHtml(TEST_URLS.instagram, fakeFetch as never)).toBe(INSTAGRAM_HTML);
+        expect(calls).toEqual([
+            "https://www.uuinstagram.com/reels/REEL0000001/",
+            "https://www.oginstagram.com/reels/REEL0000001/",
+        ]);
+    });
 
     test("resolve Twitter usa o proxy correspondente", async () => {
         const fakeFetch = async (target: string) => ({
