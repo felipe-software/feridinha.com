@@ -22,6 +22,7 @@
     "clsx": "^2.1.1",
     "dayjs": "^1.11.23",
     "js-cookie": "^3.0.8",
+    "lottie-web": "^5.13.0",
     "media-chrome": "^4.19.5",
     "motion": "latest",
     "next": "^16.5.3",
