@@ -161,6 +161,17 @@
     "imageLink": "Link da imagem",
     "deletionLink": "Link de deleção"
   },
+  "Extension": {
+    "title": "É só apertar o F",
+    "connectedAs": "Conectado como <b>{name}</b>.",
+    "guestNotice": "Entre para guardar os envios na sua conta, ou use sem conta.",
+    "reloadTabs": "Já estava com o site aberto? Recarregue a aba.",
+    "missingTitle": "Extensão não encontrada",
+    "missingNotice": "Instale a extensão neste navegador e recarregue esta página.",
+    "reloadPage": "Recarregar página",
+    "playDemo": "Ver como o botão funciona",
+    "linkCopied": "Link copiado"
+  },
   "Reviews": {
     "sectionTitle": "Reviews",
     "writeReview": "Escrever review",

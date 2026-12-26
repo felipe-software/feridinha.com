@@ -1,0 +1,40 @@
+[data-feridinha],
+[data-feridinha] * {
+    overflow: visible !important;
+    cursor: pointer !important;
+    user-select: none !important;
+}
+
+[data-feridinha].x-engagement-button:hover {
+    color: #b13aec;
+}
+
+[data-feridinha] .x-engagement-pill::before {
+    background-color: rgb(177 58 236 / 0.1);
+}
+
+.feridinha-tooltip {
+    position: fixed;
+    z-index: 2147483647;
+    padding: 4px 10px;
+    border-radius: 14px;
+    background-color: var(--x-tooltip-bg, #5b7083);
+    color: var(--x-tooltip-fg, #fff);
+    font:
+        11px / 12px TwitterChirp,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        Helvetica,
+        Arial,
+        sans-serif;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateX(-50%);
+    transition: opacity 0.15s;
+
+    @starting-style {
+        opacity: 0;
+    }
+}

@@ -22,7 +22,7 @@ import type { z } from "zod";
 type LinkUploadStage = "resolve" | "parse" | "download" | "metadata" | "s3" | "database";
 
 const handleLinkUpload: RequestHandler = async (req, res) => {
-    const { link } = req.body as z.infer<typeof uploadLinkSchema>;
+    const { link, client } = req.body as z.infer<typeof uploadLinkSchema>;
     const platform = externalPostResolver.detectPlatform(link);
     const userRole = req.session?.user?.role ?? UserRole.ANONYMOUS;
     const userLimit = constants.upload.fileLimitPerRole[userRole];
@@ -37,6 +37,7 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
         logger.error({ msg: "Falha ao importar link externo", stage, platform, link, error });
         posthog.capture(userId, "upload_error", {
             upload_source: "social_link",
+            client,
             platform,
             error_stage: stage,
             error_code: error instanceof SafeFetchError ? error.code : "unknown",
@@ -46,6 +47,7 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
     if (!platform) {
         posthog.capture(userId, "upload_error", {
             upload_source: "social_link",
+            client,
             error_stage: "resolve",
             error_code: "link_platform_unknown",
         });
@@ -153,6 +155,7 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
         const time = performance.now() - startedAt;
         posthog.capture(userId, "upload_success", {
             upload_source: "social_link",
+            client,
             platform,
             file_size: media.size,
             file_extension: `.${media.extension}`,
