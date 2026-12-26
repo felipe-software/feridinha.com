@@ -1,5 +1,5 @@
 {
-    "description": { "message": "Send posts, reels and stories to Feridinha.com and copy the link, right from X, Instagram, TikTok and Reddit." },
+    "description": { "message": "Send from X, Instagram, TikTok and Reddit to Feridinha.com and copy the link." },
     "idle": { "message": "Save to Feridinha" },
     "loading": { "message": "Saving to Feridinha" },
     "done": { "message": "Download complete. Link copied" },

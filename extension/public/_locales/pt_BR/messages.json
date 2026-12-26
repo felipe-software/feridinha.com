@@ -1,5 +1,5 @@
 {
-    "description": { "message": "Envie posts, reels e stories para o Feridinha.com e copie o link, direto do X, Instagram, TikTok e Reddit." },
+    "description": { "message": "Envie do X, Instagram, TikTok e Reddit para o Feridinha.com e copie o link." },
     "idle": { "message": "Salvar no Feridinha" },
     "loading": { "message": "Salvando no Feridinha" },
     "done": { "message": "Download concluído. Link copiado" },
