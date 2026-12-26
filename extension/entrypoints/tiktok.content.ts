@@ -1,19 +1,19 @@
 import "@/utils/importButton.css"
-import { BUTTON_SELECTOR, createImportButton } from "@/utils/importButton"
+import { createImportButton, hasImportButton } from "@/utils/importButton"
 import { getTikTokLink } from "@/utils/links"
 import { requestMediaId } from "@/utils/mediaId"
 import { observePage } from "@/utils/observePage"
+import { TIKTOK } from "@/utils/platforms"
 
 const SHARE_SELECTOR = `[data-e2e="share-icon"]`
 
-const SURFACE_SELECTOR = `[style*="background-color"]`
-
-const matchSurface = (button: HTMLElement, item: Element) => {
-    const surface = item.querySelector(SURFACE_SELECTOR)
-    const buttonSurface = button.querySelector<HTMLElement>(SURFACE_SELECTOR)
-    if (!surface || !buttonSurface) return
-    const { width, height, backgroundColor } = getComputedStyle(surface)
-    Object.assign(buttonSurface.style, { width, height, backgroundColor })
+// TikTok sizes these buttons through [data-e2e$="-icon"], so the copy keeps that suffix.
+const createTemplate = (item: Element) => {
+    const template = item.cloneNode(true) as Element
+    for (const element of template.querySelectorAll<HTMLElement>("[data-e2e]")) {
+        element.dataset.e2e = element.dataset.e2e!.replace("share", "feridinha")
+    }
+    return template
 }
 
 const findVideoLink = (share: Element) => {
@@ -24,12 +24,9 @@ const findVideoLink = (share: Element) => {
 const addButtons = () => {
     for (const share of document.querySelectorAll(SHARE_SELECTOR)) {
         const item = share.parentElement
-        if (!item?.parentElement || item.parentElement.querySelector(BUTTON_SELECTOR)) continue
+        if (!item?.parentElement || hasImportButton(item.parentElement)) continue
 
-        const button = createImportButton(item, () => findVideoLink(share))
-        button.querySelector("strong")?.remove()
-        matchSurface(button, item)
-        item.before(button)
+        item.after(createImportButton(createTemplate(item), TIKTOK, () => findVideoLink(share)))
     }
 }
 

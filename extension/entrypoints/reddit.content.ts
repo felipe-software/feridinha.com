@@ -1,7 +1,8 @@
 import styles from "@/utils/importButton.css?inline"
-import { BUTTON_SELECTOR, createImportButton } from "@/utils/importButton"
+import { createImportButton, hasImportButton } from "@/utils/importButton"
 import { getRedditLink } from "@/utils/links"
 import { observePage } from "@/utils/observePage"
+import { REDDIT } from "@/utils/platforms"
 
 const MEDIA_POST_SELECTOR = ["image", "video", "gif", "gallery"]
     .map((type) => `shreddit-post[post-type="${type}"]`)
@@ -21,14 +22,22 @@ const addButtons = () => {
         const root = post.shadowRoot
         const comments = root?.querySelector(`[data-action-bar-action="comments"]:has(svg)`)
         const share = root?.querySelector(`slot[name="share-button"]`)
-        if (!link || !root || !comments || !share || root.querySelector(BUTTON_SELECTOR)) continue
+        if (!link || !root || !comments || !share || hasImportButton(root)) continue
 
         const style = document.createElement("style")
         style.textContent = styles
-        share.before(
-            style,
-            createImportButton(createTemplate(comments), () => link),
-        )
+
+        const tooltip = document.createElement("rpl-tooltip")
+        const attributes = {
+            appearance: "inverted",
+            placement: "bottom",
+            distance: "8",
+            trigger: "hover focus-visible",
+        }
+        for (const [name, value] of Object.entries(attributes)) tooltip.setAttribute(name, value)
+        const setLabel = (label: string) => tooltip.setAttribute("content", label)
+        tooltip.append(createImportButton(createTemplate(comments), REDDIT, () => link, setLabel))
+        share.after(style, tooltip)
     }
 }
 

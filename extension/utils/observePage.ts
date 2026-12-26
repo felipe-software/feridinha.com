@@ -1,6 +1,7 @@
 export const observePage = (scan: () => void) => {
     let isScheduled = false
     const schedule = () => {
+        if (!browser.runtime?.id) return observer.disconnect()
         if (isScheduled) return
         isScheduled = true
         requestAnimationFrame(() => {
@@ -8,6 +9,7 @@ export const observePage = (scan: () => void) => {
             scan()
         })
     }
-    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true })
+    const observer = new MutationObserver(schedule)
+    observer.observe(document.documentElement, { childList: true, subtree: true })
     schedule()
 }

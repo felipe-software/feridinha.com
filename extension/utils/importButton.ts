@@ -1,11 +1,33 @@
 import { createIcon, type IconState } from "@/utils/icon"
 import type { ImportRequest, ImportResult } from "@/utils/messages"
-
-export const BUTTON_SELECTOR = "[data-feridinha]"
+import type { Platform } from "@/utils/platforms"
 
 const RESET_DELAY = 2500
-const KEPT_ATTRIBUTES = ["class", "style", "type", "role", "tabindex", "dir", "width", "height"]
+const MIN_LOADING_TIME = 900
+const KEPT_ATTRIBUTES = [
+    "class",
+    "style",
+    "type",
+    "role",
+    "tabindex",
+    "dir",
+    "width",
+    "height",
+    "data-e2e",
+    "data-testid",
+]
 const importedUrls = new Map<string, string>()
+const liveButtons = new WeakSet<Element>()
+
+// A reloaded extension finds buttons from its previous run, which no longer respond to clicks.
+export const hasImportButton = (container: ParentNode) => {
+    const button = container.querySelector("[data-feridinha]")
+    if (!button) return false
+    if (liveButtons.has(button)) return true
+    const wrapper = button.closest("rpl-tooltip") ?? button
+    wrapper.remove()
+    return false
+}
 
 const copyText = async (text: string) => {
     if (!document.hasFocus()) {
@@ -32,9 +54,25 @@ const cloneAppearance = (template: Element) => {
     return clone
 }
 
-export const createImportButton = (template: Element, getLink: () => string | null) => {
+const keepVisibleIcon = (template: Element, clone: Element) => {
+    const icons = [...template.querySelectorAll("svg")]
+    const visibleIndex = icons.findIndex((icon) => icon.getClientRects().length)
+    if (icons.length < 2 || visibleIndex < 0) return
+    clone.querySelectorAll("svg").forEach((icon, index) => {
+        if (index !== visibleIndex) return icon.remove()
+        icon.parentElement!.style.display = getComputedStyle(icons[index]!.parentElement!).display
+    })
+}
+
+export const createImportButton = (
+    template: Element,
+    platform: Platform,
+    getLink: () => string | null,
+    setTooltip?: (label: string) => void,
+) => {
     const root = cloneAppearance(template)
     root.dataset.feridinha = ""
+    keepVisibleIcon(template, root)
 
     const button = root.matches("button, [role=button]")
         ? root
@@ -42,14 +80,18 @@ export const createImportButton = (template: Element, getLink: () => string | nu
     const svg = root.querySelector("svg")!
     svg.setAttribute("viewBox", "0 0 24 24")
     svg.setAttribute("aria-hidden", "true")
-    const animateTo = createIcon(svg)
+    const animateTo = createIcon(svg, platform)
+
+    const text = [...root.querySelectorAll("*")].find((element) => !element.children.length && element.textContent)
+    text?.remove()
 
     let state: IconState
     const setState = (next: IconState, label: string = browser.i18n.getMessage(next)) => {
         state = next
         root.dataset.feridinha = next
         animateTo(next)
-        button.title = label
+        if (setTooltip) setTooltip(label)
+        else button.title = label
         button.setAttribute("aria-label", label)
         button.setAttribute("aria-busy", String(next === "loading"))
     }
@@ -57,10 +99,12 @@ export const createImportButton = (template: Element, getLink: () => string | nu
     const handlePress = async () => {
         if (state === "loading") return
         setState("loading")
+        const loadingShown = new Promise((resolve) => setTimeout(resolve, MIN_LOADING_TIME))
         try {
             const link = getLink()
             if (!link) throw new Error()
             await copyText(importedUrls.get(link) ?? (await importLink(link)))
+            await loadingShown
             setState("done")
         } catch (error) {
             setState("error", (error instanceof Error && error.message) || undefined)
@@ -68,7 +112,7 @@ export const createImportButton = (template: Element, getLink: () => string | nu
         setTimeout(() => state !== "loading" && setState("idle"), RESET_DELAY)
     }
 
-    button.addEventListener("click", (event) => {
+    root.addEventListener("click", (event) => {
         event.preventDefault()
         event.stopPropagation()
         void handlePress()
@@ -80,6 +124,7 @@ export const createImportButton = (template: Element, getLink: () => string | nu
         void handlePress()
     })
 
+    liveButtons.add(root)
     setState("idle")
     return root
 }
