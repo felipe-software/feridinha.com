@@ -1,70 +1,18 @@
 import { describe, expect, test } from "bun:test";
 import { PROXY_HOSTS } from "@/services/external-post/constants";
+import { externalPostParser } from "@/services/external-post/parser";
 import { externalPostResolver, fetchHtml, toProxyUrl } from "@/services/external-post/resolver";
+import { INSTAGRAM_HTML, REDDIT_HTML, TIKTOK_HTML } from "./externalPostFixtures";
 
 const TEST_URLS = {
-    reddit: "https://www.reddit.com/r/7vidas/comments/1rbuxgv/tic_tac/",
-    instagram: "https://www.instagram.com/reels/DU04xhLCKEr/",
-    tiktok: "https://www.tiktok.com/@carlo99992/video/7607681087707417876",
+    reddit: "https://www.reddit.com/r/example/comments/abc123/example_post/",
+    instagram: "https://www.instagram.com/reels/REEL0000001/",
+    tiktok: "https://www.tiktok.com/@example.user/video/1234567890123456789",
 };
 
-const INSTAGRAM_STORY_URL = "https://www.instagram.com/stories/vincentlerisson/3953721648901529911/";
+const SAVED_HTML = { reddit: REDDIT_HTML, instagram: INSTAGRAM_HTML, tiktok: TIKTOK_HTML };
 
-function looksLikeHtml(str: string): boolean {
-    return str.length > 0 && (str.includes("<html") || str.includes("<!DOCTYPE") || str.includes("<HTML"));
-}
-
-describe.skip("externalPostResolver live integration", () => {
-    describe("resolveReddit", () => {
-        test("executa sem erro e retorna HTML", async () => {
-            const html = await externalPostResolver.resolveReddit(TEST_URLS.reddit);
-            expect(html).toBeDefined();
-            expect(typeof html).toBe("string");
-            expect(looksLikeHtml(html)).toBe(true);
-        }, 20_000);
-    });
-
-    describe("resolveInstagram", () => {
-        test("executa sem erro e retorna HTML", async () => {
-            const html = await externalPostResolver.resolveInstagram(TEST_URLS.instagram);
-            expect(html).toBeDefined();
-            expect(typeof html).toBe("string");
-            expect(looksLikeHtml(html)).toBe(true);
-        }, 20_000);
-    });
-
-    describe("resolveTiktok", () => {
-        test("executa sem erro e retorna HTML", async () => {
-            const html = await externalPostResolver.resolveTiktok(TEST_URLS.tiktok);
-            expect(html).toBeDefined();
-            expect(typeof html).toBe("string");
-            expect(looksLikeHtml(html)).toBe(true);
-        }, 20_000);
-    });
-
-    describe("resolve", () => {
-        test("reddit: executa sem erro e retorna HTML", async () => {
-            const html = await externalPostResolver.resolveHtml(TEST_URLS.reddit);
-            expect(html).toBeDefined();
-            expect(typeof html).toBe("string");
-            expect(looksLikeHtml(html)).toBe(true);
-        }, 20_000);
-
-        test("instagram: executa sem erro e retorna HTML", async () => {
-            const html = await externalPostResolver.resolveHtml(TEST_URLS.instagram);
-            expect(html).toBeDefined();
-            expect(typeof html).toBe("string");
-            expect(looksLikeHtml(html)).toBe(true);
-        }, 20_000);
-
-        test("tiktok: executa sem erro e retorna HTML", async () => {
-            const html = await externalPostResolver.resolveHtml(TEST_URLS.tiktok);
-            expect(html).toBeDefined();
-            expect(typeof html).toBe("string");
-            expect(looksLikeHtml(html)).toBe(true);
-        }, 20_000);
-    });
-});
+const INSTAGRAM_STORY_URL = "https://www.instagram.com/stories/story.user/1234567890123456789/";
 
 describe("externalPostResolver platform detection", () => {
     test.each([
@@ -78,8 +26,8 @@ describe("externalPostResolver platform detection", () => {
 
     test.each([
         INSTAGRAM_STORY_URL,
-        "https://instagram.com/stories/user_name/3953721648901529911/",
-        "https://instagram.com/stories/user.name/3953721648901529911/?utm_source=test",
+        "https://instagram.com/stories/user_name/1234567890123456789/",
+        "https://instagram.com/stories/user.name/1234567890123456789/?utm_source=test",
     ])("detecta Story específico do Instagram: %s", (url) => {
         expect(externalPostResolver.detectPlatform(url)).toBe("instagram");
     });
@@ -87,8 +35,8 @@ describe("externalPostResolver platform detection", () => {
     test.each([
         "https://instagram.com/stories/user.name/",
         "https://instagram.com/stories/user.name/not-numeric/",
-        "https://instagram.com/stories/user-name/3953721648901529911/",
-        "https://instagram.com.evil.test/stories/user/3953721648901529911/",
+        "https://instagram.com/stories/user-name/1234567890123456789/",
+        "https://instagram.com.evil.test/stories/user/1234567890123456789/",
     ])("rejeita Story inválido ou origem semelhante: %s", (url) => {
         expect(externalPostResolver.detectPlatform(url)).toBeNull();
     });
@@ -159,13 +107,13 @@ describe("externalPostResolver platform detection", () => {
     });
 
     test.each(Object.entries(TEST_URLS) as Array<[keyof typeof TEST_URLS, string]>)(
-        "resolve %s usa fetch seguro injetado",
+        "resolve %s com HTML salvo, sem acessar a rede",
         async (platform, url) => {
             const calls: string[] = [];
             const fakeFetch = async (target: string) => {
                 calls.push(target);
                 return {
-                    body: Buffer.from(`<html>${platform}</html>`),
+                    body: Buffer.from(SAVED_HTML[platform]),
                     contentType: "text/html",
                     finalUrl: new URL(target),
                 };
@@ -173,9 +121,10 @@ describe("externalPostResolver platform detection", () => {
             const direct = await externalPostResolver[
                 platform === "reddit" ? "resolveReddit" : platform === "instagram" ? "resolveInstagram" : "resolveTiktok"
             ](url, fakeFetch as never);
-            expect(direct).toContain(platform);
-            expect(await externalPostResolver.resolveHtml(url, fakeFetch as never)).toContain(platform);
-            expect(calls).toHaveLength(2);
+            expect(direct).toBe(SAVED_HTML[platform]);
+            expect(await externalPostResolver.resolveHtml(url, fakeFetch as never)).toBe(SAVED_HTML[platform]);
+            expect(calls).toEqual([toProxyUrl(url, platform), toProxyUrl(url, platform)]);
+            expect((await externalPostParser.parse(platform, direct))?.contentType).toBe("VIDEO");
         },
     );
 
