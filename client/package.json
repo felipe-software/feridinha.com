@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "bun test tests/"
+    "test": "bun test tests/",
+    "build:logo": "bun scripts/buildLogo.ts"
   },
   "dependencies": {
     "@discordapp/twemoji": "^16.0.1",
@@ -60,6 +61,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
+    "sharp": "^0.35.6",
     "typescript": "~5.6.3"
   },
   "overrides": {
