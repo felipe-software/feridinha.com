@@ -1,7 +1,9 @@
 import { useEvent } from "expo"
 import { useVideoPlayer, VideoView } from "expo-video"
 import { useEffect, useState } from "react"
-import { StyleSheet } from "react-native"
+import { withUniwind } from "uniwind"
+
+const Video = withUniwind(VideoView)
 
 type Props = { uri: string; onReady: (ratio?: number) => void }
 
@@ -22,13 +24,13 @@ const VideoPreview = ({ uri, onReady }: Props) => {
     }, [hasFrame, ratio, onReady])
 
     return (
-        <VideoView
+        <Video
             player={player}
             surfaceType="textureView"
             nativeControls={false}
             contentFit="cover"
             onFirstFrameRender={() => setHasFrame(true)}
-            style={StyleSheet.absoluteFill}
+            className="absolute inset-0"
         />
     )
 }

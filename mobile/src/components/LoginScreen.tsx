@@ -1,7 +1,7 @@
 import { Column, Host } from "@expo/ui/jetpack-compose"
 import { fillMaxWidth } from "@expo/ui/jetpack-compose/modifiers"
 import { useEffect, useState } from "react"
-import { BackHandler, Linking, StyleSheet, Text, View } from "react-native"
+import { BackHandler, Linking, Text, View } from "react-native"
 import { logIn, type LoginProvider } from "@/auth/login"
 import { requestLogin } from "@/auth/loginRequest"
 import ActionButton from "@/components/ActionButton"
@@ -45,11 +45,15 @@ const LoginScreen = ({ link }: { link: string }) => {
     }
 
     return (
-        <View style={styles.screen}>
-            <View style={styles.logo}>
+        <View className="flex-1 gap-5">
+            <View className="flex-1 items-center justify-center">
                 <StatusIcon status="loading" size={168} loaderColors={LOGO_COLORS} />
             </View>
-            <Text accessibilityLiveRegion="polite" maxFontSizeMultiplier={1.3} style={styles.title}>
+            <Text
+                accessibilityLiveRegion="polite"
+                maxFontSizeMultiplier={1.3}
+                className="text-[28px] leading-8.5 font-bold text-foreground"
+            >
                 {hasError ? messages.loginError : messages.loginTitle}
             </Text>
             <Host matchContents={{ vertical: true }} {...materialTheme}>
@@ -66,18 +70,15 @@ const LoginScreen = ({ link }: { link: string }) => {
                     ))}
                 </Column>
             </Host>
-            <Text accessibilityRole="link" onPress={() => Linking.openURL(messages.termsUrl)} style={styles.terms}>
+            <Text
+                accessibilityRole="link"
+                onPress={() => Linking.openURL(messages.termsUrl)}
+                className="text-center text-xs text-foreground opacity-60"
+            >
                 {messages.loginAgreement}
             </Text>
         </View>
     )
 }
-
-const styles = StyleSheet.create({
-    screen: { flex: 1, gap: 20 },
-    logo: { flex: 1, alignItems: "center", justifyContent: "center" },
-    title: { color: colors.foreground, fontSize: 28, lineHeight: 34, fontWeight: "700" },
-    terms: { color: colors.foreground, fontSize: 12, lineHeight: 16, textAlign: "center", opacity: 0.6 },
-})
 
 export default LoginScreen

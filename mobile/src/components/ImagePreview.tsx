@@ -1,4 +1,4 @@
-import { Image, StyleSheet } from "react-native"
+import { Image } from "react-native"
 
 type Props = { uri: string; onReady: (ratio?: number) => void }
 
@@ -9,7 +9,7 @@ const ImagePreview = ({ uri, onReady }: Props) => (
         resizeMode="cover"
         onLoad={({ nativeEvent: { source } }) => onReady(source.width / source.height)}
         onError={() => onReady()}
-        style={StyleSheet.absoluteFill}
+        className="absolute inset-0"
     />
 )
 

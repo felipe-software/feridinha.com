@@ -30,6 +30,21 @@ const en = {
     addTile: "Add to Quick Settings",
     pin: "Pin to the Share menu",
     pinHint: "Hold Feridinha and tap Pin",
+    howToUse: "How to use",
+    save: "Save",
+    skip: "Skip",
+    start: "Get started",
+    understood: "Got it",
+    tryIt: "Let me try",
+    more: "More",
+    allApps: "All apps",
+    onboardingButton: "Tap share",
+    onboardingDragRow: "Swipe to the end",
+    onboardingMore: "Tap the three dots",
+    onboardingPullUp: "Swipe the list up",
+    onboardingFindApp: "Find Feridinha",
+    onboardingPractice: "Your turn",
+    onboardingDone: "That’s it",
 }
 
 const pt: typeof en = {
@@ -61,6 +76,21 @@ const pt: typeof en = {
     addTile: "Pôr nas Configurações rápidas",
     pin: "Fixar no menu Compartilhar",
     pinHint: "Segure o Feridinha e toque em Fixar",
+    howToUse: "Como usar",
+    save: "Salvar",
+    skip: "Pular",
+    start: "Começar",
+    understood: "Entendi",
+    tryIt: "Deixa eu tentar",
+    more: "Mais",
+    allApps: "Todos os apps",
+    onboardingButton: "Aperte em compartilhar",
+    onboardingDragRow: "Arraste até o fim",
+    onboardingMore: "Toque nos três pontinhos",
+    onboardingPullUp: "Arraste a lista para cima",
+    onboardingFindApp: "Ache o Feridinha",
+    onboardingPractice: "Sua vez",
+    onboardingDone: "Só isso",
 }
 
 export const languageTag = getLocales()[0]?.languageTag ?? "en"

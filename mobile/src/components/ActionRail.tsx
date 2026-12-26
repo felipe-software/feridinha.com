@@ -1,30 +1,22 @@
-import { useEffect, useState, type ReactNode } from "react"
-import { Animated, StyleSheet, type LayoutChangeEvent } from "react-native"
+import type { ReactNode } from "react"
+import type { LayoutChangeEvent } from "react-native"
+import Animated from "react-native-reanimated"
 
 type Props = { isShown: boolean; onLayout: (event: LayoutChangeEvent) => void; children: ReactNode }
 
-const ActionRail = ({ isShown, onLayout, children }: Props) => {
-    const [visibility] = useState(() => new Animated.Value(0))
-
-    useEffect(() => {
-        Animated.timing(visibility, { toValue: isShown ? 1 : 0, duration: 250, useNativeDriver: true }).start()
-    }, [isShown, visibility])
-
-    const translateX = visibility.interpolate({ inputRange: [0, 1], outputRange: [32, 0] })
-
-    return (
-        <Animated.View
-            onLayout={onLayout}
-            pointerEvents={isShown ? "auto" : "none"}
-            style={[styles.rail, { opacity: visibility, transform: [{ translateX }] }]}
-        >
-            {children}
-        </Animated.View>
-    )
-}
-
-const styles = StyleSheet.create({
-    rail: { gap: 12 },
-})
+const ActionRail = ({ isShown, onLayout, children }: Props) => (
+    <Animated.View
+        onLayout={onLayout}
+        pointerEvents={isShown ? "auto" : "none"}
+        className="gap-3"
+        style={{
+            opacity: isShown ? 1 : 0,
+            transform: [{ translateX: isShown ? 0 : 32 }],
+            transition: "opacity 250ms ease-in-out, transform 250ms ease-in-out",
+        }}
+    >
+        {children}
+    </Animated.View>
+)
 
 export default ActionRail

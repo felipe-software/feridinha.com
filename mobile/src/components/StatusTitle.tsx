@@ -1,5 +1,4 @@
-import { StyleSheet, Text, View } from "react-native"
-import { colors } from "@/theme"
+import { Text, View } from "react-native"
 
 const MAX_FONT_SCALE = 1.3
 
@@ -7,25 +6,27 @@ type Props = { title: string; progress?: number; isLong?: boolean }
 
 const StatusTitle = ({ title, progress, isLong }: Props) => {
     const isLoading = progress !== undefined
+    const size = isLong ? "text-xl leading-6.5" : "text-[28px] leading-8.5"
     return (
-        <View style={styles.box}>
+        <View className="self-start">
             <Text
                 accessibilityLiveRegion="polite"
                 maxFontSizeMultiplier={MAX_FONT_SCALE}
-                style={[styles.title, isLong && styles.longTitle, isLoading && styles.pending]}
+                className={`font-bold text-foreground ${size} ${isLoading ? "opacity-45" : ""}`}
             >
                 {title}
             </Text>
             {isLoading && (
                 <View
                     importantForAccessibility="no-hide-descendants"
-                    style={[styles.progress, { width: `${Math.min(1, progress) * 100}%` }]}
+                    className="absolute inset-y-0 left-0 overflow-hidden"
+                    style={{ width: `${Math.min(1, progress) * 100}%` }}
                 >
                     <Text
                         ellipsizeMode="clip"
                         maxFontSizeMultiplier={MAX_FONT_SCALE}
                         numberOfLines={1}
-                        style={[styles.title, styles.filledTitle]}
+                        className={`w-100 font-bold text-foreground ${size}`}
                     >
                         {title}
                     </Text>
@@ -34,14 +35,5 @@ const StatusTitle = ({ title, progress, isLong }: Props) => {
         </View>
     )
 }
-
-const styles = StyleSheet.create({
-    box: { alignSelf: "flex-start" },
-    title: { color: colors.foreground, fontSize: 28, lineHeight: 34, fontWeight: "700" },
-    longTitle: { fontSize: 20, lineHeight: 26 },
-    pending: { opacity: 0.45 },
-    progress: { position: "absolute", top: 0, bottom: 0, left: 0, overflow: "hidden" },
-    filledTitle: { width: 400 },
-})
 
 export default StatusTitle

@@ -1,17 +1,26 @@
+import "@/global.css"
+import { Uniwind } from "uniwind"
+
+const readColor = (name: string) => Uniwind.getCSSVariable(`--color-${name}`) as `#${string}`
+
 export const colors = {
-    base: "#181922",
-    baseDark: "#111218",
-    surface: "#282a36",
-    foreground: "#f8f8f8",
-    purple: "#b13aec",
-    purpleLight: "#cf86ea",
-    purpleDark: "#9130c4",
-    error: "#e5484d",
-    twitch: "#9146ff",
-    google: "#f8f8f8",
-    discord: "#5865f2",
-    scrim: "#0808128c",
-} as const
+    base: readColor("base"),
+    baseDark: readColor("base-dark"),
+    surface: readColor("surface"),
+    foreground: readColor("foreground"),
+    purple: readColor("purple"),
+    purpleLight: readColor("purple-light"),
+    purpleDark: readColor("purple-dark"),
+    twitch: readColor("twitch"),
+    google: readColor("google"),
+    discord: readColor("discord"),
+    list: readColor("list"),
+    listTile: readColor("list-tile"),
+    listMuted: readColor("list-muted"),
+    listGlyph: readColor("list-glyph"),
+    listLogo: readColor("list-logo"),
+    listText: readColor("list-text"),
+}
 
 export const materialTheme = {
     colorScheme: "dark",

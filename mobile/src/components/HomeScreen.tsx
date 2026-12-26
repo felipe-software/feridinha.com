@@ -1,18 +1,20 @@
 import AddIcon from "@expo/material-symbols/add_circle.xml"
 import PasteIcon from "@expo/material-symbols/content_paste.xml"
+import HelpIcon from "@expo/material-symbols/help.xml"
 import KeepIcon from "@expo/material-symbols/keep.xml"
 import { Column, Host } from "@expo/ui/jetpack-compose"
 import { fillMaxWidth } from "@expo/ui/jetpack-compose/modifiers"
-import { Share, StyleSheet, View } from "react-native"
+import { Share, View } from "react-native"
 import ActionButton from "@/components/ActionButton"
 import FeridinhaIcon from "@/components/FeridinhaIcon"
 import { messages } from "@/i18n"
 import shareSheet from "@/native/shareSheet"
+import { goToStep } from "@/onboarding/step"
 import { materialTheme } from "@/theme"
 
 const HomeScreen = () => (
     <>
-        <View style={styles.logo}>
+        <View className="flex-1 items-center justify-center">
             <FeridinhaIcon size={120} />
         </View>
         <Host matchContents={{ vertical: true }} {...materialTheme}>
@@ -31,13 +33,10 @@ const HomeScreen = () => (
                 {shareSheet.canAddTile && (
                     <ActionButton icon={AddIcon} label={messages.addTile} onClick={shareSheet.addTile} />
                 )}
+                <ActionButton icon={HelpIcon} label={messages.howToUse} onClick={() => goToStep("button")} />
             </Column>
         </Host>
     </>
 )
-
-const styles = StyleSheet.create({
-    logo: { flex: 1, alignItems: "center", justifyContent: "center" },
-})
 
 export default HomeScreen

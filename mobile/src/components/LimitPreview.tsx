@@ -1,17 +1,25 @@
 import { useEffect, useState } from "react"
-import { Animated, Easing, StyleSheet, View } from "react-native"
+import { Text, View } from "react-native"
+import Animated, {
+    Easing,
+    interpolate,
+    useAnimatedReaction,
+    useAnimatedStyle,
+    useSharedValue,
+    withDelay,
+    withTiming,
+} from "react-native-reanimated"
 import Svg, { Path } from "react-native-svg"
+import { scheduleOnRN } from "react-native-worklets"
 import { LIMIT_MB } from "@/config"
 import { colors } from "@/theme"
 
 const NUMBER_DELAY = 350
-const NUMBER_DURATION = 250
 const RISE_DELAY = 900
 const RISE_DURATION = 1300
 const WAVE_HEIGHT = 28
 const HIDDEN_DEPTH = 200
 const START_LEVEL = LIMIT_MB.anonymous / LIMIT_MB.account
-const ease = Easing.inOut(Easing.cubic)
 
 export const LIMIT_NUMBER_HEIGHT = 124
 
@@ -24,93 +32,62 @@ const drawWave = (width: number) => {
 }
 
 const LimitPreview = ({ width, height, footerHeight, isShown }: Props) => {
-    const [rise] = useState(() => new Animated.Value(0))
-    const [entrance] = useState(() => new Animated.Value(0))
-    const [drift] = useState(() => new Animated.Value(0))
+    const rise = useSharedValue(0)
+    const drift = useSharedValue(0)
     const [limit, setLimit] = useState(LIMIT_MB.anonymous)
 
     useEffect(() => {
         if (!isShown) return
-        const startsAt = performance.now() + RISE_DELAY
-        const count = () => {
-            const progress = Math.min(1, Math.max(0, (performance.now() - startsAt) / RISE_DURATION))
-            setLimit(Math.round(LIMIT_MB.anonymous + (LIMIT_MB.account - LIMIT_MB.anonymous) * ease(progress)))
-            if (progress < 1) frame = requestAnimationFrame(count)
-        }
-        let frame = requestAnimationFrame(count)
-        const animation = Animated.parallel([
-            Animated.timing(entrance, {
-                toValue: 1,
-                delay: NUMBER_DELAY,
-                duration: NUMBER_DURATION,
-                useNativeDriver: true,
-            }),
-            Animated.timing(rise, {
-                toValue: 1,
-                delay: RISE_DELAY,
-                duration: RISE_DURATION,
-                easing: ease,
-                useNativeDriver: true,
-            }),
-            Animated.timing(drift, {
-                toValue: 1,
-                duration: RISE_DELAY + RISE_DURATION,
-                easing: Easing.linear,
-                useNativeDriver: true,
-            }),
-        ])
-        animation.start()
-        return () => {
-            cancelAnimationFrame(frame)
-            animation.stop()
-        }
-    }, [drift, entrance, isShown, rise])
+        const easing = Easing.inOut(Easing.cubic)
+        rise.value = withDelay(RISE_DELAY, withTiming(1, { duration: RISE_DURATION, easing }))
+        drift.value = withTiming(1, { duration: RISE_DELAY + RISE_DURATION, easing: Easing.linear })
+    }, [drift, isShown, rise])
 
-    const translateY = rise.interpolate({
-        inputRange: [0, 1],
-        outputRange: [height * (1 - START_LEVEL), -WAVE_HEIGHT],
-    })
-    const translateX = drift.interpolate({ inputRange: [0, 1], outputRange: [0, -width] })
+    useAnimatedReaction(
+        () => Math.round(interpolate(rise.value, [0, 1], [LIMIT_MB.anonymous, LIMIT_MB.account])),
+        (current, previous) => {
+            if (current !== previous) scheduleOnRN(setLimit, current)
+        },
+    )
+
+    const liquidStyle = useAnimatedStyle(() => ({
+        transform: [{ translateY: interpolate(rise.value, [0, 1], [height * (1 - START_LEVEL), -WAVE_HEIGHT]) }],
+    }))
+    const waveStyle = useAnimatedStyle(() => ({ transform: [{ translateX: -width * drift.value }] }))
 
     return (
-        <View importantForAccessibility="no-hide-descendants" pointerEvents="none" style={styles.poster}>
-            <Animated.View style={{ transform: [{ translateY }] }}>
-                <Animated.View style={{ width: width * 2, transform: [{ translateX }] }}>
+        <View
+            importantForAccessibility="no-hide-descendants"
+            pointerEvents="none"
+            className="absolute inset-0 bg-base-dark"
+        >
+            <Animated.View style={liquidStyle}>
+                <Animated.View style={[{ width: width * 2 }, waveStyle]}>
                     <Svg width={width * 2} height={WAVE_HEIGHT}>
                         <Path d={drawWave(width)} fill={colors.purple} />
                     </Svg>
                 </Animated.View>
-                <View style={[styles.liquid, { height: height + HIDDEN_DEPTH }]} />
+                <View className="-mt-px bg-purple" style={{ height: height + HIDDEN_DEPTH }} />
             </Animated.View>
-            <Animated.Text
-                allowFontScaling={false}
-                numberOfLines={1}
-                style={[
-                    styles.limit,
-                    {
-                        top: height - footerHeight - LIMIT_NUMBER_HEIGHT,
-                        fontSize: width * 0.26,
-                        opacity: entrance,
-                    },
-                ]}
+            <Animated.View
+                className="absolute left-4"
+                style={{
+                    top: height - footerHeight - LIMIT_NUMBER_HEIGHT,
+                    opacity: isShown ? 1 : 0,
+                    transition: `opacity 250ms ease-in-out ${NUMBER_DELAY}ms`,
+                }}
             >
-                {limit}MB
-            </Animated.Text>
+                <Text
+                    allowFontScaling={false}
+                    numberOfLines={1}
+                    className="font-black tracking-[-4px] text-foreground"
+                    style={{ fontSize: width * 0.26, lineHeight: LIMIT_NUMBER_HEIGHT }}
+                >
+                    {limit}MB
+                </Text>
+            </Animated.View>
         </View>
     )
 }
-
-const styles = StyleSheet.create({
-    poster: { ...StyleSheet.absoluteFill, backgroundColor: colors.baseDark },
-    liquid: { marginTop: -1, backgroundColor: colors.purple },
-    limit: {
-        position: "absolute",
-        left: 16,
-        color: colors.foreground,
-        lineHeight: LIMIT_NUMBER_HEIGHT,
-        fontWeight: "900",
-        letterSpacing: -4,
-    },
-})
 
 export default LimitPreview

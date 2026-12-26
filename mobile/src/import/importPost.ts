@@ -2,6 +2,7 @@ import { clearToken, getToken } from "@/auth/session"
 import { API_URL } from "@/config"
 import { resolvePostLink } from "@/import/postLink"
 import { languageTag, messages } from "@/i18n"
+import { isPracticeText, PRACTICE_FILE } from "@/onboarding/practiceFile"
 
 const TOO_LARGE_CODE = "max_file_size_reached"
 
@@ -51,6 +52,8 @@ const upload = async (link: string) => {
 }
 
 export const importPost = async (sharedText: string): Promise<ImportedFile> => {
+    if (isPracticeText(sharedText)) return PRACTICE_FILE
+
     const link = await connect(resolvePostLink(sharedText))
     if (!link) throw new PermanentError(messages.unsupported)
 

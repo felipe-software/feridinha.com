@@ -25,7 +25,33 @@
             "expo-localization",
             "./plugins/withShareSheet",
             ["expo-media-library", { "granularPermissions": [] }],
-            "expo-secure-store"
+            "expo-secure-store",
+            [
+                "expo-font",
+                {
+                    "android": {
+                        "fonts": [
+                            {
+                                "fontFamily": "Inter",
+                                "fontDefinitions": [
+                                    {
+                                        "path": "node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf",
+                                        "weight": 600
+                                    },
+                                    {
+                                        "path": "node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf",
+                                        "weight": 700
+                                    },
+                                    {
+                                        "path": "node_modules/@expo-google-fonts/inter/800ExtraBold/Inter_800ExtraBold.ttf",
+                                        "weight": 800
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            ]
         ],
         "runtimeVersion": { "policy": "fingerprint" },
         "updates": {

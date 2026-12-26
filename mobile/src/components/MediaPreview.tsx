@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react"
-import { StyleSheet, View } from "react-native"
+import { View } from "react-native"
 import ImagePreview from "@/components/ImagePreview"
 import VideoPreview from "@/components/VideoPreview"
 import type { SavedFile } from "@/import/useImport"
-import { colors } from "@/theme"
 
 const READY_TIMEOUT = 1500
+const SHADE_ROOM = 48
 
 type Props = {
     file: SavedFile
@@ -34,32 +34,19 @@ const MediaPreview = ({ file, height, sheetHeight, footerHeight, onReady }: Prop
     }, [isLoaded, onReady])
 
     return (
-        <View pointerEvents="none" style={styles.preview}>
+        <View pointerEvents="none" className="absolute inset-0 bg-base">
             <View style={{ height }}>
                 <Preview uri={file.uri} onReady={finishLoading} />
-                {height < sheetHeight && <View style={styles.fade} />}
+                {height < sheetHeight && (
+                    <View className="absolute inset-x-0 bottom-0 h-18 bg-linear-to-t from-base to-base/0" />
+                )}
             </View>
-            <View style={[styles.shade, { top: sheetHeight - footerHeight - 48, height: footerHeight + 48 }]} />
+            <View
+                className="absolute inset-x-0 bg-linear-to-t from-base-dark/90 to-base-dark/0"
+                style={{ top: sheetHeight - footerHeight - SHADE_ROOM, height: footerHeight + SHADE_ROOM }}
+            />
         </View>
     )
 }
-
-const styles = StyleSheet.create({
-    preview: { ...StyleSheet.absoluteFill, backgroundColor: colors.base },
-    fade: {
-        position: "absolute",
-        right: 0,
-        bottom: 0,
-        left: 0,
-        height: 72,
-        backgroundImage: `linear-gradient(to top, ${colors.base}, ${colors.base}00)`,
-    },
-    shade: {
-        position: "absolute",
-        right: 0,
-        left: 0,
-        backgroundImage: `linear-gradient(to top, ${colors.baseDark}e6, ${colors.baseDark}00)`,
-    },
-})
 
 export default MediaPreview

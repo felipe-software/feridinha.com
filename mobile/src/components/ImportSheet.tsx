@@ -1,7 +1,7 @@
 import LoginIcon from "@expo/material-symbols/login.xml"
 import RefreshIcon from "@expo/material-symbols/refresh.xml"
 import { useCallback, useState } from "react"
-import { BackHandler, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from "react-native"
+import { BackHandler, useWindowDimensions, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { requestLogin } from "@/auth/loginRequest"
 import ActionRail from "@/components/ActionRail"
@@ -12,29 +12,27 @@ import MediaPreview from "@/components/MediaPreview"
 import RailButton from "@/components/RailButton"
 import StatusIcon from "@/components/StatusIcon"
 import StatusTitle from "@/components/StatusTitle"
+import { useArea } from "@/hooks/useArea"
 import { messages } from "@/i18n"
 import { useImport } from "@/import/useImport"
 import RevealView from "@/native/RevealView"
 import shareSheet from "@/native/shareSheet"
+import { isPracticeText } from "@/onboarding/practiceFile"
+import { finishPractice } from "@/onboarding/step"
 import { colors } from "@/theme"
 
 const ICON_SIZE = 54
 const HANDLE_SPACE = 32
 const FOOTER_PADDING = 20
 const MAX_WIDTH = 480
-
-const useHeight = () => {
-    const [height, setHeight] = useState(0)
-    const onLayout = useCallback(({ nativeEvent }: LayoutChangeEvent) => setHeight(nativeEvent.layout.height), [])
-    return [height, onLayout] as const
-}
+const MIN_PREVIEW_RATIO = 0.8
 
 const ImportSheet = ({ sharedText }: { sharedText?: string }) => {
     const { state, retry } = useImport(sharedText)
     const insets = useSafeAreaInsets()
     const window = useWindowDimensions()
-    const [statusHeight, onStatusLayout] = useHeight()
-    const [railHeight, onRailLayout] = useHeight()
+    const [statusArea, onStatusLayout] = useArea()
+    const [railArea, onRailLayout] = useArea()
     const [preview, setPreview] = useState<{ ratio?: number }>()
     const [copied, setCopied] = useState<CopyTarget>()
     const [hasActionError, setHasActionError] = useState(false)
@@ -48,6 +46,11 @@ const ImportSheet = ({ sharedText }: { sharedText?: string }) => {
         shareSheet.openApp()
     }
 
+    const leave = () => {
+        if (state.status === "done" && isPracticeText(sharedText)) finishPractice()
+        BackHandler.exitApp()
+    }
+
     const canRetry = state.status === "error" && state.canRetry
     const isLimited = state.status === "limit"
     const isRevealed = isLimited || !!preview
@@ -56,12 +59,14 @@ const ImportSheet = ({ sharedText }: { sharedText?: string }) => {
     const problem = state.status === "error" ? state.message : actionProblem
     const status = problem ? "error" : state.status
 
+    const statusHeight = statusArea?.height ?? 0
+    const railHeight = railArea?.height ?? 0
     const width = Math.min(window.width, MAX_WIDTH)
     const maxHeight = window.height - insets.top - FOOTER_PADDING
     const bottomSpace = insets.bottom + FOOTER_PADDING
     const compactHeight = statusHeight && HANDLE_SPACE + statusHeight + bottomSpace
     const footerHeight = Math.max(statusHeight, railHeight) + bottomSpace
-    const previewHeight = preview?.ratio ? width / preview.ratio : 0
+    const previewHeight = preview?.ratio ? width / Math.max(preview.ratio, MIN_PREVIEW_RATIO) : 0
     const mediaHeight = isLimited ? HANDLE_SPACE + LIMIT_NUMBER_HEIGHT + footerHeight : previewHeight
     const fullHeight = Math.min(maxHeight, Math.max(HANDLE_SPACE + footerHeight, mediaHeight))
     const sheetHeight = isRailShown ? fullHeight : compactHeight
@@ -72,10 +77,14 @@ const ImportSheet = ({ sharedText }: { sharedText?: string }) => {
             height={sheetHeight}
             maxHeight={maxHeight}
             onCloseRequest={() => setIsOpen(false)}
-            onClosed={BackHandler.exitApp}
+            onClosed={leave}
             footer={
-                <View pointerEvents="box-none" style={[styles.footer, { paddingBottom: bottomSpace }]}>
-                    <View pointerEvents="none" onLayout={onStatusLayout} style={styles.status}>
+                <View
+                    pointerEvents="box-none"
+                    className="flex-row items-end gap-3 pr-2"
+                    style={{ paddingLeft: FOOTER_PADDING, paddingBottom: bottomSpace }}
+                >
+                    <View pointerEvents="none" onLayout={onStatusLayout} className="flex-1 gap-1.5">
                         <StatusIcon status={status} size={ICON_SIZE} />
                         <StatusTitle
                             title={problem ?? messages[state.status]}
@@ -119,7 +128,7 @@ const ImportSheet = ({ sharedText }: { sharedText?: string }) => {
                 isRevealed={isRevealed}
                 originX={FOOTER_PADDING + ICON_SIZE / 2}
                 originY={HANDLE_SPACE + ICON_SIZE / 2}
-                style={StyleSheet.absoluteFill}
+                className="absolute inset-0"
             >
                 {isLimited && (
                     <LimitPreview
@@ -142,10 +151,5 @@ const ImportSheet = ({ sharedText }: { sharedText?: string }) => {
         </BottomSheet>
     )
 }
-
-const styles = StyleSheet.create({
-    footer: { flexDirection: "row", alignItems: "flex-end", gap: 12, paddingLeft: FOOTER_PADDING, paddingRight: 8 },
-    status: { flex: 1, gap: 6 },
-})
 
 export default ImportSheet

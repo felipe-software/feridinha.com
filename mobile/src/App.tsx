@@ -1,23 +1,30 @@
 import { StatusBar } from "expo-status-bar"
-import { StyleSheet } from "react-native"
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context"
+import { withUniwind } from "uniwind"
 import { useLoginRequest } from "@/auth/loginRequest"
 import HomeScreen from "@/components/HomeScreen"
 import LoginScreen from "@/components/LoginScreen"
-import { colors } from "@/theme"
+import OnboardingScreen from "@/components/onboarding/OnboardingScreen"
+import { useOnboardingStep } from "@/onboarding/step"
+
+const Screen = withUniwind(SafeAreaView)
 
 const App = () => {
     const link = useLoginRequest()
+    const step = useOnboardingStep()
+    const isLearning = !link && step !== "closed"
     return (
         <SafeAreaProvider>
             <StatusBar style="light" />
-            <SafeAreaView style={styles.screen}>{link ? <LoginScreen link={link} /> : <HomeScreen />}</SafeAreaView>
+            {isLearning ? (
+                <OnboardingScreen step={step} />
+            ) : (
+                <Screen className="flex-1 bg-base-dark p-4">
+                    {link ? <LoginScreen link={link} /> : <HomeScreen />}
+                </Screen>
+            )}
         </SafeAreaProvider>
     )
 }
-
-const styles = StyleSheet.create({
-    screen: { flex: 1, padding: 16, backgroundColor: colors.baseDark },
-})
 
 export default App

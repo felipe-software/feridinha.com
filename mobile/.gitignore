@@ -35,6 +35,7 @@ yarn-error.*
 
 # typescript
 *.tsbuildinfo
+src/uniwind-types.d.ts
 
 # native module builds
 modules/*/android/build/
