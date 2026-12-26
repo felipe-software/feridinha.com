@@ -1,11 +1,20 @@
 import createMiddleware from "next-intl/middleware"
-import { NextRequest } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
+import { POSTHOG_PROXY_PATH } from "@/config/posthog"
 import { COUNTRY_HEADER, getRequestLocale, isSupportedLocale, LOCALE_COOKIE } from "@/i18n/config"
 import { routing } from "@/i18n/routing"
 
 const handleI18nRouting = createMiddleware(routing)
 
+const forwardWithoutCookies = (request: NextRequest) => {
+    const headers = new Headers(request.headers)
+    headers.delete("cookie")
+    return NextResponse.next({ request: { headers } })
+}
+
 export function proxy(request: NextRequest) {
+    if (request.nextUrl.pathname.startsWith(`${POSTHOG_PROXY_PATH}/`)) return forwardWithoutCookies(request)
+
     const localeCookie = request.cookies.get(LOCALE_COOKIE)?.value
     const pathnameLocale = request.nextUrl.pathname.split("/")[1]
     const hasExplicitLocale = isSupportedLocale(pathnameLocale)
@@ -35,5 +44,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: "/((?!api|faro|_next|_vercel|.*\\..*).*)",
+    matcher: ["/((?!api|faro|_next|_vercel|.*\\..*).*)", "/faro/:path*"],
 }

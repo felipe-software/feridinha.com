@@ -132,7 +132,7 @@ describe("static/CDN resolver", () => {
         cacheService.setUploadName(key, "processing.png");
         setTimeout(() => {
             stream.end(Buffer.from("done"));
-            void cacheService.freeCache(key);
+            cacheService.freeCache(key);
         }, 20);
         let ended = false;
         const response = {

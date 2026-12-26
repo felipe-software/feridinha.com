@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import type { AppLocale } from "@/i18n/config"
 import { buildPageMetadata } from "@/lib/seo"
-import { getInitialHomeReviews } from "@/services/api/server"
+import { getInitialHomeReviews, getInitialUploadLimit } from "@/services/api/server"
 import HomePageClient from "./_page-client"
 
 type HomePageProps = {
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
 }
 
 export default async function HomePage() {
-    const initialReviews = await getInitialHomeReviews()
+    const [initialReviews, initialUploadLimit] = await Promise.all([getInitialHomeReviews(), getInitialUploadLimit()])
 
-    return <HomePageClient initialReviews={initialReviews} />
+    return <HomePageClient initialReviews={initialReviews} initialUploadLimit={initialUploadLimit} />
 }

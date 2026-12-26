@@ -10,7 +10,12 @@ import Reviews from "@/components/landing/Reviews"
 import UploadBox from "@/components/landing/UploadBox"
 import type { HomeReviews } from "@/services/api"
 
-export default function HomePageClient({ initialReviews }: { initialReviews?: HomeReviews }) {
+interface HomePageClientProps {
+    initialReviews?: HomeReviews
+    initialUploadLimit?: number
+}
+
+export default function HomePageClient({ initialReviews, initialUploadLimit }: HomePageClientProps) {
     useEffect(() => {
         document.documentElement.style.setProperty(
             "--nav-highlight",
@@ -30,7 +35,7 @@ export default function HomePageClient({ initialReviews }: { initialReviews?: Ho
                 }}
             >
                 <FeaturesBox />
-                <UploadBox />
+                <UploadBox initialUploadLimit={initialUploadLimit} />
             </div>
             <div
                 className={styles.wrapper}

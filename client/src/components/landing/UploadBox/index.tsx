@@ -1,6 +1,6 @@
 import Tooltip from "@/components/Tooltip"
 import useTokenStore from "@/hooks/useToken"
-import { useIsLoggedIn, useServerSession } from "@/hooks/useSession"
+import { useIsLoggedIn } from "@/hooks/useSession"
 import useUserData from "@/hooks/useUserData"
 import ResultPage, { UploadItem } from "@/components/landing/UploadBox/ResultPage"
 import SocialLinkForm from "@/components/landing/UploadBox/SocialLinkForm"
@@ -18,7 +18,7 @@ import { getTermsUrl } from "@/lib/seo"
 const SOCIAL_LINK_DETECTION_DELAY_MS = 600
 const GUEST_UPLOAD_LIMIT_MB = 15
 
-export default function UploadBox() {
+export default function UploadBox({ initialUploadLimit }: { initialUploadLimit?: number }) {
     const t = useTranslations("UploadBox")
     const locale = useLocale() as AppLocale
     const [uploads, setUploads] = useState<UploadItem[]>([])
@@ -27,7 +27,6 @@ export default function UploadBox() {
     const [resultSize, setResultSize] = useState<RectReadOnly | null>(null)
     const { token } = useTokenStore()
     const isLoggedIn = useIsLoggedIn()
-    const serverSession = useServerSession()
     const { data: userData } = useUserData({ refetchOnMount: false })
     const [album, setAlbum] = useState<Album | null>(null)
     const [isDragActive, setDragActive] = useState(false)
@@ -228,7 +227,7 @@ export default function UploadBox() {
         // handleUpdateAlbum()
     }, [album, uploads])
 
-    const accountLimit = isLoggedIn ? (userData?.readableLimit ?? serverSession.readableLimit) : null
+    const accountLimit = isLoggedIn ? (userData?.readableLimit ?? initialUploadLimit) : undefined
     const userLimit = `${accountLimit ?? GUEST_UPLOAD_LIMIT_MB}MB`
 
     return (

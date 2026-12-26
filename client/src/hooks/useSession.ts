@@ -1,25 +1,16 @@
 import useTokenStore from "@/hooks/useToken"
 import { createContext, useContext } from "react"
 
-export interface ServerSession {
-    isLoggedIn: boolean
-    readableLimit: number | null
-}
-
-export const GUEST_SESSION: ServerSession = { isLoggedIn: false, readableLimit: null }
-
-export const ServerSessionContext = createContext<ServerSession>(GUEST_SESSION)
-
-export const useServerSession = () => useContext(ServerSessionContext)
+export const ServerLoginContext = createContext(false)
 
 export const useHasHydrated = () => useTokenStore((state) => state._hasHydrated)
 
 export const useIsLoggedIn = () => {
     const token = useTokenStore((state) => state.token)
     const hasHydrated = useHasHydrated()
-    const serverSession = useServerSession()
+    const isLoggedInOnServer = useContext(ServerLoginContext)
 
-    return hasHydrated ? Boolean(token) : serverSession.isLoggedIn
+    return hasHydrated ? Boolean(token) : isLoggedInOnServer
 }
 
 export const useDocumentData = <T>(data: T | undefined) => {
