@@ -27,10 +27,12 @@ import {
 } from "@/services/oauth/state";
 import { readCookie } from "@/utils/cookies";
 import { ExternalServiceError } from "@/utils/httpErrors";
+import type { completeAppLoginSchema } from "@/validations/login";
 import { Prisma } from "@prisma/client";
 import crypto from "crypto";
 import type { AuthenticatedUser } from "@/models/userModel";
 import type { Request, RequestHandler, Response } from "express";
+import type { z } from "zod";
 import constants from "@/constants";
 import posthog from "@/services/posthog";
 
@@ -248,9 +250,8 @@ const oauthCallback: RequestHandler = async (req, res) => {
 };
 
 const completeAppLogin: RequestHandler = async (req, res) => {
-    const ticket = typeof req.body?.ticket === "string" ? req.body.ticket : "";
-    const verifier = typeof req.body?.verifier === "string" ? req.body.verifier : "";
-    const loginData = ticket ? await appLoginStore.consume(ticket) : null;
+    const { ticket, verifier } = req.body as z.infer<typeof completeAppLoginSchema>;
+    const loginData = await appLoginStore.consume(ticket);
     const challenge = crypto.createHash("sha256").update(verifier).digest("hex");
     if (!loginData || !oauthStatesMatch(loginData.challenge, challenge)) {
         return res.status(400).error(req.t("auth.oauthStateInvalid"), "oauth_state_invalid");
