@@ -5,12 +5,12 @@ import { useTranslations } from "next-intl"
 
 const NetworkPost = ({ network, isActive }: { network: Network; isActive: boolean }) => {
     const t = useTranslations(`ExtensionDemo.${network.id}`)
-    const { id, Logo, clip, actions, endActions } = network
+    const { id, Logo, poster, actions, endActions } = network
 
     return (
         <Post data-network={id} data-active={isActive}>
             <header>
-                <img src={`/extension/${clip}.webp`} alt="" />
+                <img src={poster} alt="" />
                 <span className="author">
                     <b>{t("author")}</b>
                     {t.has("handle") && <span className="handle">{t("handle")}</span>}

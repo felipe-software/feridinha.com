@@ -44,9 +44,10 @@ const ExtensionDemo = () => {
                         {isAvailable && (
                             <>
                                 <Photo>
-                                    {NETWORKS.map(({ id, clip }) => (
+                                    {NETWORKS.map(({ id, clip, poster }) => (
                                         <DemoClip
-                                            name={clip}
+                                            src={clip}
+                                            poster={poster}
                                             isActive={id === network.id}
                                             isPlaying={isPlaying}
                                             key={id}

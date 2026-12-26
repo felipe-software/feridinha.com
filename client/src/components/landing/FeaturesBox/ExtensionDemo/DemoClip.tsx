@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react"
 
-type DemoClipProps = { name: string; isActive: boolean; isPlaying: boolean }
+type DemoClipProps = { src: string; poster: string; isActive: boolean; isPlaying: boolean }
 
-const DemoClip = ({ name, isActive, isPlaying }: DemoClipProps) => {
+const DemoClip = ({ src, poster, isActive, isPlaying }: DemoClipProps) => {
     const videoRef = useRef<HTMLVideoElement>(null)
 
     useEffect(() => {
@@ -17,16 +17,7 @@ const DemoClip = ({ name, isActive, isPlaying }: DemoClipProps) => {
     }, [isActive, isPlaying])
 
     return (
-        <video
-            ref={videoRef}
-            src={`/extension/${name}.mp4`}
-            poster={`/extension/${name}.webp`}
-            preload="auto"
-            muted
-            loop
-            playsInline
-            data-active={isActive}
-        />
+        <video ref={videoRef} src={src} poster={poster} preload="auto" muted loop playsInline data-active={isActive} />
     )
 }
 
