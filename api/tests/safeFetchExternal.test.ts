@@ -379,6 +379,34 @@ describe("safeFetchExternal", () => {
         expect(media).toMatchObject({ extension: "mp4", contentType: "video/mp4", size: 5 });
     });
 
+    test("regressão Instagram importa a imagem do carrossel que o proxy marca como vídeo", async () => {
+        const imageUrl = "https://www.oginstagram.com/offload/Dg2Ly-NCDzK/1?thumbnail=1";
+        const responses: Record<string, { body: string; contentType: string }> = {
+            "https://www.uuinstagram.com/videos/Dg2Ly-NCDzK/1": { body: "image", contentType: "image/jpeg" },
+            "https://www.oginstagram.com/p/Dg2Ly-NCDzK/": {
+                body: `<meta property="og:image" content="${imageUrl}">`,
+                contentType: "text/html",
+            },
+        };
+        const media = await downloadExternalMedia(
+            { contentUrl: "https://www.uuinstagram.com/videos/Dg2Ly-NCDzK/1", contentType: "VIDEO" },
+            "instagram",
+            15 * 1024 * 1024,
+            (async (url: string) => {
+                const response = responses[url];
+                if (!response) throw new SafeFetchError("upstream_fetch_failed");
+                return {
+                    body: Buffer.from(response.body),
+                    contentType: response.contentType,
+                    contentDisposition: null,
+                    finalUrl: new URL(url),
+                };
+            }) as never,
+        );
+
+        expect(media).toMatchObject({ extension: "jpg", contentType: "image/jpeg", size: 5 });
+    });
+
     test("Instagram mantém o erro de tamanho vindo do fallback", async () => {
         await expect(
             downloadExternalMedia(
