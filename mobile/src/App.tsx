@@ -1,4 +1,5 @@
 import { StatusBar } from "expo-status-bar"
+import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context"
 import { withUniwind } from "uniwind"
 import { useLoginRequest } from "@/auth/loginRequest"
@@ -14,16 +15,18 @@ const App = () => {
     const step = useOnboardingStep()
     const isLearning = !link && step !== "closed"
     return (
-        <SafeAreaProvider>
-            <StatusBar style="light" />
-            {isLearning ? (
-                <OnboardingScreen step={step} />
-            ) : (
-                <Screen className="flex-1 bg-base-dark p-4">
-                    {link ? <LoginScreen link={link} /> : <HomeScreen />}
-                </Screen>
-            )}
-        </SafeAreaProvider>
+        <GestureHandlerRootView>
+            <SafeAreaProvider>
+                <StatusBar style="light" />
+                {isLearning ? (
+                    <OnboardingScreen step={step} />
+                ) : (
+                    <Screen className="flex-1 bg-base-dark p-4">
+                        {link ? <LoginScreen link={link} /> : <HomeScreen />}
+                    </Screen>
+                )}
+            </SafeAreaProvider>
+        </GestureHandlerRootView>
     )
 }
 
