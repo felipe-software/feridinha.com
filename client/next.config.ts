@@ -1,10 +1,12 @@
 import type { NextConfig } from "next"
 import createNextIntlPlugin from "next-intl/plugin"
+import path from "node:path"
 import { POSTHOG_PROXY_PATH } from "./src/config/posthog"
 import { SEO_REDIRECTS } from "./src/config/seoRedirects"
 
 const nextConfig: NextConfig = {
     reactStrictMode: true,
+    turbopack: { root: path.join(__dirname, "..") },
     // PostHog ingestion paths include a trailing slash. Avoid redirecting replay
     // payloads before the reverse proxy forwards them upstream.
     skipTrailingSlashRedirect: true,

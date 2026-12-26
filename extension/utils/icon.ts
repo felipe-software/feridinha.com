@@ -1,5 +1,5 @@
-import { LOADERS, STILL_LOADER, type Loader, type Pose } from "@/utils/loaders"
-import type { Platform } from "@/utils/platforms"
+import { LOADERS, STILL_LOADER, type Loader, type Pose } from "./loaders"
+import type { Platform } from "./platforms"
 import {
     arc,
     check,
@@ -19,7 +19,7 @@ import {
     type PieceName,
     type Point,
     type Shape,
-} from "@/utils/shapes"
+} from "./shapes"
 
 export type IconState = "idle" | "loading" | "done" | "error"
 

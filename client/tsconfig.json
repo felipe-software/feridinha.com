@@ -20,6 +20,7 @@
         "paths": {
             "@/*": ["./src/*"],
             "api-types": ["../api/api-types"],
+            "extension/*": ["../extension/utils/*"],
             "@prisma/client": ["../api/node_modules/@prisma/client"]
         },
         "plugins": [

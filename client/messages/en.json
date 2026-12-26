@@ -162,13 +162,15 @@
     "deletionLink": "Deletion link"
   },
   "Extension": {
-    "title": "Feridinha extension",
-    "connectedAs": "Connected as {name}. Your uploads go to your account.",
-    "guestNotice": "Log in to keep uploads in your account.",
-    "continueAsGuest": "Or continue without an account:",
-    "tryIt": "Open a post with media and press the F:",
-    "reloadTabs": "Already had one of these sites open? Reload the tab.",
-    "extensionNotFound": "Extension not found. Install it in this browser and reload this page."
+    "title": "Just press the F",
+    "connectedAs": "Connected as <b>{name}</b>.",
+    "guestNotice": "Log in to keep uploads in your account, or use it without one.",
+    "reloadTabs": "Already had the site open? Reload the tab.",
+    "missingTitle": "Extension not found",
+    "missingNotice": "Install the extension in this browser and reload this page.",
+    "reloadPage": "Reload page",
+    "playDemo": "See how the button works",
+    "linkCopied": "Link copied"
   },
   "Reviews": {
     "sectionTitle": "Reviews",

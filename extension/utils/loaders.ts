@@ -1,4 +1,4 @@
-import { arc, clamp, dot, line, mix, TURN, type PieceName, type Point, type Shape } from "@/utils/shapes"
+import { arc, clamp, dot, line, mix, TURN, type PieceName, type Point, type Shape } from "./shapes"
 
 export type Pose = (time: number) => Shape
 
