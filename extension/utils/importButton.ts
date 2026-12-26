@@ -1,6 +1,8 @@
+import { downloadFile } from "@/utils/downloadFile"
 import { createIcon, type IconState } from "@/utils/icon"
-import type { ImportRequest, ImportResult } from "@/utils/messages"
+import type { ImportRequest, ImportResult, OpenRequest } from "@/utils/messages"
 import type { Platform } from "@/utils/platforms"
+import { getSettings } from "@/utils/settings"
 
 const RESET_DELAY = 2500
 const MIN_LOADING_TIME = 900
@@ -42,6 +44,16 @@ const importLink = async (link: string) => {
     if ("error" in result) throw new Error(result.error ?? "")
     importedUrls.set(link, result.url)
     return result.url
+}
+
+const saveFile = (url: string) =>
+    downloadFile(url).catch(() => {
+        throw new Error(browser.i18n.getMessage("downloadError"))
+    })
+
+const openLink = (openUrl: string) => {
+    const request: OpenRequest = { openUrl }
+    return browser.runtime.sendMessage(request)
 }
 
 const cloneAppearance = (template: Element) => {
@@ -103,9 +115,13 @@ export const createImportButton = (
         try {
             const link = getLink()
             if (!link) throw new Error()
-            await copyText(importedUrls.get(link) ?? (await importLink(link)))
+            const url = importedUrls.get(link) ?? (await importLink(link))
+            await copyText(url)
+            const { autoDownload, autoOpen } = await getSettings()
+            if (autoDownload) await saveFile(url)
             await loadingShown
             setState("done")
+            if (autoOpen) void openLink(url)
         } catch (error) {
             setState("error", (error instanceof Error && error.message) || undefined)
         }
