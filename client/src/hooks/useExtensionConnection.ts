@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 
 const ANSWER_TIMEOUT = 600
 
-export type ExtensionSettings = { autoDownload: boolean; autoOpen: boolean }
+export type ExtensionSettings = { autoCopy: boolean; autoDownload: boolean; autoOpen: boolean }
 
 const saveSettings = (settings: ExtensionSettings) =>
     document.dispatchEvent(new CustomEvent("feridinha:settings", { detail: JSON.stringify(settings) }))
