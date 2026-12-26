@@ -3,10 +3,12 @@ import env from "@/config/env";
 export const externalPostRegexes = {
     reddit: /https?:\/\/(?:www\.)?(?:vx)?reddit\.com\/r\/[\w]+\/comments\/[\w]+/i,
     instagram:
-        /https?:\/\/(?:www\.|m\.)?(?:zz|uu)?instagram\.com\/(?:(?:[\w.]+\/)?(?:reels?|p|tv)\/(?!audio\/)(?<shortcode>[\w-]+)|stories\/[\w.]+\/\d+)(?:[/?#]|$)/i,
+        /https?:\/\/(?:www\.|m\.)?(?:zz|uu)?instagram\.com\/(?:(?:(?!share\/)[\w.]+\/)?(?:reels?|p|tv)\/(?!audio\/)(?<shortcode>[\w-]+)|share\/(?:\w+\/)?[\w-]+|stories\/[\w.]+\/\d+)(?:[/?#]|$)/i,
     tiktok: /https?:\/\/(?:www\.)?(?:ti|tn)ktok\.com\/@[\w.]+\/video\/\d+/i,
     twitter: /https?:\/\/(?:www\.)?(?:twitter|x)\.com\/\w+\/status\/\d+/i,
 } as const;
+
+export const INSTAGRAM_SHARE_REGEX = /instagram\.com\/share\//i;
 
 export type ExternalPlatform = keyof typeof externalPostRegexes;
 

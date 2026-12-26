@@ -15,7 +15,11 @@ const MP4_HEADER = "\0\0\0\x20ftypisom";
 const videoTag = (url: string) => `<meta property="og:video" content="${url}">`;
 const imageTag = (url: string) => `<meta property="og:image" content="${url}">`;
 
-const fakeFetcher = (pages: Record<string, string | SafeFetchError>, calls: string[] = []) =>
+const fakeFetcher = (
+    pages: Record<string, string | SafeFetchError>,
+    calls: string[] = [],
+    redirects: Record<string, string> = {},
+) =>
     (async (url: string, options: { hostPolicy: unknown }) => {
         expect(options.hostPolicy).toEqual({ mode: "public-only" });
         calls.push(url);
@@ -26,7 +30,7 @@ const fakeFetcher = (pages: Record<string, string | SafeFetchError>, calls: stri
             body: Buffer.from(page),
             contentType: media[url] ?? "text/html",
             contentDisposition: null,
-            finalUrl: new URL(url),
+            finalUrl: new URL(redirects[url] ?? url),
         };
     }) as never;
 
@@ -65,6 +69,17 @@ describe("importPost", () => {
     test("nunca importa a capa no lugar do vídeo", async () => {
         const covers = { [OG]: videoTag(COVER), [UU]: videoTag(COVER), [ZZ]: imageTag(COVER) };
         await expect(importLink(covers)).rejects.toThrow();
+    });
+
+    test("segue o link de compartilhamento até o post", async () => {
+        const share = "https://www.instagram.com/share/reel/SHARE_CODE/";
+        const calls: string[] = [];
+        const page = instagramPageHtml({ video_versions: [{ url: VIDEO }] });
+        const pages = { [share]: page, [INSTAGRAM]: page };
+
+        await importPost(share, "instagram", 1000, fakeFetcher(pages, calls, { [share]: `${LINK}?igsh=test` }));
+        expect(calls).toEqual([share, INSTAGRAM, VIDEO]);
+        await expect(importPost(share, "instagram", 1000, fakeFetcher(pages))).rejects.toMatchObject({ stage: "parse" });
     });
 
     test("rejeita arquivo inválido servido como mp4", async () => {

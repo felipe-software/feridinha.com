@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { externalPostRegexes } from "@/services/external-post/constants";
 import { detectPlatform, getExternalSources, toProxyUrl } from "@/services/external-post/resolver";
 
 const INSTAGRAM_STORY_URL = "https://www.instagram.com/stories/story.user/1234567890123456789/";
@@ -54,6 +55,15 @@ describe("externalPostResolver", () => {
             "https://www.zzinstagram.com/stories/story.user/1234567890123456789/",
         ]);
     });
+
+    test.each(["share/reel/SHARE_CODE/", "share/p/SHARE_CODE/", "share/SHARE_CODE"])(
+        "aceita compartilhamento sem usar o código dele como shortcode: %s",
+        (path) => {
+            const url = `https://www.instagram.com/${path}`;
+            expect(detectPlatform(url)).toBe("instagram");
+            expect(url.match(externalPostRegexes.instagram)?.groups?.shortcode).toBeUndefined();
+        },
+    );
 
     test("rejeita página de áudio do Instagram", () => {
         expect(detectPlatform("https://www.instagram.com/reels/audio/123456/")).toBeNull();
