@@ -1,21 +1,10 @@
 import logger from "@/config/logger";
 import { s3Service } from "@/services/s3";
 import fileUtils from "@/utils/file";
-import { tryP } from "@/utils/promises";
 import tmpUtils from "@/utils/tmp";
-import type { RedditParsed } from "@/validations/externalPostParsed";
 import { myEnv } from "@/config/env";
-import {
-    INSTAGRAM_PAGE_FALLBACK_URL,
-    INSTAGRAM_VIDEO_FALLBACK_URL,
-    PLATFORM_MEDIA_HOSTS,
-    PROXY_DOMAINS,
-} from "@/services/external-post/constants";
-import { parseInstagramHtml } from "@/services/external-post/parser";
-import { fetchHtml } from "@/services/external-post/resolver";
+import { EXTERNAL_HOST_POLICY } from "@/services/external-post/constants";
 import { SafeFetchError, safeFetchExternal } from "@/services/external-post/safeFetchExternal";
-
-const MAX_BYTES = 100 * 1024 * 1024;
 
 const CONTENT_TYPE_TO_EXT: Record<string, string> = {
     "video/mp4": "mp4",
@@ -95,75 +84,43 @@ export interface ExternalMediaDownload {
 }
 
 export async function downloadExternalMedia(
-    parsed: RedditParsed,
-    platform: keyof typeof PROXY_DOMAINS,
-    maxBytes = MAX_BYTES,
+    url: string,
+    maxBytes: number,
     fetcher: typeof safeFetchExternal = safeFetchExternal,
 ): Promise<ExternalMediaDownload> {
-    const download = async (url: string): Promise<ExternalMediaDownload> => {
-        const result = await fetcher(url, {
-            hostPolicy: { mode: "initial-only", hosts: PLATFORM_MEDIA_HOSTS[platform] },
-            maxBytes,
-        });
-        const mediaType = resolveExternalMediaType(result.contentType, result.contentDisposition, result.finalUrl);
+    const result = await fetcher(url, { hostPolicy: EXTERNAL_HOST_POLICY, maxBytes });
+    const mediaType = resolveExternalMediaType(result.contentType, result.contentDisposition, result.finalUrl);
+    const isInvalidMp4 = mediaType.extension === "mp4" && result.body.toString("latin1", 4, 8) !== "ftyp";
+    if (isInvalidMp4) throw new SafeFetchError("invalid_media");
 
-        return {
-            body: result.body,
-            contentType: mediaType.contentType,
-            extension: mediaType.extension,
-            size: result.body.byteLength,
-        };
+    return {
+        body: result.body,
+        contentType: mediaType.contentType,
+        extension: mediaType.extension,
+        size: result.body.byteLength,
     };
-
-    const media = await download(parsed.contentUrl);
-    const isThumbnailInsteadOfVideo =
-        platform === "instagram" && parsed.contentType === "VIDEO" && media.contentType.startsWith("image/");
-    if (!isThumbnailInsteadOfVideo) return media;
-
-    const shortcode = new URL(parsed.contentUrl).pathname.match(/^\/videos\/([\w-]+)\/1$/)?.[1];
-    if (!shortcode) throw new SafeFetchError("video_unavailable");
-
-    const fallbacks = [
-        () => download(`${INSTAGRAM_VIDEO_FALLBACK_URL}/${shortcode}`),
-        async () => {
-            const html = await fetchHtml(`${INSTAGRAM_PAGE_FALLBACK_URL}/${shortcode}/`, "instagram", fetcher);
-            const page = parseInstagramHtml(html);
-            // uuinstagram labels image carousels as videos; oginstagram only lists a video when there is one.
-            return page.contentType === "VIDEO" ? download(page.contentUrl) : media;
-        },
-    ];
-    for (const fetchFallback of fallbacks) {
-        const [error, fallbackMedia] = await tryP(fetchFallback());
-        if (error instanceof SafeFetchError && error.code === "body_too_large") throw error;
-        if (fallbackMedia === media || fallbackMedia?.contentType.startsWith("video/")) return fallbackMedia;
-    }
-    throw new SafeFetchError("video_unavailable");
 }
 
 export async function uploadExternalPost(
-    parsed: RedditParsed,
+    media: ExternalMediaDownload,
     postId: string,
-    platform: keyof typeof PROXY_DOMAINS,
     dependencies: {
-        fetcher?: typeof safeFetchExternal;
         writeFile?: typeof fileUtils.writeFileFromBuffer;
         uploadFile?: typeof s3Service.uploadFile;
         deleteFile?: typeof fileUtils.deleteFile;
         now?: () => number;
     } = {},
 ): Promise<string> {
-    const fetcher = dependencies.fetcher ?? safeFetchExternal;
     const writeFile = dependencies.writeFile ?? fileUtils.writeFileFromBuffer;
     const uploadFile = dependencies.uploadFile ?? s3Service.uploadFile;
     const deleteFile = dependencies.deleteFile ?? fileUtils.deleteFile;
-    const result = await downloadExternalMedia(parsed, platform, MAX_BYTES, fetcher);
-    const ext = result.extension;
+    const ext = media.extension;
     const s3Key = `mural/${postId}_1.${ext}`;
     const tempFilename = `mural_upload_${postId}_${(dependencies.now ?? Date.now)()}.${ext}`;
     const tempPath = tmpUtils.getUploadTmpPath(tempFilename);
 
     try {
-        await writeFile(result.body, tempPath);
+        await writeFile(media.body, tempPath);
         await uploadFile({ from: tempPath, to: s3Key, isAbsolute: true });
     } finally {
         await deleteFile(tempPath, { surpressError: true });
@@ -176,4 +133,4 @@ export async function uploadExternalPost(
     return resultUrl;
 }
 
-export const externalPostUploader = { downloadExternalMedia, uploadExternalPost };
+export const externalPostUploader = { uploadExternalPost };
