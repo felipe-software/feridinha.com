@@ -2,7 +2,7 @@
   <application>
     <activity
       android:name=".ShareActivity"
-      android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize"
+      android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize|fontScale|fontWeightAdjustment|density|locale|layoutDirection"
       android:excludeFromRecents="true"
       android:exported="true"
       android:taskAffinity=""
@@ -16,7 +16,7 @@
 
     <activity
       android:name=".ClipboardActivity"
-      android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize"
+      android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize|fontScale|fontWeightAdjustment|density|locale|layoutDirection"
       android:excludeFromRecents="true"
       android:exported="false"
       android:taskAffinity=""
@@ -24,7 +24,7 @@
 
     <activity
       android:name=".LoginActivity"
-      android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize"
+      android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize|fontScale|fontWeightAdjustment|density|locale|layoutDirection"
       android:excludeFromRecents="true"
       android:exported="true"
       android:launchMode="singleTask"
