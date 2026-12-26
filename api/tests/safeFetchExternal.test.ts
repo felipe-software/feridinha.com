@@ -240,7 +240,7 @@ describe("safeFetchExternal", () => {
 
     test("regressão Instagram aceita vxinstagram e MP4 servido por CDN de redirect", async () => {
         const media = await downloadExternalMedia(
-            { contentUrl: "https://vxinstagram.com/offload/DbBZk3vt5NA/0.mp4", contentType: "VIDEO" },
+            { contentUrl: "https://vxinstagram.com/offload/VIDEO000001/0.mp4", contentType: "VIDEO" },
             "instagram",
             15 * 1024 * 1024,
             (async (_url: string, options: { hostPolicy: unknown; maxBytes: number }) => {
@@ -270,7 +270,7 @@ describe("safeFetchExternal", () => {
 
     test("regressão Instagram aceita oginstagram como host inicial de mídia", async () => {
         const media = await downloadExternalMedia(
-            { contentUrl: "https://oginstagram.com/offload/C1AIp0POMSX/1", contentType: "VIDEO" },
+            { contentUrl: "https://oginstagram.com/offload/VIDEO000002/1", contentType: "VIDEO" },
             "instagram",
             15 * 1024 * 1024,
             (async (_url: string, options: { hostPolicy: unknown; maxBytes: number }) => {
@@ -302,7 +302,7 @@ describe("safeFetchExternal", () => {
         "regressão Instagram aceita %s como host inicial de mídia",
         async (hostname) => {
             const media = await downloadExternalMedia(
-                { contentUrl: `https://${hostname}/offload/DZNQYl-BJfz/0.mp4`, contentType: "VIDEO" },
+                { contentUrl: `https://${hostname}/offload/VIDEO-00003/0.mp4`, contentType: "VIDEO" },
                 "instagram",
                 15 * 1024 * 1024,
                 (async (
@@ -328,7 +328,7 @@ describe("safeFetchExternal", () => {
     test("regressão Instagram busca o MP4 no fallback quando o proxy devolve a capa do vídeo", async () => {
         const requestedUrls: string[] = [];
         const media = await downloadExternalMedia(
-            { contentUrl: "https://www.uuinstagram.com/videos/DhXUMSHNvIq/1", contentType: "VIDEO" },
+            { contentUrl: "https://www.uuinstagram.com/videos/VIDEO000004/1", contentType: "VIDEO" },
             "instagram",
             15 * 1024 * 1024,
             (async (url: string) => {
@@ -344,24 +344,24 @@ describe("safeFetchExternal", () => {
         );
 
         expect(requestedUrls).toEqual([
-            "https://www.uuinstagram.com/videos/DhXUMSHNvIq/1",
-            "https://hhinstagram.com/proxy/video/DhXUMSHNvIq",
+            "https://www.uuinstagram.com/videos/VIDEO000004/1",
+            "https://hhinstagram.com/proxy/video/VIDEO000004",
         ]);
         expect(media).toMatchObject({ extension: "mp4", contentType: "video/mp4", size: 5 });
     });
 
     test("regressão Instagram usa o segundo fallback quando o primeiro não tem o Story", async () => {
-        const videoUrl = "https://www.oginstagram.com/offload/DhWQc_TB_1V/1?sig=test";
+        const videoUrl = "https://www.oginstagram.com/offload/VIDEO_00005/1?sig=test";
         const responses: Record<string, { body: string; contentType: string }> = {
-            "https://www.uuinstagram.com/videos/DhWQc_TB_1V/1": { body: "thumbnail", contentType: "image/jpeg" },
-            "https://www.oginstagram.com/p/DhWQc_TB_1V/": {
+            "https://www.uuinstagram.com/videos/VIDEO_00005/1": { body: "thumbnail", contentType: "image/jpeg" },
+            "https://www.oginstagram.com/p/VIDEO_00005/": {
                 body: `<meta property="og:video" content="${videoUrl}">`,
                 contentType: "text/html",
             },
             [videoUrl]: { body: "video", contentType: "video/mp4" },
         };
         const media = await downloadExternalMedia(
-            { contentUrl: "https://www.uuinstagram.com/videos/DhWQc_TB_1V/1", contentType: "VIDEO" },
+            { contentUrl: "https://www.uuinstagram.com/videos/VIDEO_00005/1", contentType: "VIDEO" },
             "instagram",
             15 * 1024 * 1024,
             (async (url: string) => {
@@ -379,10 +379,38 @@ describe("safeFetchExternal", () => {
         expect(media).toMatchObject({ extension: "mp4", contentType: "video/mp4", size: 5 });
     });
 
+    test("regressão Instagram importa a imagem do carrossel que o proxy marca como vídeo", async () => {
+        const imageUrl = "https://www.oginstagram.com/offload/VIDEO-00006/1?thumbnail=1";
+        const responses: Record<string, { body: string; contentType: string }> = {
+            "https://www.uuinstagram.com/videos/VIDEO-00006/1": { body: "image", contentType: "image/jpeg" },
+            "https://www.oginstagram.com/p/VIDEO-00006/": {
+                body: `<meta property="og:image" content="${imageUrl}">`,
+                contentType: "text/html",
+            },
+        };
+        const media = await downloadExternalMedia(
+            { contentUrl: "https://www.uuinstagram.com/videos/VIDEO-00006/1", contentType: "VIDEO" },
+            "instagram",
+            15 * 1024 * 1024,
+            (async (url: string) => {
+                const response = responses[url];
+                if (!response) throw new SafeFetchError("upstream_fetch_failed");
+                return {
+                    body: Buffer.from(response.body),
+                    contentType: response.contentType,
+                    contentDisposition: null,
+                    finalUrl: new URL(url),
+                };
+            }) as never,
+        );
+
+        expect(media).toMatchObject({ extension: "jpg", contentType: "image/jpeg", size: 5 });
+    });
+
     test("Instagram mantém o erro de tamanho vindo do fallback", async () => {
         await expect(
             downloadExternalMedia(
-                { contentUrl: "https://www.uuinstagram.com/videos/DhWQc_TB_1V/1", contentType: "VIDEO" },
+                { contentUrl: "https://www.uuinstagram.com/videos/VIDEO_00005/1", contentType: "VIDEO" },
                 "instagram",
                 15 * 1024 * 1024,
                 (async (url: string) => {
@@ -398,7 +426,7 @@ describe("safeFetchExternal", () => {
         ).rejects.toThrow("body_too_large");
     });
 
-    test.each(["/videos/DhXUMSHNvIq/1", "/videos/DhXUMSHNvIq/2"])(
+    test.each(["/videos/VIDEO000004/1", "/videos/VIDEO000004/2"])(
         "Instagram rejeita a capa no lugar do vídeo em %s quando não há MP4",
         async (path) => {
             await expect(

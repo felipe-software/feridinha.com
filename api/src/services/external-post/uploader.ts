@@ -127,13 +127,15 @@ export async function downloadExternalMedia(
         () => download(`${INSTAGRAM_VIDEO_FALLBACK_URL}/${shortcode}`),
         async () => {
             const html = await fetchHtml(`${INSTAGRAM_PAGE_FALLBACK_URL}/${shortcode}/`, "instagram", fetcher);
-            return download(parseInstagramHtml(html).contentUrl);
+            const page = parseInstagramHtml(html);
+            // uuinstagram labels image carousels as videos; oginstagram only lists a video when there is one.
+            return page.contentType === "VIDEO" ? download(page.contentUrl) : media;
         },
     ];
     for (const fetchFallback of fallbacks) {
         const [error, fallbackMedia] = await tryP(fetchFallback());
         if (error instanceof SafeFetchError && error.code === "body_too_large") throw error;
-        if (fallbackMedia?.contentType.startsWith("video/")) return fallbackMedia;
+        if (fallbackMedia === media || fallbackMedia?.contentType.startsWith("video/")) return fallbackMedia;
     }
     throw new SafeFetchError("video_unavailable");
 }

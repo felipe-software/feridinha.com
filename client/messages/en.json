@@ -161,6 +161,17 @@
     "imageLink": "Image link",
     "deletionLink": "Deletion link"
   },
+  "Extension": {
+    "title": "Just press the F",
+    "connectedAs": "Connected as <b>{name}</b>.",
+    "guestNotice": "Log in to keep uploads in your account, or use it without one.",
+    "reloadTabs": "Already had the site open? Reload the tab.",
+    "missingTitle": "Extension not found",
+    "missingNotice": "Install the extension in this browser and reload this page.",
+    "reloadPage": "Reload page",
+    "playDemo": "See how the button works",
+    "linkCopied": "Link copied"
+  },
   "Reviews": {
     "sectionTitle": "Reviews",
     "writeReview": "Write a review",
