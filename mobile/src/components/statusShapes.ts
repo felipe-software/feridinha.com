@@ -70,12 +70,11 @@ export const drawStatus = (
     status: Status,
     time: number,
     resultTime: number,
-    loaderColors?: LoaderColors,
 ) =>
     PIECES.map((name) => {
         const loader = poses[name](time)
         if (status === "loading") {
-            const fill = loaderColors?.[name] ?? `rgb(${PIECE_COLORS[name]})`
+            const fill = `rgb(${PIECE_COLORS[name]})`
             return { name, d: toPath(loader), fill, opacity: loader.opacity }
         }
         const { disc, mark } = RESULTS[status]

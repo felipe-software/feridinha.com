@@ -10,7 +10,6 @@ export const colors = {
     foreground: readColor("foreground"),
     purple: readColor("purple"),
     twitch: readColor("twitch"),
-    google: readColor("google"),
     discord: readColor("discord"),
     list: readColor("list"),
     listTile: readColor("list-tile"),

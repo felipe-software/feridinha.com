@@ -7,16 +7,13 @@ type Props = {
     label: string
     onClick: () => void
     isPrimary?: boolean
-    color?: string
-    contentColor?: string
 }
 
-const ActionButton = ({ icon, label, onClick, isPrimary, color, contentColor }: Props) => {
+const ActionButton = ({ icon, label, onClick, isPrimary }: Props) => {
     const Component = isPrimary ? Button : FilledTonalButton
     return (
         <Component
             onClick={onClick}
-            colors={{ containerColor: color, contentColor }}
             contentPadding={{ start: 16, end: 16, top: 8, bottom: 8 }}
             modifiers={[fillMaxWidth(), defaultMinSize({ minHeight: 56 })]}
         >

@@ -2,6 +2,7 @@ import { useEffect } from "react"
 import { BackHandler, Pressable, Text, View } from "react-native"
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { requestLogin } from "@/auth/loginRequest"
 import ButtonStep from "@/components/onboarding/ButtonStep"
 import ListStep from "@/components/onboarding/ListStep"
 import LoginStep from "@/components/onboarding/LoginStep"
@@ -16,7 +17,9 @@ const PREVIOUS_STEPS: Partial<Record<OnboardingStep, OnboardingStep>> = {
     done: "practice",
 }
 
-const OnboardingScreen = ({ step }: { step: Exclude<OnboardingStep, "closed"> }) => {
+type Props = { step: Exclude<OnboardingStep, "closed">; link?: string }
+
+const OnboardingScreen = ({ step, link }: Props) => {
     const { top } = useSafeAreaInsets()
     const previousStep = PREVIOUS_STEPS[step]
     const isDone = step === "done"
@@ -25,13 +28,17 @@ const OnboardingScreen = ({ step }: { step: Exclude<OnboardingStep, "closed"> })
 
     useEffect(() => {
         const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+            if (link) {
+                requestLogin()
+                return false
+            }
             if (step === "login") return leaveLogin()
             if (!previousStep) return false
             goToStep(previousStep)
             return true
         })
         return () => subscription.remove()
-    }, [previousStep, step])
+    }, [link, previousStep, step])
 
     return (
         <View className="flex-1 overflow-hidden bg-purple">
@@ -45,7 +52,7 @@ const OnboardingScreen = ({ step }: { step: Exclude<OnboardingStep, "closed"> })
                 {step === "button" && <ButtonStep />}
                 {step === "list" && <ListStep />}
                 {isPracticing && <PracticeStep isDone={isDone} />}
-                {step === "login" && <LoginStep />}
+                {step === "login" && <LoginStep link={link} />}
             </Animated.View>
             {hasSkip && (
                 <Pressable
