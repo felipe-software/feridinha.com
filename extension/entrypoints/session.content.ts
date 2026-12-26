@@ -1,8 +1,14 @@
-const syncToken = async () => {
+const saveToken = async () => {
     const stored = localStorage.getItem("token-storage")
     const token = stored && JSON.parse(stored).state?.token
     if (token) await browser.storage.local.set({ token })
     else await browser.storage.local.remove("token")
+}
+
+const isPrivate = () => import.meta.env.FIREFOX && browser.extension.inIncognitoContext
+
+const syncToken = async () => {
+    if (!isPrivate()) await saveToken()
     document.dispatchEvent(new Event("feridinha:connected"))
 }
 
