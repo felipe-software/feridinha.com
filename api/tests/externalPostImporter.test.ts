@@ -1,10 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { importPost } from "@/services/external-post/importer";
 import { SafeFetchError } from "@/services/external-post/safeFetchExternal";
-import { instagramPageHtml } from "./externalPostFixtures";
 
 const LINK = "https://www.instagram.com/reel/VIDEO000001/";
-const INSTAGRAM = "https://www.instagram.com/p/VIDEO000001/";
 const OG = "https://www.oginstagram.com/p/VIDEO000001/";
 const UU = "https://www.uuinstagram.com/p/VIDEO000001/";
 const ZZ = "https://www.zzinstagram.com/p/VIDEO000001/";
@@ -15,13 +13,9 @@ const MP4_HEADER = "\0\0\0\x20ftypisom";
 const videoTag = (url: string) => `<meta property="og:video" content="${url}">`;
 const imageTag = (url: string) => `<meta property="og:image" content="${url}">`;
 
-const fakeFetcher = (
-    pages: Record<string, string | SafeFetchError>,
-    calls: string[] = [],
-    redirects: Record<string, string> = {},
-) =>
+const fakeFetcher = (pages: Record<string, string | SafeFetchError>, calls: string[] = []) =>
     (async (url: string, options: { hostPolicy: unknown }) => {
-        expect(options.hostPolicy).toEqual({ mode: "public-only" });
+        expect(options.hostPolicy).toEqual({ mode: "public-only", blockedHosts: ["instagram.com"] });
         calls.push(url);
         const media: Record<string, string> = { [VIDEO]: "video/mp4", [COVER]: "image/jpeg" };
         const page = pages[url] ?? (media[url] ? MP4_HEADER : new SafeFetchError("upstream_fetch_failed"));
@@ -30,7 +24,7 @@ const fakeFetcher = (
             body: Buffer.from(page),
             contentType: media[url] ?? "text/html",
             contentDisposition: null,
-            finalUrl: new URL(redirects[url] ?? url),
+            finalUrl: new URL(url),
         };
     }) as never;
 
@@ -38,26 +32,24 @@ const importLink = (pages: Record<string, string | SafeFetchError>, calls?: stri
     importPost(LINK, "instagram", 1000, fakeFetcher(pages, calls));
 
 describe("importPost", () => {
-    test("importa direto do Instagram sem consultar os proxies", async () => {
+    test("usa só o primeiro proxy quando ele funciona", async () => {
         const calls: string[] = [];
-        const page = instagramPageHtml({ video_versions: [{ url: VIDEO }] });
-        const { media, sourceHost } = await importLink({ [INSTAGRAM]: page }, calls);
+        const { media, sourceHost } = await importLink({ [OG]: videoTag(VIDEO) }, calls);
 
         expect(media.contentType).toBe("video/mp4");
-        expect(sourceHost).toBe("www.instagram.com");
-        expect(calls).toEqual([INSTAGRAM, VIDEO]);
+        expect(sourceHost).toBe("www.oginstagram.com");
+        expect(calls).toEqual([OG, VIDEO]);
     });
 
     test("passa para a próxima fonte quando uma falha em qualquer etapa", async () => {
         const { media, sourceHost } = await importLink({
-            [INSTAGRAM]: "<html>login</html>",
             [OG]: new SafeFetchError("timeout"),
-            [UU]: videoTag(COVER),
-            [ZZ]: videoTag(VIDEO),
+            [ZZ]: videoTag(COVER),
+            [UU]: videoTag(VIDEO),
         });
 
         expect(media.contentType).toBe("video/mp4");
-        expect(sourceHost).toBe("www.zzinstagram.com");
+        expect(sourceHost).toBe("www.uuinstagram.com");
     });
 
     test("importa a foto quando a fonte identifica imagens corretamente", async () => {
@@ -71,17 +63,6 @@ describe("importPost", () => {
         await expect(importLink(covers)).rejects.toThrow();
     });
 
-    test("segue o link de compartilhamento até o post", async () => {
-        const share = "https://www.instagram.com/share/reel/SHARE_CODE/";
-        const calls: string[] = [];
-        const page = instagramPageHtml({ video_versions: [{ url: VIDEO }] });
-        const pages = { [share]: page, [INSTAGRAM]: page };
-
-        await importPost(share, "instagram", 1000, fakeFetcher(pages, calls, { [share]: `${LINK}?igsh=test` }));
-        expect(calls).toEqual([share, INSTAGRAM, VIDEO]);
-        await expect(importPost(share, "instagram", 1000, fakeFetcher(pages))).rejects.toMatchObject({ stage: "parse" });
-    });
-
     test("rejeita arquivo inválido servido como mp4", async () => {
         const pages = { [OG]: videoTag(VIDEO), [VIDEO]: "BBBBBBBBBBBBBBBBBBBB" };
         await expect(importLink(pages)).rejects.toThrow();
@@ -90,16 +71,16 @@ describe("importPost", () => {
     test("tenta uma versão menor e só então informa que o arquivo é grande demais", async () => {
         const large = "https://any-cdn.test/large";
         const pages = {
-            [INSTAGRAM]: instagramPageHtml({ video_versions: [{ url: large }] }),
+            [OG]: videoTag(large),
             [large]: new SafeFetchError("body_too_large"),
         };
 
-        expect((await importLink({ ...pages, [OG]: videoTag(VIDEO) })).sourceHost).toBe("www.oginstagram.com");
+        expect((await importLink({ ...pages, [ZZ]: videoTag(VIDEO) })).sourceHost).toBe("www.zzinstagram.com");
         await expect(importLink(pages)).rejects.toMatchObject({ stage: "download", isTooLarge: true });
     });
 
     test("informa a etapa da primeira falha quando nenhuma fonte funciona", async () => {
-        await expect(importLink({ [INSTAGRAM]: "<html>login</html>" })).rejects.toMatchObject({ stage: "parse" });
+        await expect(importLink({ [OG]: "<html>not found</html>" })).rejects.toMatchObject({ stage: "parse" });
         await expect(importLink({})).rejects.toMatchObject({ stage: "resolve" });
     });
 });

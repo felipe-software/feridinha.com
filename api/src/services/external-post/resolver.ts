@@ -1,12 +1,11 @@
 import {
     ExternalPlatform,
     externalPostRegexes,
-    INSTAGRAM_PAGE_HEADERS,
     INSTAGRAM_PROXIES,
     PROXY_DOMAINS,
     PROXY_HEADERS,
 } from "@/services/external-post/constants";
-import { parseHtml, parseInstagramHtml, parseInstagramPage } from "@/services/external-post/parser";
+import { parseHtml, parseInstagramHtml } from "@/services/external-post/parser";
 import type { ExternalMediaDownload } from "@/services/external-post/uploader";
 import type { InstagramParsed } from "@/validations/externalPostParsed";
 
@@ -38,23 +37,13 @@ function getInstagramSources(link: string): ExternalSource[] {
     const shortcode = link.match(externalPostRegexes.instagram)?.groups?.shortcode;
     const instagramUrl = shortcode ? `https://www.instagram.com/p/${shortcode}/` : link;
 
-    const proxies = INSTAGRAM_PROXIES.map(({ domain, labelsImagesCorrectly }): ExternalSource => ({
+    return INSTAGRAM_PROXIES.map(({ domain, labelsImagesCorrectly }): ExternalSource => ({
         url: toProxyUrl(instagramUrl, domain),
         headers: PROXY_HEADERS,
         timeoutMs: INSTAGRAM_TIMEOUT_MS,
         parse: (html) => parseInstagramHtml(html, domain),
         isVideoCover: labelsImagesCorrectly ? isImageLabeledAsVideo : (_parsed, media) => isImage(media),
     }));
-    if (!shortcode) return proxies;
-
-    const instagram: ExternalSource = {
-        url: instagramUrl,
-        headers: INSTAGRAM_PAGE_HEADERS,
-        timeoutMs: INSTAGRAM_TIMEOUT_MS,
-        parse: parseInstagramPage,
-        isVideoCover: isImageLabeledAsVideo,
-    };
-    return [instagram, ...proxies];
 }
 
 export function getExternalSources(link: string, platform: ExternalPlatform): ExternalSource[] {

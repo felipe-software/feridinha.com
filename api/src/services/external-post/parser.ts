@@ -1,7 +1,6 @@
 import logger from "@/config/logger";
 import type { ExternalPlatform } from "@/services/external-post/constants";
 import {
-    instagramPageMediaSchema,
     instagramParsedSchema,
     redditParsedSchema,
     tiktokParsedSchema,
@@ -28,28 +27,6 @@ function parseMetaTags(html: string) {
 function getMeta(metaTags: Map<string, string>, tag: string): string | undefined {
     const attribute = tag.startsWith("og:") ? "property" : "name";
     return metaTags.get(`${attribute}:${tag}`) || undefined;
-}
-
-export function parseInstagramPage(html: string) {
-    let post: unknown;
-    for (const [, json] of html.matchAll(/<script\b[^>]*\bdata-sjs>(.+?)<\/script>/gs)) {
-        if (!json.includes("xig_polaris_media")) continue;
-        JSON.parse(json, (key, value) => {
-            if (key === "if_not_gated_logged_out" && value) post = value;
-            return value;
-        });
-    }
-
-    const { carousel_media: carousel, user, caption, ...single } = instagramPageMediaSchema.parse(post);
-    const { video_versions: videos, image_versions2: images } = carousel?.[0] ?? single;
-    const videoUrl = videos?.[0]?.url;
-
-    return instagramParsedSchema.parse({
-        contentUrl: videoUrl ?? images?.candidates[0]?.url,
-        title: user ? `@${user.username}` : undefined,
-        description: caption?.text,
-        contentType: videoUrl ? "VIDEO" : "IMAGE",
-    });
 }
 
 export function parseInstagramHtml(html: string, baseUrl: string) {

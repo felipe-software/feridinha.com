@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { EXTERNAL_HOST_POLICY } from "@/services/external-post/constants";
 import {
     allowedHostsForHop,
     hostMatchesRule,
@@ -115,6 +116,23 @@ describe("safeFetchExternal", () => {
         await expect(readBodyWithLimit(empty, 10, new AbortController())).rejects.toEqual(
             expect.objectContaining({ code: "empty_body" }),
         );
+    });
+
+    test("não segue redirect para o Instagram, mas aceita a CDN e os proxies", async () => {
+        const server = Bun.serve({ port: 0, fetch: () => Response.redirect("https://www.instagram.com/p/ABC/", 302) });
+        try {
+            await expect(
+                safeFetchExternal(`http://localhost:${server.port}/redirect`, {
+                    hostPolicy: EXTERNAL_HOST_POLICY,
+                    maxBytes: 100,
+                    allowTestLocalhost: true,
+                }),
+            ).rejects.toEqual(expect.objectContaining({ code: "host_blocked" }));
+        } finally {
+            server.stop();
+        }
+        expect(hostMatchesRule("scontent.cdninstagram.com", "instagram.com")).toBe(false);
+        expect(hostMatchesRule("www.oginstagram.com", "instagram.com")).toBe(false);
     });
 
     test("revalida redirects e bloqueia destino privado", async () => {

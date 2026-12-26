@@ -2,54 +2,15 @@ import { describe, expect, test } from "bun:test";
 import {
     parseHtml,
     parseInstagramHtml,
-    parseInstagramPage,
     parseRedditHtml,
     parseTiktokHtml,
     parseTwitterHtml,
 } from "@/services/external-post/parser";
-import { INSTAGRAM_HTML, instagramPageHtml, REDDIT_HTML, TIKTOK_HTML } from "./externalPostFixtures";
+import { INSTAGRAM_HTML, REDDIT_HTML, TIKTOK_HTML } from "./externalPostFixtures";
 
 const PROXY = "https://www.uuinstagram.com";
 
 describe("externalPostParser", () => {
-    describe("parseInstagramPage", () => {
-        const video = { video_versions: [{ url: "https://cdn.test/hd.mp4" }, { url: "https://cdn.test/sd.mp4" }] };
-        const image = { image_versions2: { candidates: [{ url: "https://cdn.test/1.jpg" }] } };
-
-        test("usa o vídeo mesmo quando a página também traz a capa", () => {
-            const html = instagramPageHtml({
-                ...video,
-                ...image,
-                user: { username: "example" },
-                caption: { text: "Legenda" },
-            });
-            expect(parseInstagramPage(html)).toEqual({
-                contentUrl: "https://cdn.test/hd.mp4",
-                contentType: "VIDEO",
-                title: "@example",
-                description: "Legenda",
-            });
-        });
-
-        test("aceita foto sem vídeo nem legenda", () => {
-            const html = instagramPageHtml({ ...image, video_versions: null, caption: null });
-            expect(parseInstagramPage(html)).toMatchObject({
-                contentUrl: "https://cdn.test/1.jpg",
-                contentType: "IMAGE",
-            });
-        });
-
-        test("usa o primeiro item do carrossel", () => {
-            const html = instagramPageHtml({ carousel_media: [image, video] });
-            expect(parseInstagramPage(html).contentUrl).toBe("https://cdn.test/1.jpg");
-        });
-
-        test("falha quando a página não traz o post", () => {
-            expect(() => parseInstagramPage(instagramPageHtml(null))).toThrow();
-            expect(() => parseInstagramPage("<html>login</html>")).toThrow();
-        });
-    });
-
     describe("parseInstagramHtml", () => {
         test("extrai videoUrl, title e description", () => {
             const result = parseInstagramHtml(INSTAGRAM_HTML, PROXY);

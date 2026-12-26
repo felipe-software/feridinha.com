@@ -1,10 +1,6 @@
 import logger from "@/config/logger";
-import {
-    type ExternalPlatform,
-    INSTAGRAM_PAGE_HEADERS,
-    INSTAGRAM_SHARE_REGEX,
-} from "@/services/external-post/constants";
-import { detectPlatform, ExternalSource, getExternalSources } from "@/services/external-post/resolver";
+import { EXTERNAL_HOST_POLICY, type ExternalPlatform } from "@/services/external-post/constants";
+import { ExternalSource, getExternalSources } from "@/services/external-post/resolver";
 import { SafeFetchError, safeFetchExternal } from "@/services/external-post/safeFetchExternal";
 import { downloadExternalMedia, ExternalMediaDownload } from "@/services/external-post/uploader";
 import { tryP } from "@/utils/promises";
@@ -35,22 +31,6 @@ export interface ImportedExternalPost {
     sourceHost: string;
 }
 
-async function resolveShareLink(link: string, fetcher: typeof safeFetchExternal): Promise<string> {
-    const [error, page] = await tryP(
-        fetcher(link, {
-            hostPolicy: { mode: "public-only" },
-            maxBytes: MAX_HTML_BYTES,
-            headers: INSTAGRAM_PAGE_HEADERS,
-        }),
-    );
-    if (error) throw new ExternalImportError("resolve", error);
-
-    const postUrl = page.finalUrl.toString();
-    const isPost = detectPlatform(postUrl) === "instagram" && !INSTAGRAM_SHARE_REGEX.test(postUrl);
-    if (!isPost) throw new ExternalImportError("parse", new Error("share_link_without_post"));
-    return postUrl;
-}
-
 async function importFromSource(
     source: ExternalSource,
     maxBytes: number,
@@ -59,7 +39,7 @@ async function importFromSource(
     let stage: ExternalImportStage = "resolve";
     try {
         const page = await fetcher(source.url, {
-            hostPolicy: { mode: "public-only" },
+            hostPolicy: EXTERNAL_HOST_POLICY,
             trustedPrivateHosts: source.trustedPrivateHosts,
             maxBytes: MAX_HTML_BYTES,
             headers: source.headers,
@@ -85,11 +65,9 @@ export async function importPost(
     maxBytes = MAX_MEDIA_BYTES,
     fetcher = safeFetchExternal,
 ): Promise<ImportedExternalPost> {
-    const isShareLink = platform === "instagram" && INSTAGRAM_SHARE_REGEX.test(link);
-    const postUrl = isShareLink ? await resolveShareLink(link, fetcher) : link;
     const errors: ExternalImportError[] = [];
 
-    for (const source of getExternalSources(postUrl, platform)) {
+    for (const source of getExternalSources(link, platform)) {
         const [error, imported] = await tryP(importFromSource(source, maxBytes, fetcher));
         if (imported) return imported;
 

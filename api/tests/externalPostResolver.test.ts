@@ -1,5 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import { externalPostRegexes } from "@/services/external-post/constants";
 import { detectPlatform, getExternalSources, toProxyUrl } from "@/services/external-post/resolver";
 
 const INSTAGRAM_STORY_URL = "https://www.instagram.com/stories/story.user/1234567890123456789/";
@@ -38,32 +37,34 @@ describe("externalPostResolver", () => {
         "https://www.instagram.com/tv/ABC_12-3/",
         "https://m.instagram.com/p/ABC_12-3/",
         "https://www.instagram.com/user.name/reel/ABC_12-3/",
-    ])("busca o post direto no Instagram e depois nos proxies: %s", (url) => {
+    ])("busca o post só nos proxies: %s", (url) => {
         expect(detectPlatform(url)).toBe("instagram");
         expect(getExternalSources(url, "instagram").map((source) => source.url)).toEqual([
-            "https://www.instagram.com/p/ABC_12-3/",
             "https://www.oginstagram.com/p/ABC_12-3/",
-            "https://www.uuinstagram.com/p/ABC_12-3/",
             "https://www.zzinstagram.com/p/ABC_12-3/",
+            "https://www.uuinstagram.com/p/ABC_12-3/",
         ]);
     });
 
-    test("busca Story só nos proxies, porque o Instagram exige login", () => {
+    test("mantém o caminho do Story nos proxies", () => {
         expect(getExternalSources(INSTAGRAM_STORY_URL, "instagram").map((source) => source.url)).toEqual([
             "https://www.oginstagram.com/stories/story.user/1234567890123456789/",
-            "https://www.uuinstagram.com/stories/story.user/1234567890123456789/",
             "https://www.zzinstagram.com/stories/story.user/1234567890123456789/",
+            "https://www.uuinstagram.com/stories/story.user/1234567890123456789/",
         ]);
     });
 
-    test.each(["share/reel/SHARE_CODE/", "share/p/SHARE_CODE/", "share/SHARE_CODE"])(
-        "aceita compartilhamento sem usar o código dele como shortcode: %s",
-        (path) => {
-            const url = `https://www.instagram.com/${path}`;
-            expect(detectPlatform(url)).toBe("instagram");
-            expect(url.match(externalPostRegexes.instagram)?.groups?.shortcode).toBeUndefined();
-        },
-    );
+    test.each([
+        ["https://www.instagram.com/share/reel/CODE_1/", "instagram", "https://www.oginstagram.com/share/reel/CODE_1/"],
+        ["https://www.instagram.com/share/CODE_1", "instagram", "https://www.oginstagram.com/share/CODE_1"],
+        ["https://vm.tiktok.com/CODE1/", "tiktok", "https://www.tnktok.com/CODE1/"],
+        ["https://vt.tiktok.com/CODE1/", "tiktok", "https://www.tnktok.com/CODE1/"],
+        ["https://www.tiktok.com/t/CODE1/", "tiktok", "https://www.tnktok.com/t/CODE1/"],
+        ["https://www.reddit.com/r/example/s/CODE1", "reddit", "https://vxreddit.com/r/example/s/CODE1"],
+    ] as const)("manda o link curto para o proxy: %s", (url, platform, proxyUrl) => {
+        expect(detectPlatform(url)).toBe(platform);
+        expect(getExternalSources(url, platform)[0].url).toBe(proxyUrl);
+    });
 
     test("rejeita página de áudio do Instagram", () => {
         expect(detectPlatform("https://www.instagram.com/reels/audio/123456/")).toBeNull();
