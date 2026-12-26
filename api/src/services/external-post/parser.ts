@@ -1,5 +1,5 @@
 import logger from "@/config/logger";
-import { PROXY_DOMAINS } from "@/services/external-post/constants";
+import type { ExternalPlatform } from "@/services/external-post/constants";
 import {
     instagramParsedSchema,
     redditParsedSchema,
@@ -8,7 +8,6 @@ import {
 } from "@/validations/externalPostParsed";
 import { MuralPostType } from "@prisma/client";
 import { Parser } from "htmlparser2";
-import z from "zod";
 
 function parseMetaTags(html: string) {
     const metaTags = new Map<string, string>();
@@ -30,12 +29,8 @@ function getMeta(metaTags: Map<string, string>, tag: string): string | undefined
     return metaTags.get(`${attribute}:${tag}`) || undefined;
 }
 
-function normalizeInstagramMediaUrl(url: string | undefined): string | undefined {
-    if (!url) return undefined;
-    return new URL(url, PROXY_DOMAINS.instagram).toString();
-}
-
-export function parseInstagramHtml(html: string) {
+export function parseInstagramHtml(html: string, baseUrl: string) {
+    const normalizeInstagramMediaUrl = (url: string | undefined) => (url ? new URL(url, baseUrl).toString() : undefined);
     const metaTags = parseMetaTags(html);
     const videoUrl = normalizeInstagramMediaUrl(
         getMeta(metaTags, "og:video:secure_url") ?? getMeta(metaTags, "og:video") ?? getMeta(metaTags, "twitter:player:stream"),
@@ -121,28 +116,13 @@ export function parseTwitterHtml(html: string) {
     });
 }
 
-export const parse = async (
-    platform: keyof typeof PROXY_DOMAINS,
-    html: string,
-): Promise<z.infer<typeof redditParsedSchema> | null> => {
+export function parseHtml(platform: Exclude<ExternalPlatform, "instagram">, html: string) {
     switch (platform) {
         case "reddit":
             return parseRedditHtml(html);
-        case "instagram":
-            return parseInstagramHtml(html);
         case "tiktok":
             return parseTiktokHtml(html);
         case "twitter":
             return parseTwitterHtml(html);
     }
-
-    return null;
-};
-
-export const externalPostParser = {
-    parseInstagramHtml,
-    parseTiktokHtml,
-    parseRedditHtml,
-    parseTwitterHtml,
-    parse,
-};
+}

@@ -4,10 +4,8 @@ import { createTestUser, deleteTestUser, type TestUser } from "./helpers";
 import achievements from "@/handlers/achievements";
 import constants from "@/constants";
 import database from "@/services/database";
-import { externalPostParser } from "@/services/external-post/parser";
-import { externalPostResolver } from "@/services/external-post/resolver";
+import { ExternalImportError, externalPostImporter } from "@/services/external-post/importer";
 import { SafeFetchError } from "@/services/external-post/safeFetchExternal";
-import { externalPostUploader } from "@/services/external-post/uploader";
 import { s3Service } from "@/services/s3";
 import uploadUtils from "@/utils/upload";
 import { UserRole } from "@prisma/client";
@@ -26,9 +24,7 @@ interface LinkUploadResponse {
 }
 
 const originals = {
-    resolveHtml: externalPostResolver.resolveHtml,
-    parse: externalPostParser.parse,
-    downloadExternalMedia: externalPostUploader.downloadExternalMedia,
+    importPost: externalPostImporter.importPost,
     uploadFile: s3Service.uploadFile,
     stripMetadata: uploadUtils.stripMetadata,
     handleAchievement: achievements.handleUpdate,
@@ -39,9 +35,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    externalPostResolver.resolveHtml = originals.resolveHtml;
-    externalPostParser.parse = originals.parse;
-    externalPostUploader.downloadExternalMedia = originals.downloadExternalMedia;
+    externalPostImporter.importPost = originals.importPost;
     s3Service.uploadFile = originals.uploadFile;
     uploadUtils.stripMetadata = originals.stripMetadata;
     achievements.handleUpdate = originals.handleAchievement;
@@ -50,24 +44,14 @@ afterAll(async () => {
 });
 
 const stubSuccessfulPipeline = (onLimit: (limit: number) => void = () => {}) => {
-    externalPostResolver.resolveHtml = async () => "<html></html>";
-    externalPostParser.parse = async () => ({
-        contentUrl: "https://offload.tnktok.com/video.mp4",
-        contentType: "VIDEO",
-    });
-    externalPostUploader.downloadExternalMedia = (async (
-        _parsed: Parameters<typeof originals.downloadExternalMedia>[0],
-        _platform: Parameters<typeof originals.downloadExternalMedia>[1],
-        limit?: number,
-    ) => {
-        onLimit(limit ?? 0);
+    externalPostImporter.importPost = async (_link, _platform, limit = 0) => {
+        onLimit(limit);
         return {
-            body: Buffer.from("video"),
-            contentType: "video/mp4",
-            extension: "mp4",
-            size: 5,
+            parsed: { contentUrl: "https://offload.tnktok.com/video.mp4", contentType: "VIDEO" },
+            media: { body: Buffer.from("video"), contentType: "video/mp4", extension: "mp4", size: 5 },
+            sourceHost: "www.tnktok.com",
         };
-    }) as never;
+    };
     uploadUtils.stripMetadata = async () => true;
     s3Service.uploadFile = async ({ to }) => {
         expect(to).not.toStartWith("mural/");
@@ -157,30 +141,20 @@ describe("POST /upload/link", () => {
         expect((await database.upload.findUniqueOrThrow({ where: { name: json.filename } })).userId).toBe(testUser.id);
     });
 
-    test("maps oversized and unsupported media to public upload errors", async () => {
-        externalPostResolver.resolveHtml = async () => "<html></html>";
-        externalPostParser.parse = async () => ({
-            contentUrl: "https://offload.tnktok.com/video.mp4",
-            contentType: "VIDEO",
-        });
-
-        externalPostUploader.downloadExternalMedia = async () => Promise.reject(new SafeFetchError("body_too_large"));
-        const oversized = await fetch(`${baseURL}/upload/link`, {
+    test.each([
+        ["resolve", new SafeFetchError("timeout"), 502, "external_link_fetch_failed"],
+        ["parse", new Error("no media"), 422, "external_link_parse_failed"],
+        ["download", new SafeFetchError("body_too_large"), 413, "max_file_size_reached"],
+        ["download", new Error("Unsupported external content type"), 415, "external_content_type_unsupported"],
+        ["download", new SafeFetchError("video_unavailable"), 502, "external_link_fetch_failed"],
+    ] as const)("maps %s failure %p to a public upload error", async (stage, cause, status, code) => {
+        externalPostImporter.importPost = async () => Promise.reject(new ExternalImportError(stage, cause));
+        const response = await fetch(`${baseURL}/upload/link`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ link: "https://www.tiktok.com/@user/video/789" }),
         });
-        expect(oversized.status).toBe(413);
-        expect(((await oversized.json()) as { code: string }).code).toBe("max_file_size_reached");
-
-        externalPostUploader.downloadExternalMedia = async () =>
-            Promise.reject(new Error("Unsupported external content type"));
-        const unsupported = await fetch(`${baseURL}/upload/link`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ link: "https://www.tiktok.com/@user/video/999" }),
-        });
-        expect(unsupported.status).toBe(415);
-        expect(((await unsupported.json()) as { code: string }).code).toBe("external_content_type_unsupported");
+        expect(response.status).toBe(status);
+        expect(((await response.json()) as { code: string }).code).toBe(code);
     });
 });
