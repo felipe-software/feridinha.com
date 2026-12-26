@@ -14,8 +14,10 @@ const requestImport = (link: string, token?: string) =>
         body: JSON.stringify({ link, client: "extension" }),
     })
 
-const importLink = async (link: string): Promise<ImportResult> => {
-    const { token } = await browser.storage.local.get<{ token?: string }>("token")
+const getToken = async () => (await browser.storage.local.get<{ token?: string }>("token")).token
+
+const importLink = async (link: string, isPrivate: boolean): Promise<ImportResult> => {
+    const token = isPrivate ? undefined : await getToken()
     const response = await requestImport(link, token)
 
     if (response.status === 401 && token) {
@@ -32,8 +34,9 @@ export default defineBackground(() => {
     browser.runtime.onInstalled.addListener(({ reason }) => {
         if (reason === "install") void openOnboarding()
     })
-    browser.runtime.onMessage.addListener((request: ImportRequest, _sender, sendResponse) => {
-        importLink(request.link)
+    browser.runtime.onMessage.addListener((request: ImportRequest, sender, sendResponse) => {
+        const isPrivate = import.meta.env.FIREFOX && !!sender.tab?.incognito
+        importLink(request.link, isPrivate)
             .catch((): ImportResult => ({ error: null }))
             .then(sendResponse)
         return true
