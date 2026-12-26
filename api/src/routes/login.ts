@@ -9,6 +9,7 @@ const strictAuth = middlewares.auth({ strict: true });
 
 route.get("/session", rateLimit.user, strictAuth, asyncHandler(loginController.getSession));
 route.use(rateLimit.login);
+route.post("/app/complete", asyncHandler(loginController.completeAppLogin));
 route.post("/accounts/link/complete", strictAuth, asyncHandler(loginController.completeLink));
 route.post("/accounts/merge/complete", strictAuth, asyncHandler(loginController.completeMerge));
 route.put("/accounts/primary", strictAuth, asyncHandler(loginController.setPrimaryAccount));

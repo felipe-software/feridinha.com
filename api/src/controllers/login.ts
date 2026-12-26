@@ -15,6 +15,8 @@ import {
     type OAuthProviderSlug,
 } from "@/services/oauth";
 import {
+    appChallengeSchema,
+    appLoginStore,
     createOAuthState,
     linkCompletionStore,
     linkInitStore,
@@ -36,6 +38,7 @@ export { createOAuthState, oauthStatesMatch };
 
 export const OAUTH_STATE_COOKIE = "fd_oauth_state";
 const TOKEN_COOKIE_MAX_AGE = 2 * 60 * 1000;
+const APP_LOGIN_URL = "com.feridinha.login://done";
 
 const oauthCookieOptions = (provider: OAuthProviderSlug) => ({
     httpOnly: true,
@@ -80,13 +83,22 @@ const clientRedirect = (pathname: string, fragmentKey: string, value: string) =>
 const redirectWithOAuthError = (res: Response, code: string) =>
     res.redirect(clientRedirect("/", "oauth-error", code));
 
+const redirectToApp = (res: Response, params: Record<string, string>) =>
+    res.redirect(`${APP_LOGIN_URL}?${new URLSearchParams(params)}`);
+
 const oauthRedirect: RequestHandler = async (req, res) => {
     const provider = resolveProvider(req, res);
     if (!provider) return;
 
+    const { success, data: appChallenge } = appChallengeSchema.optional().safeParse(req.query.challenge);
+    if (!success) {
+        return res.status(400).error(req.t("auth.oauthStateInvalid"), "oauth_state_invalid");
+    }
+
     const state = await oauthStateStore.create({
         provider: provider.adapter.provider,
         intent: "login",
+        appChallenge,
     });
     res.cookie(OAUTH_STATE_COOKIE, state, {
         ...oauthCookieOptions(provider.slug),
@@ -172,6 +184,7 @@ const oauthCallback: RequestHandler = async (req, res) => {
     }
 
     if (typeof req.query.error === "string") {
+        if (stateData.appChallenge) return redirectToApp(res, { error: "oauth_access_denied" });
         return redirectWithOAuthError(res, "oauth_access_denied");
     }
     if (typeof req.query.code !== "string" || !req.query.code) {
@@ -200,6 +213,18 @@ const oauthCallback: RequestHandler = async (req, res) => {
             provider.adapter.provider,
             profile,
         );
+        if (stateData.appChallenge) {
+            const ticket = await appLoginStore.create({
+                userId: oauthUser.id,
+                challenge: stateData.appChallenge,
+            });
+            posthog.capture(
+                oauthUser.id,
+                isNewUser ? "user_signed_up" : "user_logged_in",
+                { oauth_provider: provider.slug, client: "app" },
+            );
+            return redirectToApp(res, { ticket });
+        }
         const appSession = await createApplicationSession(oauthUser.id);
         req.session = { user: appSession.user };
         posthog.capture(
@@ -217,8 +242,22 @@ const oauthCallback: RequestHandler = async (req, res) => {
         });
         return res.redirect(new URL("/", env.CLIENT_URL).toString());
     } catch (error) {
+        if (stateData.appChallenge) return redirectToApp(res, { error: "oauth_upstream_error" });
         return sendProviderError(req, res, error);
     }
+};
+
+const completeAppLogin: RequestHandler = async (req, res) => {
+    const ticket = typeof req.body?.ticket === "string" ? req.body.ticket : "";
+    const verifier = typeof req.body?.verifier === "string" ? req.body.verifier : "";
+    const loginData = ticket ? await appLoginStore.consume(ticket) : null;
+    const challenge = crypto.createHash("sha256").update(verifier).digest("hex");
+    if (!loginData || !oauthStatesMatch(loginData.challenge, challenge)) {
+        return res.status(400).error(req.t("auth.oauthStateInvalid"), "oauth_state_invalid");
+    }
+
+    const { token } = await createApplicationSession(loginData.userId);
+    return res.success(null, { token }, "oauth_app_login_completed");
 };
 
 const createMergeConfirmation = async ({
@@ -643,6 +682,7 @@ const loginController = {
     validateLogin,
     oauthCallback,
     oauthRedirect,
+    completeAppLogin,
     startLink,
     linkRedirect,
     completeLink,
