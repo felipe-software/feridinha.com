@@ -11,7 +11,7 @@ const requestImport = (link: string, token?: string) =>
             "Accept-Language": browser.i18n.getUILanguage(),
             ...(token && { Authorization: `Bearer ${token}` }),
         },
-        body: JSON.stringify({ link }),
+        body: JSON.stringify({ link, client: "extension" }),
     })
 
 const importLink = async (link: string): Promise<ImportResult> => {
