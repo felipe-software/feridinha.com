@@ -7,6 +7,10 @@ export const colors = {
     purpleLight: "#cf86ea",
     purpleDark: "#9130c4",
     error: "#e5484d",
+    twitch: "#9146ff",
+    google: "#f8f8f8",
+    discord: "#5865f2",
+    scrim: "#0808128c",
 } as const
 
 export const materialTheme = {

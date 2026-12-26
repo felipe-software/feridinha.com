@@ -24,7 +24,18 @@
         "plugins": [
             "expo-localization",
             "./plugins/withShareSheet",
-            ["expo-media-library", { "granularPermissions": [] }]
-        ]
+            ["expo-media-library", { "granularPermissions": [] }],
+            "expo-secure-store"
+        ],
+        "runtimeVersion": { "policy": "fingerprint" },
+        "updates": {
+            "url": "https://u.expo.dev/a539be04-e371-434e-968e-9290f0eca3d0"
+        },
+        "extra": {
+            "eas": {
+                "projectId": "a539be04-e371-434e-968e-9290f0eca3d0"
+            }
+        },
+        "owner": "felipesoftware"
     }
 }

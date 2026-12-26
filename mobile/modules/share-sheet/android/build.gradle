@@ -8,6 +8,7 @@ version = '0.1.0'
 
 dependencies {
   implementation 'com.facebook.react:react-android'
+  implementation 'androidx.browser:browser:1.10.0'
 }
 
 android {

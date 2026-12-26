@@ -22,6 +22,32 @@
       android:taskAffinity=""
       android:theme="@style/Theme.Feridinha.ShareSheet" />
 
+    <activity
+      android:name=".LoginActivity"
+      android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize"
+      android:excludeFromRecents="true"
+      android:exported="true"
+      android:launchMode="singleTask"
+      android:taskAffinity="com.feridinha.login"
+      android:theme="@style/Theme.Feridinha.ShareSheet">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="com.feridinha.login" />
+      </intent-filter>
+    </activity>
+
+    <provider
+      android:name=".CopiedFileProvider"
+      android:authorities="${applicationId}.CopiedFileProvider"
+      android:exported="false"
+      android:grantUriPermissions="true">
+      <meta-data
+        android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/copied_file_paths" />
+    </provider>
+
     <service
       android:name=".ClipboardTileService"
       android:exported="true"

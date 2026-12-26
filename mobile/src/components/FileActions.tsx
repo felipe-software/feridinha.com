@@ -1,67 +1,58 @@
 import CheckIcon from "@expo/material-symbols/check.xml"
-import DownloadIcon from "@expo/material-symbols/download.xml"
+import CopyIcon from "@expo/material-symbols/content_copy.xml"
 import LinkIcon from "@expo/material-symbols/link.xml"
 import ShareIcon from "@expo/material-symbols/share.xml"
-import { Row } from "@expo/ui/jetpack-compose"
-import { fillMaxWidth } from "@expo/ui/jetpack-compose/modifiers"
 import { setStringAsync } from "expo-clipboard"
-import { useState } from "react"
-import ActionButton from "@/components/ActionButton"
+import { shareAsync } from "expo-sharing"
+import RailButton from "@/components/RailButton"
 import { messages } from "@/i18n"
-import { PermissionError, saveToGallery, shareFile } from "@/import/deviceFile"
-import type { ImportedFile } from "@/import/importPost"
+import type { SavedFile } from "@/import/useImport"
+import shareSheet from "@/native/shareSheet"
+import { colors } from "@/theme"
 
-type Props = { file?: ImportedFile; onError: (message?: string) => void }
+export type CopyTarget = "file" | "link"
 
-const FileActions = ({ file, onError }: Props) => {
-    const [isBusy, setIsBusy] = useState(false)
-    const [isSaved, setIsSaved] = useState(false)
+type Props = {
+    file: SavedFile
+    copied?: CopyTarget
+    onCopiedChange: (copied?: CopyTarget) => void
+    onError: (hasError: boolean) => void
+}
 
-    const run = async (action: (file: ImportedFile) => Promise<unknown>) => {
-        if (!file) return
-        setIsBusy(true)
-        onError()
+const FileActions = ({ file, copied, onCopiedChange, onError }: Props) => {
+    const run = async (action: () => unknown, target?: CopyTarget) => {
+        onError(false)
+        onCopiedChange()
         try {
-            await action(file)
-        } catch (error) {
-            onError(error instanceof PermissionError ? messages.noPermission : messages.downloadError)
+            await action()
+            onCopiedChange(target)
+        } catch {
+            onError(true)
         }
-        setIsBusy(false)
     }
 
-    const save = () =>
-        run(async (file) => {
-            await saveToGallery(file)
-            setIsSaved(true)
-        })
-
-    const isEnabled = !!file && !isBusy
+    const isFileCopied = copied === "file"
+    const isLinkCopied = copied === "link"
 
     return (
         <>
-            <ActionButton
-                isPrimary
-                icon={isSaved ? CheckIcon : DownloadIcon}
-                label={isSaved ? messages.saved : messages.save}
-                enabled={isEnabled && !isSaved}
-                onClick={save}
+            <RailButton
+                color={colors.purple}
+                icon={isFileCopied ? CheckIcon : CopyIcon}
+                label={isFileCopied ? messages.copied : messages.copyFile}
+                onClick={() => run(() => shareSheet.copyFile(file.uri), "file")}
             />
-            <Row horizontalArrangement={{ spacedBy: 8 }} modifiers={[fillMaxWidth()]}>
-                <ActionButton
-                    isShared
-                    icon={LinkIcon}
-                    label={messages.copy}
-                    enabled={!!file}
-                    onClick={() => run(({ url }) => setStringAsync(url))}
-                />
-                <ActionButton
-                    isShared
-                    icon={ShareIcon}
-                    label={messages.share}
-                    enabled={isEnabled}
-                    onClick={() => run(shareFile)}
-                />
-            </Row>
+            <RailButton
+                color={isLinkCopied ? colors.purple : undefined}
+                icon={isLinkCopied ? CheckIcon : LinkIcon}
+                label={isLinkCopied ? messages.copied : messages.copyLink}
+                onClick={() => run(() => setStringAsync(file.url), "link")}
+            />
+            <RailButton
+                icon={ShareIcon}
+                label={messages.share}
+                onClick={() => run(() => shareAsync(file.uri, { mimeType: file.mimeType }))}
+            />
         </>
     )
 }
