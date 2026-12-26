@@ -2,7 +2,7 @@
 
 Adds a Feridinha button to posts, reels and stories on X, Instagram, TikTok and Reddit. It imports the media and copies the link.
 Uploads go to the account signed in at feridinha.com, or are anonymous.
-Installing opens feridinha.com/?extension, which connects the account. The same page opens when the session expires.
+Installing opens feridinha.com/?extension, which connects the account. The same page opens when the session expires, from the toolbar icon and from the browser's "Options" entry.
 It also holds the settings: download the file automatically and open the link after uploading. Both start off.
 
 ```bash

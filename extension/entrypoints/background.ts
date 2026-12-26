@@ -35,6 +35,7 @@ export default defineBackground(() => {
     browser.runtime.onInstalled.addListener(({ reason }) => {
         if (reason === "install") void openOnboarding()
     })
+    browser.action.onClicked.addListener(() => void openOnboarding())
     browser.runtime.onMessage.addListener((request: ImportRequest | OpenRequest | FileRequest, sender, sendResponse) => {
         if ("openUrl" in request) {
             void browser.tabs.create({ url: request.openUrl, windowId: sender.tab?.windowId })
