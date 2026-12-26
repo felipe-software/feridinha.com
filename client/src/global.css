@@ -21,6 +21,10 @@
     --foreground: #f8f8f8;
     --pink-gradient: #ff80bf;
     --purple-gradient: #9580ff;
+    --gold: #f6b51d;
+    --gold-light: #ffd34f;
+    --gold-ink: #2a1800;
+    --gold-gradient: linear-gradient(118deg, #fff0ad 0%, #ffd34f 24%, #f4b01a 56%, #d08a06 84%, #f0b52e 100%);
     --base-dark-transparent: rgb(17, 18, 24, 0.95);
     --base-dark: rgb(17, 18, 24);
     --base: rgb(24, 25, 34);

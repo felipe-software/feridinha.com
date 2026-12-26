@@ -127,6 +127,16 @@
     "importingSocialLink": "Importando mídia do link…",
     "socialLinkNetworkError": "Não foi possível importar esse link. Tente novamente."
   },
+  "LargeLimit": {
+    "title": "Você ganhou acesso antecipado",
+    "description": "O Feridinha GG é experimental e aceita arquivos de até <b>5GB</b>.",
+    "total": "no total, só para arquivos GG",
+    "retention": "Os arquivos podem não ser permanentes",
+    "confirm": "Entendi",
+    "badge": "Acesso antecipado",
+    "flipBadge": "Virar o crachá",
+    "openError": "Não foi possível abrir os detalhes. Tente novamente."
+  },
   "Tutorial": {
     "integrationKeyGuestWarning": "Você precisa criar uma conta para usar chaves de integração. Uploads anônimos ainda são suportados.",
     "integrationKeyCreateError": "Erro ao criar token de integração",
