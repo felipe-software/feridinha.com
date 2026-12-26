@@ -6,6 +6,8 @@ import { myEnv } from "@/config/env";
 import { EXTERNAL_HOST_POLICY } from "@/services/external-post/constants";
 import { SafeFetchError, safeFetchExternal } from "@/services/external-post/safeFetchExternal";
 
+const MEDIA_TIMEOUT_MS = 60_000;
+
 const CONTENT_TYPE_TO_EXT: Record<string, string> = {
     "video/mp4": "mp4",
     "video/webm": "webm",
@@ -88,7 +90,11 @@ export async function downloadExternalMedia(
     maxBytes: number,
     fetcher: typeof safeFetchExternal = safeFetchExternal,
 ): Promise<ExternalMediaDownload> {
-    const result = await fetcher(url, { hostPolicy: EXTERNAL_HOST_POLICY, maxBytes });
+    const result = await fetcher(url, {
+        hostPolicy: EXTERNAL_HOST_POLICY,
+        maxBytes,
+        timeoutMs: MEDIA_TIMEOUT_MS,
+    });
     const mediaType = resolveExternalMediaType(result.contentType, result.contentDisposition, result.finalUrl);
     const isInvalidMp4 = mediaType.extension === "mp4" && result.body.toString("latin1", 4, 8) !== "ftyp";
     if (isInvalidMp4) throw new SafeFetchError("invalid_media");
