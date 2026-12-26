@@ -1,6 +1,6 @@
 import Tooltip from "@/components/Tooltip"
 import { TippyProps } from "@tippyjs/react"
-import { ReactNode } from "react"
+import type { JSX, ReactNode } from "react"
 import styled from "styled-components"
 
 const ContentWrapper = styled.div`
@@ -26,7 +26,7 @@ export const Dropdown = ({
             interactive={true}
             placement="bottom"
             arrow={true}
-            appendTo={document.body}
+            appendTo={() => document.body}
             trigger={"click"}
             
             {...tippyProps}

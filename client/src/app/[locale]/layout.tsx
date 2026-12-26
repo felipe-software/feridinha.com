@@ -13,6 +13,7 @@ import ViewTransitionFix from "@/app/_polyfill"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
 import { IS_MURAL_AVAILABLE, IS_OPEN_SOURCE_ALREADY } from "@/config/features"
 import { routing } from "@/i18n/routing"
+import { hasSessionCookie } from "@/services/api/server"
 import { buildRootMetadata, buildSiteJsonLd, serializeJsonLd } from "@/lib/seo"
 import type { AppLocale } from "@/i18n/config"
 
@@ -38,6 +39,7 @@ export default async function RootLayout({ children, params }: LocaleLayoutProps
 
     setRequestLocale(locale)
     const jsonLd = buildSiteJsonLd(locale as AppLocale)
+    const isLoggedIn = await hasSessionCookie()
 
     return (
         <ViewTransitions>
@@ -58,6 +60,7 @@ export default async function RootLayout({ children, params }: LocaleLayoutProps
                                 <Providers
                                     isMuralAvailable={IS_MURAL_AVAILABLE}
                                     isOpenSource={IS_OPEN_SOURCE_ALREADY}
+                                    isLoggedIn={isLoggedIn}
                                 >
                                     {children}
                                 </Providers>

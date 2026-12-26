@@ -33,12 +33,12 @@ const importLink = async (link: string, isPrivate: boolean): Promise<ImportResul
 
 export default defineBackground(() => {
     browser.runtime.onInstalled.addListener(({ reason }) => {
-        if (reason === "install") void openOnboarding()
+        if (reason === "install") openOnboarding()
     })
-    browser.action.onClicked.addListener(() => void openOnboarding())
+    browser.action.onClicked.addListener(() => openOnboarding())
     browser.runtime.onMessage.addListener((request: ImportRequest | OpenRequest | FileRequest, sender, sendResponse) => {
         if ("openUrl" in request) {
-            void browser.tabs.create({ url: request.openUrl, windowId: sender.tab?.windowId })
+            browser.tabs.create({ url: request.openUrl, windowId: sender.tab?.windowId })
             return
         }
         if ("fileName" in request) {

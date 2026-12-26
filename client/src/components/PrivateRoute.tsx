@@ -1,6 +1,6 @@
 "use client"
 
-import useTokenStore from "@/hooks/useToken"
+import { useHasHydrated, useIsLoggedIn } from "@/hooks/useSession"
 import useUserData from "@/hooks/useUserData"
 import { handleAuthSessionError } from "@/services/api/authSession"
 import { useRouter } from "@/i18n/navigation"
@@ -11,20 +11,20 @@ import { toast } from "react-toastify"
 
 const PrivateRoute: React.FC<{ children: ReactNode }> = ({ children }) => {
     const user = useUserData()
-    const token = useTokenStore((state) => state.token)
-    const hasHydrated = useTokenStore((state) => state._hasHydrated)
+    const isLoggedIn = useIsLoggedIn()
+    const hasHydrated = useHasHydrated()
     const router = useRouter()
     const t = useTranslations("Auth")
 
     useEffect(() => {
         if(!hasHydrated) return
-        if (!token) {
+        if (!isLoggedIn) {
             toast.warn(t("mustLogin"))
             router.push("/")
             return
         }
         return () => {}
-    }, [token, hasHydrated, router, t])
+    }, [isLoggedIn, hasHydrated, router, t])
 
     useEffect(() => {
         if (!user.error) return
@@ -38,7 +38,7 @@ const PrivateRoute: React.FC<{ children: ReactNode }> = ({ children }) => {
         }
     }, [user.error, router, t])
 
-    if (hasHydrated && token && user.data && !user.error) {
+    if (isLoggedIn && user.data && !user.error) {
         return children
     }
 

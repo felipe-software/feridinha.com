@@ -13,7 +13,7 @@ languageDetector.addDetector({
     },
 });
 
-void i18next
+i18next
     .use(languageDetector)
     .init({
         resources,

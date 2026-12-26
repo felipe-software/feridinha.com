@@ -1,6 +1,7 @@
 import Tooltip from "@/components/Tooltip"
 import useTokenStore from "@/hooks/useToken"
-import useUserDataStore from "@/hooks/useUserDataStore"
+import { useIsLoggedIn } from "@/hooks/useSession"
+import useUserData from "@/hooks/useUserData"
 import ResultPage, { UploadItem } from "@/components/landing/UploadBox/ResultPage"
 import SocialLinkForm from "@/components/landing/UploadBox/SocialLinkForm"
 import { getClipboardHttpUrl, isEditablePasteTarget } from "@/components/landing/UploadBox/clipboard"
@@ -15,8 +16,9 @@ import type { AppLocale } from "@/i18n/config"
 import { getTermsUrl } from "@/lib/seo"
 
 const SOCIAL_LINK_DETECTION_DELAY_MS = 600
+const GUEST_UPLOAD_LIMIT_MB = 15
 
-export default function UploadBox() {
+export default function UploadBox({ initialUploadLimit }: { initialUploadLimit?: number }) {
     const t = useTranslations("UploadBox")
     const locale = useLocale() as AppLocale
     const [uploads, setUploads] = useState<UploadItem[]>([])
@@ -24,7 +26,8 @@ export default function UploadBox() {
     const fileRef = useRef<HTMLInputElement>(null)
     const [resultSize, setResultSize] = useState<RectReadOnly | null>(null)
     const { token } = useTokenStore()
-    const userStore = useUserDataStore()
+    const isLoggedIn = useIsLoggedIn()
+    const { data: userData } = useUserData({ refetchOnMount: false })
     const [album, setAlbum] = useState<Album | null>(null)
     const [isDragActive, setDragActive] = useState(false)
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -145,7 +148,7 @@ export default function UploadBox() {
                 e.preventDefault()
                 setResultOpen(true)
                 const files = Array.from(clipboard.files)
-                files.forEach((file) => void handleUpload(file))
+                files.forEach((file) => handleUpload(file))
                 return
             }
 
@@ -154,7 +157,7 @@ export default function UploadBox() {
             if (!link) return
 
             e.preventDefault()
-            void handleSocialLink(link)
+            handleSocialLink(link)
         }
 
         document.addEventListener("paste", handlePaste)
@@ -166,7 +169,7 @@ export default function UploadBox() {
         if (!link) return
 
         const timeout = setTimeout(() => {
-            void handleSocialLink(link)
+            handleSocialLink(link)
         }, SOCIAL_LINK_DETECTION_DELAY_MS)
 
         return () => clearTimeout(timeout)
@@ -224,8 +227,8 @@ export default function UploadBox() {
         // handleUpdateAlbum()
     }, [album, uploads])
 
-    const isLoggedIn = !!userStore.userData
-    const userLimit = isLoggedIn ? `${userStore.userData!.readableLimit}MB` : "15MB"
+    const accountLimit = isLoggedIn ? (userData?.readableLimit ?? initialUploadLimit) : undefined
+    const userLimit = `${accountLimit ?? GUEST_UPLOAD_LIMIT_MB}MB`
 
     return (
         <UploadBoxWrapper>

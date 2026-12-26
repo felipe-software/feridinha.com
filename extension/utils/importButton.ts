@@ -121,7 +121,7 @@ export const createImportButton = (
             if (autoDownload) await saveFile(url)
             await loadingShown
             setState("done", browser.i18n.getMessage(autoCopy ? "done" : "doneWithoutCopy"))
-            if (autoOpen) void openLink(url)
+            if (autoOpen) openLink(url)
         } catch (error) {
             setState("error", (error instanceof Error && error.message) || undefined)
         }
@@ -131,13 +131,13 @@ export const createImportButton = (
     root.addEventListener("click", (event) => {
         event.preventDefault()
         event.stopPropagation()
-        void handlePress()
+        handlePress()
     })
     button.addEventListener("keydown", (event) => {
         if (button instanceof HTMLButtonElement || !["Enter", " "].includes(event.key)) return
         event.preventDefault()
         event.stopPropagation()
-        void handlePress()
+        handlePress()
     })
 
     liveButtons.add(root)

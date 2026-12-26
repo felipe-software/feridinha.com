@@ -1,13 +1,22 @@
-import apiService from "@/services/api"
-import { useQuery } from "@tanstack/react-query"
+import { useDocumentData, useIsLoggedIn } from "@/hooks/useSession"
+import apiService, { type HomeReviews } from "@/services/api"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 
-export const useHomeReviews = () => {
+export const HOME_REVIEWS_QUERY_KEY = ["homeReviews"] as const
+
+export const useHomeReviews = (initialReviews?: HomeReviews) => {
+    const isLoggedIn = useIsLoggedIn()
+    const initialData = useDocumentData(initialReviews)
+
     return useQuery({
-        queryKey: ["homeReviews"],
+        queryKey: [...HOME_REVIEWS_QUERY_KEY, isLoggedIn],
         queryFn: async () => {
             const response = await apiService.fetchReviews()
-            return response
+            if (!response.success) throw new Error(response.error)
+            return response.data!
         },
-        refetchOnMount: false,
+        initialData,
+        placeholderData: keepPreviousData,
+        retry: false,
     })
 }
