@@ -13,6 +13,12 @@
     background-color: rgb(177 58 236 / 0.1);
 }
 
+/* Reddit clips its action bar right below the buttons, which would cut the stars. */
+.shreddit-post-container:has([data-feridinha]) {
+    padding-bottom: 8px;
+    margin-bottom: -8px;
+}
+
 .feridinha-tooltip {
     position: fixed;
     z-index: 2147483647;

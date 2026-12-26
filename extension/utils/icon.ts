@@ -94,7 +94,7 @@ const pickLoader = (() => {
 })()
 
 export const createIcon = (svg: Element, platform: Platform) => {
-    const { mass, weight, loadingScale } = platform
+    const { mass, weight, activeScale } = platform
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)")
     const logo = getLogo(weight)
     const root = document.createElementNS(SVG_NAMESPACE, "g")
@@ -311,7 +311,7 @@ export const createIcon = (svg: Element, platform: Platform) => {
         timers = timers.filter(({ left }) => left > 0)
         for (const { run } of due) run()
 
-        const targetScale = state === "loading" && !reduceMotion.matches ? loadingScale : 1
+        const targetScale = state === "idle" || reduceMotion.matches ? 1 : activeScale
         const springSteps = Math.ceil(elapsed / 0.004)
         for (let i = 0; i < springSteps; i++) {
             const step = elapsed / springSteps
