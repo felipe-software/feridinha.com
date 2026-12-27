@@ -483,6 +483,29 @@ export const CreditField = styled.label`
     }
 `
 
+export const CheckboxField = styled.label`
+    display: flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 0.625rem;
+    padding-block: 0.375rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    input {
+        width: 1.25rem;
+        height: 1.25rem;
+        accent-color: ${HIGHLIGHT_PURPLE};
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 0.15rem solid var(--foreground);
+            outline-offset: 0.125rem;
+        }
+    }
+`
+
 export const PrimaryButton = styled(Button)`
     && {
         flex: none;

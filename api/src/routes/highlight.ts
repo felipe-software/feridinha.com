@@ -8,7 +8,7 @@ const route = Router();
 
 route.post(
     "/suggest",
-    middlewares.rateLimit.feedback,
+    middlewares.rateLimit.highlight,
     middlewares.auth({ strict: false }),
     middlewares.zod(highlightValidations.suggestHighlightSchema, "body"),
     asyncHandler(highlightController.suggestHighlight),

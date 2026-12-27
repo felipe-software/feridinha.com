@@ -41,7 +41,7 @@ export const deleteAccount = (userId: string) =>
             await tx.oAuthAccount.deleteMany({ where: { userId } });
             await tx.apiKey.deleteMany({ where: { userId } });
             await tx.review.deleteMany({ where: { userId } });
-            await tx.highlightSuggestion.deleteMany({ where: { upload: { userId } } });
+            await tx.highlightSuggestion.deleteMany({ where: { userId } });
             await tx.user.update({
                 where: { id: userId },
                 data: {

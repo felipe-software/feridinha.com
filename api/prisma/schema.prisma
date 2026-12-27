@@ -43,9 +43,13 @@ model Upload {
 model HighlightSuggestion {
   uploadName String  @id
   upload     Upload  @relation(fields: [uploadName], references: [name], onDelete: Cascade)
+  user       User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String?
   credit     String?
 
   createdAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 model ApiKey {
@@ -102,6 +106,7 @@ model User {
 
   albums        Album[]
   uploads       Upload[]
+  highlightSuggestions HighlightSuggestion[]
   uploadCount   Int            @default(0)
   apiKeys       ApiKey[]
   achievements  Achievement[]

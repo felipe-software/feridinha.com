@@ -6,8 +6,9 @@ import type { RequestHandler } from "express";
 import type { z } from "zod";
 
 const suggestHighlight: RequestHandler = async (req, res) => {
-    const { name, credit } = req.body as z.infer<typeof suggestHighlightSchema>;
-    const userId = req.session.user?.id;
+    const { name, credit: typedName, isNameHidden } = req.body as z.infer<typeof suggestHighlightSchema>;
+    const { user } = req.session;
+    const userId = user?.id;
     const upload = await database.upload.findUnique({ where: { name } });
 
     const isSomeoneElses = Boolean(upload?.userId) && upload?.userId !== userId;
@@ -19,8 +20,11 @@ const suggestHighlight: RequestHandler = async (req, res) => {
     const isMedia = /^(image|video)\//.test(mimeType);
     if (!isMedia) return res.status(415).error(req.t("highlight.mediaOnly"), "media_only");
 
+    const accountName = isNameHidden ? null : user?.name;
+    const credit = user ? accountName : typedName || null;
+
     const { count } = await database.highlightSuggestion.createMany({
-        data: { uploadName: name, credit: credit || null },
+        data: { uploadName: name, userId, credit },
         skipDuplicates: true,
     });
 

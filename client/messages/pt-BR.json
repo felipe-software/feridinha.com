@@ -193,6 +193,7 @@
     "pickStep": "O melhor do dia é escolhido",
     "credit": "Seu nome ou @",
     "optional": "opcional",
+    "hideName": "Não enviar nome",
     "offer": "Compartilhe {type, select, video {esse vídeo} other {essa imagem}} com a comunidade",
     "send": "Enviar",
     "sendError": "Não deu pra enviar. Tente de novo.",

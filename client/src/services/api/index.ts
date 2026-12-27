@@ -161,7 +161,9 @@ const deleteUpload = async (id: string): Promise<ApiResponse<Upload>> => {
     return response.data
 }
 
-const suggestHighlight = async (params: { name: string; credit: string }): Promise<ApiResponse<null>> => {
+export type HighlightSuggestionInput = { name: string; credit: string } | { name: string; isNameHidden: boolean }
+
+const suggestHighlight = async (params: HighlightSuggestionInput): Promise<ApiResponse<null>> => {
     const response = await axiosClient.post("/highlight/suggest", params)
 
     return response.data
