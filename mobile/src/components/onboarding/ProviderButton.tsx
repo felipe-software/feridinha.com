@@ -1,14 +1,15 @@
-import { ActivityIndicator, Pressable, Text, View } from "react-native"
-import Glyph from "@/components/Glyph"
-import type { GlyphShape } from "@/icons/glyphs"
-import { colors } from "@/theme"
+import { Loader, StyledText, Touchable } from "app-controls"
+import { View } from "nitro-ui-renderer"
+import type { ImageLoader } from "nitro-ui-renderer/hybrids"
+import Icon from "@/components/ui/Icon"
+import { colors } from "@/theme/colors"
 
-const GLYPH_SIZE = 22
-const MAX_FONT_SCALE = 1.3
-const LABEL_STYLE = "font-sans text-[17px] font-bold text-base-dark"
+const HEIGHT = 58
+const ICON_SIZE = 22
+const TEXT = { weight: 700, fontSize: 17, maxScale: 1.3, lines: 1, color: colors.baseDark } as const
 
 type Props = {
-    glyph: GlyphShape
+    icon: ImageLoader
     color: string
     label: string
     siblingLabels: string[]
@@ -17,32 +18,46 @@ type Props = {
     onPress: () => void
 }
 
-const ProviderButton = ({ glyph, color, label, siblingLabels, isPending, isDisabled, onPress }: Props) => (
-    <Pressable
-        accessibilityLabel={label}
-        accessibilityRole="button"
-        accessibilityState={{ busy: isPending, disabled: isDisabled }}
-        android_ripple={{ color: colors.listTile, foreground: true }}
-        disabled={isDisabled}
+const ProviderButton = ({ icon, color, label, siblingLabels, isPending, isDisabled, onPress }: Props) => (
+    <Touchable
+        role="button"
+        label={label}
+        isDisabled={isDisabled}
+        ripple={colors.listTile}
         onPress={onPress}
-        className={`h-14.5 flex-row items-center justify-center gap-3 overflow-hidden rounded-full bg-foreground px-6 ${isDisabled && !isPending ? "opacity-40" : ""}`}
+        layout={{
+            height: HEIGHT,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 12,
+            paddingHorizontal: 24,
+        }}
+        style={{
+            background: colors.foreground,
+            cornerRadius: HEIGHT / 2,
+            opacity: isDisabled && !isPending ? 0.4 : 1,
+        }}
     >
         {isPending ? (
-            <ActivityIndicator size={GLYPH_SIZE} color={color} />
+            <Loader color={color} layout={{ width: ICON_SIZE, height: ICON_SIZE }} />
         ) : (
-            <Glyph shape={glyph} size={GLYPH_SIZE} color={color} />
+            <Icon image={icon} size={ICON_SIZE} color={color} />
         )}
         <View>
             {siblingLabels.map((sibling) => (
-                <Text key={sibling} maxFontSizeMultiplier={MAX_FONT_SCALE} className={`h-0 ${LABEL_STYLE}`}>
-                    {sibling}
-                </Text>
+                <StyledText
+                    key={sibling}
+                    {...TEXT}
+                    role="hidden"
+                    text={sibling}
+                    layout={{ height: 0 }}
+                    style={{ opacity: 0 }}
+                />
             ))}
-            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} className={LABEL_STYLE}>
-                {label}
-            </Text>
+            <StyledText {...TEXT} role="hidden" text={label} />
         </View>
-    </Pressable>
+    </Touchable>
 )
 
 export default ProviderButton

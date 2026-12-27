@@ -1,33 +1,21 @@
-import Animated, { cubicBezier } from "react-native-reanimated"
-import Svg, { Path } from "react-native-svg"
-import { colors } from "@/theme"
+import { View } from "nitro-ui-renderer"
+import Icon from "@/components/ui/Icon"
+import { useMotion } from "@/hooks/useMotion"
+import checkIcon from "@/icons/done-check.svg"
+import { colors } from "@/theme/colors"
+import { FILL } from "@/theme/layout"
+import { EASE } from "@/theme/motion"
 
-const DoneCheck = ({ size }: { size: number }) => (
-    <Animated.View
-        pointerEvents="none"
-        className="absolute inset-0"
-        style={{
-            animationName: {
-                from: { transform: [{ scale: 0 }, { rotate: "-50deg" }] },
-                to: { transform: [{ scale: 1 }, { rotate: "0deg" }] },
-            },
-            animationDuration: 600,
-            animationDelay: 200,
-            animationTimingFunction: cubicBezier(0.22, 1.12, 0.36, 1),
-            animationFillMode: "both",
-        }}
-    >
-        <Svg width={size} height={size} viewBox="-10.6 -10.6 21.2 21.2">
-            <Path
-                d="M-4.5 0.35L-1.35 3.45L4.6 -3.15"
-                fill="none"
-                stroke={colors.purple}
-                strokeWidth={2.9}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            />
-        </Svg>
-    </Animated.View>
-)
+const ENTRANCE = { duration: 600, delay: 200, curve: EASE.spring }
+const START = { scale: 0, rotation: -50 }
+
+const DoneCheck = ({ size }: { size: number }) => {
+    const view = useMotion({ scale: 1, rotation: 0 }, ENTRANCE, { start: START })
+    return (
+        <View ref={view} isUserInteractionEnabled={false} layout={FILL}>
+            <Icon image={checkIcon} size={size} color={colors.purple} />
+        </View>
+    )
+}
 
 export default DoneCheck

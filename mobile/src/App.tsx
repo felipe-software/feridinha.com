@@ -1,31 +1,15 @@
-import { StatusBar } from "expo-status-bar"
-import { GestureHandlerRootView } from "react-native-gesture-handler"
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context"
-import { withUniwind } from "uniwind"
-import { useLoginRequest } from "@/auth/loginRequest"
-import HomeScreen from "@/components/HomeScreen"
-import OnboardingScreen from "@/components/onboarding/OnboardingScreen"
-import { useOnboardingStep } from "@/onboarding/step"
-
-const Screen = withUniwind(SafeAreaView)
+import ImportSheet from "@/components/file/ImportSheet"
+import MainScreen from "@/components/MainScreen"
+import Screen from "@/components/ui/Screen"
+import { useLaunch } from "@/launch/launch"
 
 const App = () => {
-    const link = useLoginRequest()
-    const savedStep = useOnboardingStep()
-    const step = link ? "login" : savedStep
+    const launch = useLaunch()
+    if (!launch) return null
     return (
-        <GestureHandlerRootView>
-            <SafeAreaProvider>
-                <StatusBar style="light" />
-                {step === "closed" ? (
-                    <Screen className="flex-1 bg-base-dark p-4">
-                        <HomeScreen />
-                    </Screen>
-                ) : (
-                    <OnboardingScreen step={step} link={link} />
-                )}
-            </SafeAreaProvider>
-        </GestureHandlerRootView>
+        <Screen key={launch.isShare ? launch.id : "main"}>
+            {launch.isShare ? <ImportSheet sharedText={launch.sharedText} /> : <MainScreen />}
+        </Screen>
     )
 }
 

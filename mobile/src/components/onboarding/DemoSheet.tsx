@@ -1,26 +1,31 @@
+import { View } from "nitro-ui-renderer"
 import type { ReactNode } from "react"
-import { useWindowDimensions, View } from "react-native"
-import Animated from "react-native-reanimated"
-import { useMounted } from "@/hooks/useMounted"
+import { useMotion } from "@/hooks/useMotion"
+import { useWindowSize } from "@/hooks/useWindowSize"
+import { colors } from "@/theme/colors"
+import { FILL } from "@/theme/layout"
 import { EASE } from "@/theme/motion"
+
+const OPENING = { duration: 500, curve: EASE.spring }
+const CLOSING = { duration: 250, curve: EASE.in }
 
 type Props = { isOpen: boolean; offset?: number; children: ReactNode }
 
 const DemoSheet = ({ isOpen, offset = 0, children }: Props) => {
-    const { height } = useWindowDimensions()
-    const isMounted = useMounted()
-    const isUp = isMounted && isOpen
+    const { height } = useWindowSize()
+    const view = useMotion({ y: isOpen ? offset : height }, isOpen ? OPENING : CLOSING, { start: { y: height } })
     return (
-        <Animated.View
-            className="absolute inset-0 overflow-hidden rounded-t-[28px] bg-list"
-            style={{
-                transform: [{ translateY: isUp ? offset : height }],
-                transition: isUp ? `transform 500ms ${EASE.spring}` : "transform 250ms ease-in",
-            }}
+        <View
+            ref={view}
+            layout={{ ...FILL, overflow: "hidden" }}
+            style={{ background: colors.list, cornerRadius: 28, maskedCorners: ["topLeft", "topRight"] }}
         >
-            <View className="absolute top-2.5 h-1 w-9 self-center rounded-full bg-list-muted" />
+            <View
+                layout={{ position: "absolute", top: 10, alignSelf: "center", width: 36, height: 4 }}
+                style={{ background: colors.listMuted, cornerRadius: 2 }}
+            />
             {children}
-        </Animated.View>
+        </View>
     )
 }
 

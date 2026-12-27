@@ -1,26 +1,23 @@
-import { Text } from "react-native"
-import { TITLE_TRACKING } from "@/onboarding/fitTitle"
+import { StyledText } from "app-controls"
+import { TITLE_TRACKING, TITLE_WEIGHT, type TitleLine as Line } from "@/onboarding/fitTitle"
 
 const LINE_BOX = 1.24
 const LINE_OVERLAP = -0.13
 const CLIP_ROOM = -24
 
-const TitleLine = ({ text, size }: { text: string; size: number }) => (
-    <Text
-        allowFontScaling={false}
-        ellipsizeMode="clip"
-        numberOfLines={1}
-        className="font-sans font-extrabold text-foreground"
-        style={{
-            marginRight: CLIP_ROOM,
-            marginVertical: size * LINE_OVERLAP,
-            fontSize: size,
-            lineHeight: size * LINE_BOX,
-            letterSpacing: size * TITLE_TRACKING,
-        }}
-    >
-        {text}
-    </Text>
+const TitleLine = ({ text, size }: Line) => (
+    <StyledText
+        role="hidden"
+        text={text}
+        weight={TITLE_WEIGHT}
+        fontSize={size}
+        lineHeight={size * LINE_BOX}
+        tracking={size * TITLE_TRACKING}
+        maxScale={1}
+        lines={1}
+        ellipsis="none"
+        layout={{ marginRight: CLIP_ROOM, marginVertical: size * LINE_OVERLAP }}
+    />
 )
 
 export default TitleLine

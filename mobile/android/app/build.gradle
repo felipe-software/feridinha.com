@@ -1,0 +1,43 @@
+// Groovy on purpose: EAS Build appends its signing and version scripts to this file in Groovy.
+plugins {
+  id "com.android.application"
+  id "org.jetbrains.kotlin.android"
+  id "com.margelo.nitroui"
+}
+
+android {
+  namespace = "com.feridinha.app"
+  compileSdk = 36
+  ndkVersion = "29.0.14206865"
+  defaultConfig {
+    applicationId "com.feridinha.app"
+    minSdk = 26
+    targetSdk = 36
+    versionCode 1
+    versionName "0.1.0"
+    resourceConfigurations += ["en", "pt"]
+  }
+  signingConfigs {
+    debug {
+      storeFile = file("debug.keystore")
+      storePassword = "android"
+      keyAlias = "androiddebugkey"
+      keyPassword = "android"
+    }
+  }
+  buildTypes {
+    debug {
+      signingConfig = signingConfigs.debug
+    }
+    release {
+      minifyEnabled = true
+      shrinkResources = true
+      proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+      signingConfig = signingConfigs.debug
+    }
+  }
+}
+
+dependencies {
+  implementation project(":runtime")
+}
