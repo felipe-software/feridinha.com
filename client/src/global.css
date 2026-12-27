@@ -31,6 +31,7 @@
     --gold-light: #ffd96b;
     --gold-ink: #2a1800;
     --gold-surface: #2d2513;
+    --gold-gradient: linear-gradient(118deg, #fff0ad 0%, #ffd34f 24%, #f4b01a 56%, #d08a06 84%, #f0b52e 100%);
     --qr-paper: #ffffff;
     --navbar-height: 80px;
 

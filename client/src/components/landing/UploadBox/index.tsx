@@ -6,6 +6,7 @@ import useUserData from "@/hooks/useUserData"
 import { LargeStorageModal } from "@/components/landing/UploadBox/LargeStorageModal"
 import ResultPage, { UploadItem } from "@/components/landing/UploadBox/ResultPage"
 import SocialLinkForm from "@/components/landing/UploadBox/SocialLinkForm"
+import LargeLimitNotice, { LARGE_LIMIT_MB } from "@/components/landing/UploadBox/LargeLimitNotice"
 import { getClipboardHttpUrl, isEditablePasteTarget } from "@/components/landing/UploadBox/clipboard"
 import { UploadBoxContainer, UploadBoxWrapper } from "@/components/landing/UploadBox/styles"
 import apiService, { Album } from "@/services/api"
@@ -255,6 +256,8 @@ export default function UploadBox({ initialUploadLimit }: { initialUploadLimit?:
     const visibleLimitMb = isLoggedIn ? accountLimitMb : undefined
     const userLimit = formatUploadLimit(visibleLimitMb ?? GUEST_UPLOAD_LIMIT_MB)
 
+    const hasLargeLimit = (visibleLimitMb ?? 0) >= LARGE_LIMIT_MB
+
     return (
         <UploadBoxWrapper>
             <SocialLinkForm
@@ -336,6 +339,7 @@ export default function UploadBox({ initialUploadLimit }: { initialUploadLimit?:
                                 })}
                             </p>
                             <Tooltip
+                                key={hasLargeLimit ? "large" : "default"}
                                 content={
                                     <>
                                         <p>{t("maxFileSize", { limit: userLimit })}</p>
@@ -343,11 +347,17 @@ export default function UploadBox({ initialUploadLimit }: { initialUploadLimit?:
                                     </>
                                 }
                                 maxWidth={400}
+                                trigger={hasLargeLimit ? "mouseenter" : undefined}
+                                touch={!hasLargeLimit}
                             >
-                                <div className="limit-notice">
-                                    {t("limitOf", { limit: userLimit })}
-                                    <LuCircleHelp />
-                                </div>
+                                {hasLargeLimit ? (
+                                    <LargeLimitNotice limit={userLimit} />
+                                ) : (
+                                    <div className="limit-notice">
+                                        {t("limitOf", { limit: userLimit })}
+                                        <LuCircleHelp />
+                                    </div>
+                                )}
                             </Tooltip>
                         </div>
                     )}
