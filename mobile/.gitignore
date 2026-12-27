@@ -1,0 +1,17 @@
+node_modules/
+.nitro/
+nitro-env.d.ts
+.DS_Store
+*.tsbuildinfo
+.env*.local
+
+*.jks
+*.p12
+*.key
+*.pem
+
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/**/build/
+android/**/.cxx/

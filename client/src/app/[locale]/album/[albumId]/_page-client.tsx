@@ -1,7 +1,7 @@
 "use client"
 
 import Loading from "@/components/Loading"
-import { useAlbumQuery } from "@/hooks/useAlbumQuery"
+import { ALBUM_QUERY_KEY, useAlbumQuery } from "@/hooks/useAlbumQuery"
 import { PageContainer } from "@/components/dashboard/styles"
 import useMediaUrl from "@/hooks/useMediaUrl"
 import { cdnUrl, formatFileSize } from "@/utils"
@@ -179,9 +179,8 @@ const Container = styled(PageContainer)`
             img,
             video {
                 width: 100%;
-                height: auto;
-                max-height: 15rem;
-                object-fit: contain;
+                height: 15rem;
+                object-fit: scale-down;
                 border-radius: 0.5rem;
             }
         }
@@ -258,10 +257,10 @@ const AlbumItem = ({
     )
 }
 
-export default function AlbumPageClient() {
+export default function AlbumPageClient({ initialAlbum }: { initialAlbum?: Album }) {
     const params = useParams()
     const albumId = params.albumId as string
-    const album = useAlbumQuery(albumId)
+    const album = useAlbumQuery(albumId, initialAlbum)
     const locale = useLocale()
     const t = useTranslations("Album")
     const queryClient = useQueryClient()
@@ -313,7 +312,7 @@ export default function AlbumPageClient() {
                 return
             }
 
-            queryClient.setQueryData<Album>(["album", albumId], response.data)
+            queryClient.setQueriesData<Album>({ queryKey: [ALBUM_QUERY_KEY, albumId] }, response.data)
             setIsEditing(false)
             toast.success(response.message ?? t("saved"))
         } catch {
@@ -348,7 +347,7 @@ export default function AlbumPageClient() {
                                 </Button>
                             )}
                         </div>
-                        <p>
+                        <p suppressHydrationWarning>
                             {t.rich("createdBy", {
                                 author: (chunks) => (
                                     <a

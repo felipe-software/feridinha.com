@@ -11,10 +11,16 @@ export interface OAuthProfile {
     color: string;
 }
 
+export interface OAuthNativeLogin {
+    options: Record<string, string>;
+    fetchProfile: (credential: string, verifier: string) => Promise<OAuthProfile>;
+}
+
 export interface OAuthProviderAdapter {
     provider: OAuthProvider;
     redirectUri: string;
     getAuthorizationUrl: (state: string) => string;
     exchangeCode: (code: string) => Promise<OAuthToken>;
     fetchProfile: (accessToken: string) => Promise<OAuthProfile>;
+    native?: OAuthNativeLogin;
 }

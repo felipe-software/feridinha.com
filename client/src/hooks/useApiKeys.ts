@@ -1,25 +1,24 @@
-import useApiKeysStore, { ApiKey } from "@/hooks/useApiKeysStore"
+import { useDocumentData, useIsLoggedIn } from "@/hooks/useSession"
 import useTokenStore from "@/hooks/useToken"
-import apiService from "@/services/api"
+import apiService, { type ApiKey } from "@/services/api"
 import { useQuery } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { toast } from "react-toastify"
 
-const useApiKeys = () => {
-    const { token } = useTokenStore()
-    const apiKeysStore = useApiKeysStore()
+const useApiKeys = (initialApiKeys?: ApiKey[]) => {
+    const isLoggedIn = useIsLoggedIn()
+    const initialData = useDocumentData(initialApiKeys)
+
     return useQuery({
         queryKey: ["api-keys"],
         queryFn: async () => {
             const response = await apiService.fetchApiKeys()
-            if (response.success) {
-                apiKeysStore.set(response.data!)
-                return response.data
-            }
+            if (response.success) return response.data
             throw new Error(response.error)
         },
-        enabled: !!token,
+        enabled: isLoggedIn,
+        initialData,
     })
 }
 

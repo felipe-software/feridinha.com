@@ -1,5 +1,6 @@
 import { API_URL, ONBOARDING_URL } from "@/utils/config"
-import type { ImportRequest, ImportResult } from "@/utils/messages"
+import { fetchFile } from "@/utils/downloadFile"
+import type { FileRequest, ImportRequest, ImportResult, OpenRequest } from "@/utils/messages"
 
 const openOnboarding = () => browser.tabs.create({ url: ONBOARDING_URL })
 
@@ -14,8 +15,10 @@ const requestImport = (link: string, token?: string) =>
         body: JSON.stringify({ link, client: "extension" }),
     })
 
-const importLink = async (link: string): Promise<ImportResult> => {
-    const { token } = await browser.storage.local.get<{ token?: string }>("token")
+const getToken = async () => (await browser.storage.local.get<{ token?: string }>("token")).token
+
+const importLink = async (link: string, isPrivate: boolean): Promise<ImportResult> => {
+    const token = isPrivate ? undefined : await getToken()
     const response = await requestImport(link, token)
 
     if (response.status === 401 && token) {
@@ -30,10 +33,22 @@ const importLink = async (link: string): Promise<ImportResult> => {
 
 export default defineBackground(() => {
     browser.runtime.onInstalled.addListener(({ reason }) => {
-        if (reason === "install") void openOnboarding()
+        if (reason === "install") openOnboarding()
     })
-    browser.runtime.onMessage.addListener((request: ImportRequest, _sender, sendResponse) => {
-        importLink(request.link)
+    browser.action.onClicked.addListener(() => openOnboarding())
+    browser.runtime.onMessage.addListener((request: ImportRequest | OpenRequest | FileRequest, sender, sendResponse) => {
+        if ("openUrl" in request) {
+            browser.tabs.create({ url: request.openUrl, windowId: sender.tab?.windowId })
+            return
+        }
+        if ("fileName" in request) {
+            fetchFile(request.fileName)
+                .catch(() => null)
+                .then(sendResponse)
+            return true
+        }
+        const isPrivate = import.meta.env.FIREFOX && !!sender.tab?.incognito
+        importLink(request.link, isPrivate)
             .catch((): ImportResult => ({ error: null }))
             .then(sendResponse)
         return true

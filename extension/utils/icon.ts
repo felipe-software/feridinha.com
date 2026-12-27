@@ -1,23 +1,23 @@
 import { LOADERS, STILL_LOADER, type Loader, type Pose } from "./loaders"
+import { drawStar, PIECE_COLORS, type PieceName } from "./logo"
+import { createWeightedLogo } from "./logoShapes"
 import type { Platform } from "./platforms"
 import {
     arc,
     check,
     clamp,
-    createPath,
-    createWeightedLogo,
     dot,
+    getTurn,
     line,
     middleHeading,
     mix,
+    mixShapes,
     overshoot,
     slowDown,
     smooth,
     toPath,
     TURN,
     type Easing,
-    type PieceName,
-    type Point,
     type Shape,
 } from "./shapes"
 
@@ -51,20 +51,13 @@ type Particle = {
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg"
 const SETTLE_TIME = 1.6
-const LOADING_SCALE = 1.3
 const PIECES: PieceName[] = ["bar", "stem", "hook"]
 
-const STAR =
-    "M0-1C.16-1 .2-.55 .32-.32C.55-.2 1-.16 1 0C1 .16 .55 .2 .32 .32C.2 .55 .16 1 0 1C-.16 1-.2 .55-.32 .32C-.55 .2-1 .16-1 0C-1-.16-.55-.2-.32-.32C-.2-.55-.16-1 0-1Z"
+const STAR = drawStar({ x: 0, y: 0, radius: 1 })
 const DOT = "M-1 0A1 1 0 0 1 1 0A1 1 0 0 1-1 0Z"
 
-const nativeColor = ([red, green, blue]: Color): Color => [red, green, blue, 1]
+const nativeColor = (name: PieceName): Color => [...PIECE_COLORS[name], 1]
 
-const LOGO_COLORS: Record<PieceName, Color> = {
-    bar: [177, 58, 236, 0],
-    stem: [207, 134, 234, 0],
-    hook: [145, 48, 196, 0],
-}
 const DONE_COLOR: Color = [162, 51, 219, 0]
 const ERROR_COLOR: Color = [229, 72, 77, 0]
 const WHITE: Color = [255, 255, 255, 0]
@@ -94,8 +87,14 @@ const pickLoader = (() => {
     }
 })()
 
+const createPath = (d = "") => {
+    const path = document.createElementNS(SVG_NAMESPACE, "path")
+    path.setAttribute("d", d)
+    return path
+}
+
 export const createIcon = (svg: Element, platform: Platform) => {
-    const { mass, weight } = platform
+    const { mass, weight, activeScale } = platform
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)")
     const logo = getLogo(weight)
     const root = document.createElementNS(SVG_NAMESPACE, "g")
@@ -112,9 +111,9 @@ export const createIcon = (svg: Element, platform: Platform) => {
             pose: () => logo[name],
             from: logo[name],
             shown: logo[name],
-            color: nativeColor(LOGO_COLORS[name]),
-            fromColor: nativeColor(LOGO_COLORS[name]),
-            shownColor: nativeColor(LOGO_COLORS[name]),
+            color: nativeColor(name),
+            fromColor: nativeColor(name),
+            shownColor: nativeColor(name),
             time: 1,
             duration: 1,
             ease: smooth,
@@ -135,7 +134,6 @@ export const createIcon = (svg: Element, platform: Platform) => {
 
     const morph = (name: PieceName, pose: Pose, { duration, delay = 0, ease = smooth, color }: Morph) => {
         const piece = pieces[name]
-        const turns = (middleHeading(piece.shown) - middleHeading(pose(0))) / TURN
         const still = reduceMotion.matches
         Object.assign(piece, {
             pose,
@@ -145,7 +143,7 @@ export const createIcon = (svg: Element, platform: Platform) => {
             time: still ? 0 : -delay * mass,
             duration: still ? 0.01 : duration * mass,
             ease,
-            turn: Math.round(turns) * TURN,
+            turn: getTurn(piece.shown, pose(0)),
         })
     }
 
@@ -207,7 +205,7 @@ export const createIcon = (svg: Element, platform: Platform) => {
                 duration: 0.55,
                 delay: index * 0.05,
                 ease: overshoot,
-                color: nativeColor(LOGO_COLORS[name]),
+                color: nativeColor(name),
             }),
         )
         after(0.38, () => pop(1.6))
@@ -221,7 +219,7 @@ export const createIcon = (svg: Element, platform: Platform) => {
             morph(name, poses[name], {
                 duration: 0.5,
                 delay: 0.07 + index * 0.04,
-                color: LOGO_COLORS[name],
+                color: [...PIECE_COLORS[name], 0],
             }),
         )
     }
@@ -274,21 +272,9 @@ export const createIcon = (svg: Element, platform: Platform) => {
 
     const drawPiece = (piece: Piece, elapsed: number) => {
         piece.time += elapsed
-        const { from, turn } = piece
         const goal = piece.pose(Math.max(0, piece.time))
         const progress = clamp(piece.time / piece.duration)
-        const amount = piece.ease(progress)
-        piece.shown = {
-            heading: goal.heading.map((angle, i) => mix(from.heading[i]!, angle + turn, amount)),
-            length: Math.max(0.02, mix(from.length, goal.length, amount)),
-            x: mix(from.x, goal.x, amount),
-            y: mix(from.y, goal.y, amount),
-            opacity: mix(from.opacity, goal.opacity, clamp(amount)),
-            outline: goal.outline.map(([along, across], i): Point => [
-                mix(from.outline[i]![0], along, amount),
-                mix(from.outline[i]![1], across, amount),
-            ]),
-        }
+        piece.shown = mixShapes(piece.from, goal, piece.ease(progress), piece.turn)
         const tint = clamp(progress * (state === "idle" ? 5 : 1.6))
         piece.shownColor = piece.color.map((channel, i) => mix(piece.fromColor[i]!, channel, tint)) as Color
         piece.node.setAttribute("d", toPath(piece.shown))
@@ -312,7 +298,7 @@ export const createIcon = (svg: Element, platform: Platform) => {
         timers = timers.filter(({ left }) => left > 0)
         for (const { run } of due) run()
 
-        const targetScale = state === "loading" && !reduceMotion.matches ? LOADING_SCALE : 1
+        const targetScale = state === "idle" || reduceMotion.matches ? 1 : activeScale
         const springSteps = Math.ceil(elapsed / 0.004)
         for (let i = 0; i < springSteps; i++) {
             const step = elapsed / springSteps

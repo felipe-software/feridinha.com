@@ -8,6 +8,7 @@ export default defineConfig({
         name: "Feridinha.com",
         description: "__MSG_description__",
         default_locale: "en",
+        action: {},
         permissions: ["storage", "clipboardWrite"],
         host_permissions: [`${API_URL}/*`],
         browser_specific_settings: {

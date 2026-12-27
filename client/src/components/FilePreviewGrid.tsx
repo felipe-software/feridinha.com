@@ -15,6 +15,9 @@ import styled from "styled-components"
 const Container = styled.div`
     position: relative;
     --grey: #cccccc16;
+    /* px floor: the root font drops to 12px on small screens and blurs the icons */
+    --control-size: max(1.75rem, 28px);
+    --control-icon-size: max(1.25rem, 20px);
     background-image: linear-gradient(45deg, var(--grey) 25%, transparent 25%),
         linear-gradient(-45deg, var(--grey) 25%, transparent 25%),
         linear-gradient(45deg, transparent 75%, var(--grey) 75%),
@@ -161,20 +164,29 @@ const Container = styled.div`
         width: 100%;
     }
 
+    .origin-badge,
+    .checkbox-wrapper .checkbox {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--control-size);
+        height: var(--control-size);
+        padding: 0;
+        border-radius: var(--border-radius-s);
+        background-color: var(--base-dark);
+    }
+
     .origin-badge {
         position: absolute;
-        display: flex;
         top: 0.5rem;
         right: 0.5rem;
-        padding: 0.35rem;
-        border-radius: var(--border-radius-m);
-        background-color: var(--base-dark-transparent);
+        box-shadow: 0 0 0 0.0625rem var(--dracula-gray);
         color: var(--foreground);
         pointer-events: none;
 
         svg {
-            width: 1rem;
-            height: 1rem;
+            width: var(--control-icon-size);
+            height: var(--control-icon-size);
         }
     }
 
@@ -185,18 +197,23 @@ const Container = styled.div`
         left: 0.5rem;
         width: fit-content;
 
-        button {
-            aspect-ratio: 1/1;
-            content: "";
+        .checkbox {
             z-index: 2;
-            box-shadow: 0px 0px 0px 2px var(--base-dark);
-            border-radius: 1.5rem;
-            padding: 0.1rem;
-            background-color: transparent;
-            border-radius: 0.2rem;
+            border: max(0.125rem, 2px) solid var(--foreground);
+            box-shadow: 0 0 0 0.0625rem var(--base-dark);
+
+            &:hover {
+                border-color: var(--purple-gradient);
+            }
+
+            &:focus-visible {
+                outline: 0.125rem solid var(--foreground);
+                outline-offset: 0.125rem;
+            }
+
             svg {
-                width: 1rem;
-                height: 1rem;
+                width: max(1rem, 16px);
+                height: max(1rem, 16px);
                 opacity: 0;
                 transform: scale(0);
                 transition: 0.2s;
@@ -206,8 +223,9 @@ const Container = styled.div`
         }
     }
 
-    &[aria-selected="true"] .checkbox {
-        background-color: #9580ff;
+    &[aria-selected="true"] .checkbox-wrapper .checkbox {
+        background-color: var(--purple-gradient);
+        border-color: var(--purple-gradient);
 
         svg {
             transform: scale(1);
@@ -467,6 +485,7 @@ export const FilePreviewGrid = ({
                         variant="purple"
                         size="slim"
                         className="checkbox"
+                        aria-label={tDashboard("selectFile")}
                     />
                 </div>
             </Tooltip>

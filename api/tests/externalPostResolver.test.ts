@@ -1,191 +1,78 @@
 import { describe, expect, test } from "bun:test";
-import { PROXY_HOSTS } from "@/services/external-post/constants";
-import { externalPostResolver, fetchHtml, toProxyUrl } from "@/services/external-post/resolver";
+import { detectPlatform, getExternalSources, toProxyUrl } from "@/services/external-post/resolver";
 
-const TEST_URLS = {
-    reddit: "https://www.reddit.com/r/7vidas/comments/1rbuxgv/tic_tac/",
-    instagram: "https://www.instagram.com/reels/DU04xhLCKEr/",
-    tiktok: "https://www.tiktok.com/@carlo99992/video/7607681087707417876",
-};
+const INSTAGRAM_STORY_URL = "https://www.instagram.com/stories/story.user/1234567890123456789/";
 
-const INSTAGRAM_STORY_URL = "https://www.instagram.com/stories/vincentlerisson/3953721648901529911/";
-
-function looksLikeHtml(str: string): boolean {
-    return str.length > 0 && (str.includes("<html") || str.includes("<!DOCTYPE") || str.includes("<HTML"));
-}
-
-describe.skip("externalPostResolver live integration", () => {
-    describe("resolveReddit", () => {
-        test("executa sem erro e retorna HTML", async () => {
-            const html = await externalPostResolver.resolveReddit(TEST_URLS.reddit);
-            expect(html).toBeDefined();
-            expect(typeof html).toBe("string");
-            expect(looksLikeHtml(html)).toBe(true);
-        }, 20_000);
-    });
-
-    describe("resolveInstagram", () => {
-        test("executa sem erro e retorna HTML", async () => {
-            const html = await externalPostResolver.resolveInstagram(TEST_URLS.instagram);
-            expect(html).toBeDefined();
-            expect(typeof html).toBe("string");
-            expect(looksLikeHtml(html)).toBe(true);
-        }, 20_000);
-    });
-
-    describe("resolveTiktok", () => {
-        test("executa sem erro e retorna HTML", async () => {
-            const html = await externalPostResolver.resolveTiktok(TEST_URLS.tiktok);
-            expect(html).toBeDefined();
-            expect(typeof html).toBe("string");
-            expect(looksLikeHtml(html)).toBe(true);
-        }, 20_000);
-    });
-
-    describe("resolve", () => {
-        test("reddit: executa sem erro e retorna HTML", async () => {
-            const html = await externalPostResolver.resolveHtml(TEST_URLS.reddit);
-            expect(html).toBeDefined();
-            expect(typeof html).toBe("string");
-            expect(looksLikeHtml(html)).toBe(true);
-        }, 20_000);
-
-        test("instagram: executa sem erro e retorna HTML", async () => {
-            const html = await externalPostResolver.resolveHtml(TEST_URLS.instagram);
-            expect(html).toBeDefined();
-            expect(typeof html).toBe("string");
-            expect(looksLikeHtml(html)).toBe(true);
-        }, 20_000);
-
-        test("tiktok: executa sem erro e retorna HTML", async () => {
-            const html = await externalPostResolver.resolveHtml(TEST_URLS.tiktok);
-            expect(html).toBeDefined();
-            expect(typeof html).toBe("string");
-            expect(looksLikeHtml(html)).toBe(true);
-        }, 20_000);
-    });
-});
-
-describe("externalPostResolver platform detection", () => {
+describe("externalPostResolver", () => {
     test.each([
-        [TEST_URLS.reddit, "reddit"],
-        [TEST_URLS.instagram, "instagram"],
-        [TEST_URLS.tiktok, "tiktok"],
+        ["https://www.reddit.com/r/example/comments/abc123/example_post/", "reddit"],
+        ["https://www.instagram.com/reels/REEL0000001/", "instagram"],
+        ["https://www.tiktok.com/@example.user/video/1234567890123456789", "tiktok"],
         ["https://x.com/example/status/123", "twitter"],
     ] as const)("detects %s", (url, platform) => {
-        expect(externalPostResolver.detectPlatform(url)).toBe(platform);
+        expect(detectPlatform(url)).toBe(platform);
     });
 
     test.each([
         INSTAGRAM_STORY_URL,
-        "https://instagram.com/stories/user_name/3953721648901529911/",
-        "https://instagram.com/stories/user.name/3953721648901529911/?utm_source=test",
+        "https://instagram.com/stories/user_name/1234567890123456789/",
+        "https://instagram.com/stories/user.name/1234567890123456789/?utm_source=test",
     ])("detecta Story específico do Instagram: %s", (url) => {
-        expect(externalPostResolver.detectPlatform(url)).toBe("instagram");
+        expect(detectPlatform(url)).toBe("instagram");
     });
 
     test.each([
         "https://instagram.com/stories/user.name/",
         "https://instagram.com/stories/user.name/not-numeric/",
-        "https://instagram.com/stories/user-name/3953721648901529911/",
-        "https://instagram.com.evil.test/stories/user/3953721648901529911/",
+        "https://instagram.com/stories/user-name/1234567890123456789/",
+        "https://instagram.com.evil.test/stories/user/1234567890123456789/",
     ])("rejeita Story inválido ou origem semelhante: %s", (url) => {
-        expect(externalPostResolver.detectPlatform(url)).toBeNull();
+        expect(detectPlatform(url)).toBeNull();
     });
 
-    test("rejects unsupported origins before fetching", async () => {
-        await expect(externalPostResolver.resolveHtml("https://example.com/post/1")).rejects.toThrow(
-            "Unsupported external post URL",
-        );
+    test.each([
+        "https://www.instagram.com/p/ABC_12-3/?igsh=test",
+        "https://www.instagram.com/reel/ABC_12-3",
+        "https://www.instagram.com/reels/ABC_12-3/",
+        "https://www.instagram.com/tv/ABC_12-3/",
+        "https://m.instagram.com/p/ABC_12-3/",
+        "https://www.instagram.com/user.name/reel/ABC_12-3/",
+    ])("busca o post só nos proxies: %s", (url) => {
+        expect(detectPlatform(url)).toBe("instagram");
+        expect(getExternalSources(url, "instagram").map((source) => source.url)).toEqual([
+            "https://www.oginstagram.com/p/ABC_12-3/",
+            "https://www.zzinstagram.com/p/ABC_12-3/",
+            "https://www.uuinstagram.com/p/ABC_12-3/",
+        ]);
+    });
+
+    test("mantém o caminho do Story nos proxies", () => {
+        expect(getExternalSources(INSTAGRAM_STORY_URL, "instagram").map((source) => source.url)).toEqual([
+            "https://www.oginstagram.com/stories/story.user/1234567890123456789/",
+            "https://www.zzinstagram.com/stories/story.user/1234567890123456789/",
+            "https://www.uuinstagram.com/stories/story.user/1234567890123456789/",
+        ]);
+    });
+
+    test.each([
+        ["https://www.instagram.com/share/reel/CODE_1/", "instagram", "https://www.oginstagram.com/share/reel/CODE_1/"],
+        ["https://www.instagram.com/share/CODE_1", "instagram", "https://www.oginstagram.com/share/CODE_1"],
+        ["https://vm.tiktok.com/CODE1/", "tiktok", "https://www.tnktok.com/CODE1/"],
+        ["https://vt.tiktok.com/CODE1/", "tiktok", "https://www.tnktok.com/CODE1/"],
+        ["https://www.tiktok.com/t/CODE1/", "tiktok", "https://www.tnktok.com/t/CODE1/"],
+        ["https://www.reddit.com/r/example/s/CODE1", "reddit", "https://vxreddit.com/r/example/s/CODE1"],
+    ] as const)("manda o link curto para o proxy: %s", (url, platform, proxyUrl) => {
+        expect(detectPlatform(url)).toBe(platform);
+        expect(getExternalSources(url, platform)[0].url).toBe(proxyUrl);
+    });
+
+    test("rejeita página de áudio do Instagram", () => {
+        expect(detectPlatform("https://www.instagram.com/reels/audio/123456/")).toBeNull();
     });
 
     test("converte URL para o proxy e preserva caminho/query", () => {
-        const result = new URL(toProxyUrl("https://www.reddit.com/r/test?x=1", "reddit"));
-        expect(result.pathname).toBe("/r/test");
-        expect(result.searchParams.get("x")).toBe("1");
-        expect(result.hostname).not.toBe("www.reddit.com");
-        expect(toProxyUrl("not a url", "reddit")).toBe("not a url");
-    });
-
-    test.each([
-        "https://www.instagram.com/p/ABC123/?utm_source=test#media",
-        "https://www.instagram.com/reel/ABC123/?utm_source=test#media",
-        "https://www.instagram.com/reels/ABC123/?utm_source=test#media",
-        `${INSTAGRAM_STORY_URL}?utm_source=test#media`,
-    ])("converte todo link do Instagram para uuinstagram: %s", (url) => {
-        const original = new URL(url);
-        const result = new URL(toProxyUrl(url, "instagram"));
-
-        expect(result.hostname).toBe("www.uuinstagram.com");
-        expect(result.pathname).toBe(original.pathname);
-        expect(result.search).toBe(original.search);
-        expect(result.hash).toBe(original.hash);
-    });
-
-    test("fetchHtml aplica headers/limite da plataforma e decodifica UTF-8", async () => {
-        const fakeFetch = async (_url: string, options: { maxBytes: number; headers?: Record<string, string> }) => {
-            expect(options.maxBytes).toBe(5 * 1024 * 1024);
-            expect(options.headers?.["User-Agent"]).toBeTruthy();
-            return {
-                body: Buffer.from("olá"),
-                contentType: "text/html",
-                finalUrl: new URL("https://example.com"),
-            };
-        };
-        expect(await fetchHtml("https://vxreddit.com/post", "reddit", fakeFetch as never)).toBe("olá");
-    });
-
-    test.each([
-        ["instagram", "initial-only"],
-        ["reddit", "every-hop"],
-        ["tiktok", "every-hop"],
-        ["twitter", "every-hop"],
-    ] as const)("fetchHtml usa política correta para %s", async (source, mode) => {
-        const fakeFetch = async (
-            _url: string,
-            options: { hostPolicy: { mode: string; hosts: readonly string[] } },
-        ) => {
-            expect(options.hostPolicy).toEqual({ mode, hosts: PROXY_HOSTS[source] });
-            return {
-                body: Buffer.from("<html></html>"),
-                contentType: "text/html",
-                finalUrl: new URL(`https://${PROXY_HOSTS[source][0]}`),
-            };
-        };
-
-        await expect(fetchHtml(`https://${PROXY_HOSTS[source][0]}/post`, source, fakeFetch as never)).resolves.toBe(
-            "<html></html>",
+        expect(toProxyUrl("https://www.reddit.com/r/test?x=1", "https://vxreddit.com")).toBe(
+            "https://vxreddit.com/r/test?x=1",
         );
-    });
-
-    test.each(Object.entries(TEST_URLS) as Array<[keyof typeof TEST_URLS, string]>)(
-        "resolve %s usa fetch seguro injetado",
-        async (platform, url) => {
-            const calls: string[] = [];
-            const fakeFetch = async (target: string) => {
-                calls.push(target);
-                return {
-                    body: Buffer.from(`<html>${platform}</html>`),
-                    contentType: "text/html",
-                    finalUrl: new URL(target),
-                };
-            };
-            const direct = await externalPostResolver[
-                platform === "reddit" ? "resolveReddit" : platform === "instagram" ? "resolveInstagram" : "resolveTiktok"
-            ](url, fakeFetch as never);
-            expect(direct).toContain(platform);
-            expect(await externalPostResolver.resolveHtml(url, fakeFetch as never)).toContain(platform);
-            expect(calls).toHaveLength(2);
-        },
-    );
-
-    test("resolve Twitter usa o proxy correspondente", async () => {
-        const fakeFetch = async (target: string) => ({
-            body: Buffer.from("twitter"),
-            contentType: "text/html",
-            finalUrl: new URL(target),
-        });
-        expect(await externalPostResolver.resolveTwitter("https://x.com/user/status/1", fakeFetch as never)).toBe("twitter");
-        expect(await externalPostResolver.resolveHtml("https://x.com/user/status/1", fakeFetch as never)).toBe("twitter");
     });
 });

@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "bun test tests/"
+    "test": "bun test tests/",
+    "build:logo": "bun scripts/buildLogo.ts"
   },
   "dependencies": {
     "@discordapp/twemoji": "^16.0.1",
@@ -39,7 +40,6 @@
     "react-intersection-observer": "^9.16.0",
     "react-player": "^3.4.0",
     "react-responsive-carousel": "^3.2.23",
-    "react-responsive-masonry": "2.7.2",
     "react-toastify": "^10.0.6",
     "react-use-measure": "^2.1.7",
     "styled-components": "^6.7.0",
@@ -59,9 +59,9 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@types/react-responsive-masonry": "^2.7.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
+    "sharp": "^0.35.6",
     "typescript": "~5.6.3"
   },
   "overrides": {

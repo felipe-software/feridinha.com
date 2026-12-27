@@ -1,13 +1,27 @@
 import loginController from "@/controllers/login";
 import middlewares from "@/middlewares";
 import rateLimit from "@/middlewares/rate-limit";
+import { validateSchema } from "@/middlewares/zod";
 import asyncHandler from "@/utils/asyncHandler";
+import { loginValidations } from "@/validations/login";
 import { Router } from "express";
 
 const route = Router();
 const strictAuth = middlewares.auth({ strict: true });
 
+route.get("/session", rateLimit.user, strictAuth, asyncHandler(loginController.getSession));
 route.use(rateLimit.login);
+route.post(
+    "/app/complete",
+    validateSchema(loginValidations.completeAppLoginSchema),
+    asyncHandler(loginController.completeAppLogin),
+);
+route.get("/app/native", loginController.getNativeLogin);
+route.post(
+    "/app/native",
+    validateSchema(loginValidations.completeNativeLoginSchema),
+    asyncHandler(loginController.completeNativeLogin),
+);
 route.post("/accounts/link/complete", strictAuth, asyncHandler(loginController.completeLink));
 route.post("/accounts/merge/complete", strictAuth, asyncHandler(loginController.completeMerge));
 route.put("/accounts/primary", strictAuth, asyncHandler(loginController.setPrimaryAccount));

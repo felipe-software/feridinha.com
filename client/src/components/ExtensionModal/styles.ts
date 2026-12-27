@@ -3,20 +3,52 @@ import styled, { css, keyframes } from "styled-components"
 
 const POST_SCALE = 0.58
 const LENS_ZOOM = 2.7
+const WAVE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 16'%3E%3Cpath d='M-28 16V8Q-14 20 0 8T28 8T56 8T84 8V16Z'/%3E%3C/svg%3E")`
 const IMPORT_BUTTON_CENTER = { right: "6.125rem", bottom: "2.125rem" }
 
 export const Container = styled(ModalBase)`
     max-width: 28rem;
+    max-height: calc(100dvh - 2rem);
     gap: 0;
     padding: 0;
     overflow-x: hidden;
+`
+
+export const Intro = styled.div<{ $isMissing: boolean; $hasWave: boolean }>`
+    position: relative;
+    flex: none;
+    overflow: hidden;
+    padding-bottom: ${({ $hasWave }) => ($hasWave ? "3rem" : "2rem")};
+    background-color: ${({ $isMissing }) => ($isMissing ? "var(--dracula-gray)" : "var(--extension-purple)")};
+    transition: background-color 0.3s;
+
+    ${({ $hasWave }) =>
+        $hasWave &&
+        css`
+            &::after {
+                content: "";
+                position: absolute;
+                right: 0;
+                bottom: -0.0625rem;
+                left: 0;
+                height: 1.0625rem;
+                background-color: var(--base-dark);
+                mask: ${WAVE} center / 3.5rem 100% round;
+            }
+        `}
 
     .content {
+        position: relative;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 1.25rem;
-        padding: 2rem;
+        gap: 1rem;
+        padding-inline: 2rem;
+    }
+
+    .login button {
+        --login-accent: var(--base-dark);
+        --login-foreground: var(--foreground);
     }
 
     h1 {
@@ -29,29 +61,27 @@ export const Container = styled(ModalBase)`
     p {
         color: var(--foreground);
         font-size: 1.15rem;
+        font-weight: 500;
         line-height: 1.45;
         text-align: center;
         text-wrap: balance;
     }
 
-    .hint {
-        font-size: 1rem;
-        opacity: 0.7;
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
     }
 `
 
 export const Demo = styled.div<{ $isMissing: boolean }>`
     position: relative;
     flex: none;
-    height: 21rem;
-    overflow: hidden;
-    background-color: var(--extension-purple);
+    height: 20.75rem;
     transition: filter 0.3s;
     ${({ $isMissing }) => $isMissing && "filter: grayscale(1) brightness(0.75);"}
 
     .focus {
         position: absolute;
-        bottom: 7.25rem;
+        bottom: 8.5rem;
         left: calc(50% + 5.25rem);
     }
 
@@ -198,7 +228,7 @@ export const ImportButton = styled.button`
 export const Copied = styled.p<{ $isShown: boolean }>`
     && {
         position: absolute;
-        top: 5.5rem;
+        top: 4.75rem;
         left: 0;
         translate: -50% -50%;
         padding: 0.5rem 1rem;
@@ -207,7 +237,8 @@ export const Copied = styled.p<{ $isShown: boolean }>`
         color: var(--foreground);
         font-weight: 700;
         line-height: 1.2;
-        white-space: nowrap;
+        width: max-content;
+        max-width: 14rem;
         pointer-events: none;
         opacity: 0;
         scale: 0.8;
@@ -228,37 +259,79 @@ export const Copied = styled.p<{ $isShown: boolean }>`
     }
 `
 
-export const Sites = styled.div`
+export const Settings = styled.section`
     display: flex;
-    justify-content: center;
-    gap: 0.75rem;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.25rem 2rem 2rem;
 
-    a {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 4rem;
-        height: 3.75rem;
-        border-radius: var(--border-radius-m);
-        background-color: var(--dracula-base);
+    h2 {
+        padding-bottom: 0.25rem;
         color: var(--foreground);
-        font-size: 1.6rem;
-        transition: transform 0.2s;
+        font-size: 1.15rem;
+        font-weight: 700;
+    }
+`
 
-        &:hover {
-            transform: scale(1.05);
+export const Switch = styled.button`
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: none;
+    border-radius: var(--border-radius-m);
+    background-color: var(--dracula-base);
+    color: var(--foreground);
+    font-size: 1rem;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+        background-color: color-mix(in srgb, var(--dracula-base) 85%, var(--foreground));
+    }
+
+    &:focus-visible {
+        outline: 0.15rem solid var(--foreground);
+        outline-offset: 0.2rem;
+    }
+
+    .track {
+        display: flex;
+        flex: none;
+        width: 2.75rem;
+        padding: 0.1875rem;
+        border-radius: 1rem;
+        background-color: var(--dracula-gray);
+        transition: background-color 0.2s;
+    }
+
+    .thumb {
+        width: 1.125rem;
+        height: 1.125rem;
+        border-radius: 50%;
+        background-color: var(--foreground);
+        transition: translate 0.2s;
+    }
+
+    &:active .thumb {
+        scale: 0.9;
+    }
+
+    &[aria-checked="true"] {
+        .track {
+            background-color: var(--extension-purple);
         }
 
-        &:active {
-            transform: scale(0.97);
+        .thumb {
+            translate: 1.25rem;
         }
+    }
 
-        &:focus-visible {
-            outline: 0.15rem solid var(--foreground);
-            outline-offset: 0.2rem;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
+    @media (prefers-reduced-motion: reduce) {
+        .track,
+        .thumb {
             transition: none;
         }
     }

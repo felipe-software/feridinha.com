@@ -1,0 +1,7 @@
+{
+    "environment": "bare",
+    "cxxNamespace": ["app", "controls"],
+    "apple": { "moduleName": "Controls" },
+    "android": { "namespace": ["app", "controls"], "cxxLibName": "Controls" },
+    "ignorePaths": ["**/node_modules"]
+}

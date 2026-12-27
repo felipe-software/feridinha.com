@@ -16,6 +16,8 @@ services:
       feridinha-db:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - feridinha-api-logs:/app/logs
 
   feridinha-db:
     container_name: feridinha-db
@@ -54,10 +56,13 @@ services:
         required: false
       - path: ./.env
         required: false
+    environment:
+      INTERNAL_API_URL: http://feridinha-api:${PORT-3000}
     container_name: feridinha-client
     ports:
       - ${CLIENT_PORT:-3001}:${PORT:-3000}
     networks:
+      - feridinha-network
       - external-network
     restart: unless-stopped
   feridinha-valkey:
@@ -79,3 +84,4 @@ networks:
 
 volumes:
   feridinha-db-data:
+  feridinha-api-logs:

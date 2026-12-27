@@ -37,10 +37,10 @@ const providers: Partial<Record<OAuthProviderSlug, OAuthProviderAdapter>> = {
     twitch,
 };
 
-const registerOptionalProvider = (
+const registerOptionalProvider = <Config extends OptionalOAuthProviderConfig>(
     slug: "google" | "discord",
-    config: OptionalOAuthProviderConfig,
-    createAdapter: (completeConfig: OAuthProviderConfig) => OAuthProviderAdapter,
+    config: Config,
+    createAdapter: (completeConfig: Config & OAuthProviderConfig) => OAuthProviderAdapter,
 ) => {
     if (!hasCompleteOAuthProviderConfig(config)) {
         logger.info({ provider: slug }, "OAuth provider disabled (missing configuration)");
@@ -53,12 +53,14 @@ registerOptionalProvider("google", {
     clientId: env.GOOGLE_CLIENT_ID,
     clientSecret: env.GOOGLE_CLIENT_SECRET,
     redirectUri: env.GOOGLE_REDIRECT_URL,
+    isAppLoginEnabled: env.IS_GOOGLE_APP_LOGIN_ENABLED,
 }, createGoogleOAuthProvider);
 
 registerOptionalProvider("discord", {
     clientId: env.DISCORD_CLIENT_ID,
     clientSecret: env.DISCORD_CLIENT_SECRET,
     redirectUri: env.DISCORD_REDIRECT_URL,
+    appRedirectUri: env.DISCORD_APP_REDIRECT_URL,
 }, createDiscordOAuthProvider);
 
 export const parseOAuthProvider = (value: unknown): OAuthProviderSlug | null =>
@@ -73,6 +75,9 @@ export const getOAuthProvider = (slug: OAuthProviderSlug) => {
     if (!provider) throw new Error(`OAuth provider "${slug}" is disabled`);
     return provider;
 };
+
+export const getNativeLoginOptions = () =>
+    Object.fromEntries(OAUTH_PROVIDER_SLUGS.map((slug) => [slug, providers[slug]?.native?.options ?? null]));
 
 export const providerFromSlug = (slug: OAuthProviderSlug) => providerNames[slug];
 

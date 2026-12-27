@@ -1,0 +1,11 @@
+{
+    "extends": "nitro-ui-cli/tsconfig.json",
+    "compilerOptions": {
+        "noUncheckedIndexedAccess": true,
+        "paths": {
+            "@/*": ["./src/*"],
+            "@extension/*": ["../extension/utils/*"]
+        }
+    },
+    "include": ["src", "nitro-env.d.ts"]
+}

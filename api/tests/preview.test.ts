@@ -125,7 +125,7 @@ describe("Preview GIF Generation", () => {
             const dummyPath = path.join(tempPreviewDir, `dummy-${i}.webp`);
             await Bun.write(dummyPath, `dummy content ${i}`);
             createdDummyFiles.push(`dummy-${i}.webp`);
-            await Bun.sleep(50);
+            await Bun.sleep(10);
         }
 
         const filesBeforeGeneration = await fs.readdir(tempPreviewDir);

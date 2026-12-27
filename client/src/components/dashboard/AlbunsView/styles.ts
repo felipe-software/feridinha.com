@@ -31,13 +31,21 @@ export const AlbunsBox = styled(BaseBox)`
     }
 
     .items-container {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.625rem;
         width: 100%;
-        /* display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(20rem, min-content));
-        grid-auto-rows: 20rem;
-        gap: 1rem;
-        min-width: 0;
-        overflow: hidden;
-        background-color: red; */
+
+        @media (min-width: 46.875rem) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @media (min-width: 56.25rem) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        @media (min-width: 75rem) {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
     }
 `

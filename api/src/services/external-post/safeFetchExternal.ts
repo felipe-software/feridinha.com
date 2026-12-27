@@ -108,7 +108,7 @@ export const validateExternalDestination = async (
 export type ExternalHostPolicy =
     | { mode: "every-hop"; hosts: readonly string[] }
     | { mode: "initial-only"; hosts: readonly string[] }
-    | { mode: "public-only" };
+    | { mode: "public-only"; blockedHosts?: readonly string[] };
 
 export const allowedHostsForHop = (policy: ExternalHostPolicy, redirectIndex: number): readonly string[] | undefined => {
     if (policy.mode === "public-only") return undefined;
@@ -164,7 +164,12 @@ export const safeFetchExternal = async (input: string, options: SafeFetchOptions
         const maxRedirects = options.maxRedirects ?? 3;
         let response: Response | undefined;
 
+        const blockedHosts = options.hostPolicy.mode === "public-only" ? options.hostPolicy.blockedHosts : undefined;
+
         for (let redirects = 0; redirects <= maxRedirects; redirects += 1) {
+            if (blockedHosts?.some((rule) => hostMatchesRule(currentUrl.hostname, rule))) {
+                throw new SafeFetchError("host_blocked");
+            }
             await validateExternalDestination(
                 currentUrl,
                 allowedHostsForHop(options.hostPolicy, redirects),
