@@ -26,4 +26,4 @@ bunx expo prebuild --platform android          # then, in android/: ./gradlew :a
 Google opens the native account sheet and Discord opens its own app. Both fall back to the browser tab when the API has them off, or when the sheet or the app is not there. Twitch has no login screen in its app, so it always uses the browser tab.
 
 - **Google:** create an Android OAuth client in the Google project of `GOOGLE_CLIENT_ID`, with the package `com.feridinha.app` and the SHA-1 of each signing key (EAS, Play and debug). Then set `IS_GOOGLE_APP_LOGIN_ENABLED=true` in the API.
-- **Discord:** register `discord-1530299737234870433:/authorize/callback` as a redirect in the Discord portal. Then set the same value in `DISCORD_APP_REDIRECT_URL` in the API. The scheme is declared in the manifest of `modules/share-sheet`.
+- **Discord:** on by default. `DISCORD_APP_REDIRECT_URL` in the API holds the redirect registered in the Discord portal, `discord-1530299737234870433:/authorize/callback`, and an empty value turns it off. The scheme is declared in the manifest of `modules/share-sheet`.

@@ -36,7 +36,7 @@ IS_GOOGLE_APP_LOGIN_ENABLED: z.string().optional(), // "true" turns on the nativ
 DISCORD_CLIENT_ID: z.string().optional(), // Optional; Discord OAuth is disabled when its configuration is incomplete
 DISCORD_CLIENT_SECRET: z.string().optional(),
 DISCORD_REDIRECT_URL: z.string().url().optional(),
-DISCORD_APP_REDIRECT_URL: z.string().url().optional(), // discord-<client id>:/authorize/callback, lets the Android app log in through the Discord app
+DISCORD_APP_REDIRECT_URL: z.string().optional().default("discord-1530299737234870433:/authorize/callback"), // Lets the Android app log in through the Discord app. Empty turns it off
 CLIENT_URL: z.string(), // The front-end URL. Fully required for authentication. Feridinha.com for Production and localhost:5173 for dev (for example)
 JWT_SECRET: z.string(), // Jwt secret. Fully required for authentication
 IMAGE_PREFIX_URL: z.string().endsWith("/"), // The prefix for the image result. For example: "https://f.feridinha.com/" + imageName. The imageName will be appended to the prefix.

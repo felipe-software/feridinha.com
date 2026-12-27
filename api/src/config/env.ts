@@ -28,7 +28,7 @@ export const envSchema = z.object({
     DISCORD_CLIENT_ID: optionalEnvString,
     DISCORD_CLIENT_SECRET: optionalEnvString,
     DISCORD_REDIRECT_URL: optionalEnvUrl,
-    DISCORD_APP_REDIRECT_URL: optionalEnvUrl,
+    DISCORD_APP_REDIRECT_URL: z.string().optional().default("discord-1530299737234870433:/authorize/callback"),
     CLIENT_URL: z.string(),
     JWT_SECRET: z.string(),
     IMAGE_PREFIX_URL: z.string().endsWith("/"),
