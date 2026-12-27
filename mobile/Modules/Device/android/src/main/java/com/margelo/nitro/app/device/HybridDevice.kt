@@ -1,14 +1,10 @@
 package com.margelo.nitro.app.device
 
-import android.app.StatusBarManager
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.drawable.Icon
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import android.util.Base64
 import android.widget.Toast
@@ -19,16 +15,12 @@ import java.security.MessageDigest
 import java.util.Locale
 import java.util.UUID
 
-private const val TILE_SERVICE = "com.feridinha.sharesheet.ClipboardTileService"
-
 class HybridDevice : HybridDeviceSpec() {
   companion object : HybridDeviceSpec.Companion {
     private val activity get() = AndroidHost.activity
     private val clipboard get() = activity.getSystemService(ClipboardManager::class.java)
 
     override val languageTag: String get() = Locale.getDefault().toLanguageTag()
-    override val manufacturer: String get() = Build.MANUFACTURER
-    override val canAddTile: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
     override val isMotionReduced: Boolean
       get() = Settings.Global.getFloat(activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
 
@@ -51,18 +43,6 @@ class HybridDevice : HybridDeviceSpec() {
     override fun openSheet(link: String) = activity.startActivity(Launches.sheetIntent(activity, link))
 
     override fun openApp(loginLink: String?) = activity.startActivity(Launches.appIntent(activity, loginLink))
-
-    override fun addTile() {
-      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-      val tile = ComponentName(activity.packageName, TILE_SERVICE)
-      val service = activity.packageManager.getServiceInfo(tile, 0)
-      activity.getSystemService(StatusBarManager::class.java).requestAddTileService(
-        tile,
-        service.loadLabel(activity.packageManager),
-        Icon.createWithResource(activity, service.icon),
-        activity.mainExecutor,
-      ) {}
-    }
 
     override fun showToast(message: String) = Toast.makeText(activity, message, Toast.LENGTH_SHORT).show()
 

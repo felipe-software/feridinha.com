@@ -1,9 +1,12 @@
+export type Network = "INSTAGRAM" | "TIKTOK" | "TWITTER" | "REDDIT"
+
 export type Upload = {
     name: string
     mimeType: string
     size: number
     createdAt: string
     albumId: string | null
+    origin?: Network | "FERIDINHA" | null
     deleteCode?: string
 }
 

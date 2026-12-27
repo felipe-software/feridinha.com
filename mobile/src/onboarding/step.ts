@@ -2,7 +2,7 @@ import { Documents, Vault } from "app-device"
 import { hasToken } from "@/auth/session"
 import { createStore } from "@/store/createStore"
 
-export type OnboardingStep = "button" | "list" | "practice" | "done" | "login" | "closed"
+export type OnboardingStep = "intro" | "button" | "list" | "practice" | "done" | "login" | "closed"
 
 type SavedStep = "login" | "closed"
 
@@ -25,7 +25,7 @@ let savedStep: SavedStep | undefined
 
 const step = createStore<OnboardingStep>(() => {
     savedStep = readSavedStep()
-    return savedStep ?? "button"
+    return savedStep ?? "intro"
 })
 
 const save = (next: SavedStep) => {

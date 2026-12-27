@@ -8,6 +8,7 @@ export const EASE = {
     drag: [0.45, 0, 0.3, 1],
     swoop: [0.5, 0, 0.12, 1],
     rise: [0.65, 0, 0.35, 1],
+    calm: [0.54, 0, 0.46, 1],
 }
 
 export const SPRING = { stiffness: 210, damping: 24 }

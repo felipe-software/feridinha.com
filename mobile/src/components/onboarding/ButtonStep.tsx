@@ -1,55 +1,55 @@
 import { View } from "nitro-ui-renderer"
+import FittedTitle from "@/components/onboarding/FittedTitle"
 import GiantGlyph from "@/components/onboarding/GiantGlyph"
-import GrowingTitle from "@/components/onboarding/GrowingTitle"
 import NetworkName from "@/components/onboarding/NetworkName"
-import OnboardingButton from "@/components/onboarding/OnboardingButton"
+import Rise from "@/components/onboarding/Rise"
 import StepLayout from "@/components/onboarding/StepLayout"
 import { useCycle } from "@/hooks/useCycle"
 import { useFrame } from "@/hooks/useFrame"
 import { useWindowSize } from "@/hooks/useWindowSize"
 import { messages } from "@/i18n"
-import instagramShareIcon from "@/icons/instagram-share.svg"
-import instagramIcon from "@/icons/instagram.svg"
-import redditShareIcon from "@/icons/reddit-share.svg"
-import redditIcon from "@/icons/reddit.svg"
-import tiktokShareIcon from "@/icons/tiktok-share.svg"
-import tiktokIcon from "@/icons/tiktok.svg"
-import xShareIcon from "@/icons/x-share.svg"
-import xIcon from "@/icons/x.svg"
-import { goToStep } from "@/onboarding/step"
+import { CLIMB } from "@/onboarding/introWave"
+import { BUTTON_HEIGHT } from "@/onboarding/layout"
+import { NETWORKS } from "@/onboarding/networks"
 
 const MAX_GLYPH_SIZE = 270
 const TITLE_SHARE = 0.44
+const GLYPH_TRAIL = 170
+const TITLE_TRAIL = 34
+const NAME_DELAY = 750
 
-const NETWORKS = [
-    { name: "Instagram", logo: instagramIcon, button: instagramShareIcon, duration: 1500 },
-    { name: "TikTok", logo: tiktokIcon, button: tiktokShareIcon, duration: 1500 },
-    { name: "X", logo: xIcon, button: xShareIcon, duration: 1500 },
-    { name: "Reddit", logo: redditIcon, button: redditShareIcon, duration: 1500 },
-]
-
-const ButtonStep = () => {
+const ButtonStep = ({ isUncovering }: { isUncovering: boolean }) => {
     const { height } = useWindowSize()
-    const current = useCycle(NETWORKS)
+    const [current, turn] = useCycle(NETWORKS, isUncovering ? CLIMB.duration : 0)
     const [stage, stageRef] = useFrame()
+    const isFirstName = isUncovering && turn === 0
     return (
         <>
             <StepLayout hasHeader>
-                <View ref={stageRef} layout={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-                    {stage &&
-                        NETWORKS.map(({ name, button }) => (
-                            <GiantGlyph
-                                key={name}
-                                icon={button}
-                                size={Math.min(MAX_GLYPH_SIZE, stage.height)}
-                                isShown={name === current.name}
-                            />
-                        ))}
-                </View>
-                <GrowingTitle text={messages.onboardingButton} maxHeight={height * TITLE_SHARE} />
-                <OnboardingButton label={messages.understood} onPress={() => goToStep("list")} />
+                <Rise from={isUncovering ? GLYPH_TRAIL : 0} timing={CLIMB} layout={{ flex: 1 }}>
+                    <View ref={stageRef} layout={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+                        {stage &&
+                            NETWORKS.map(({ name, button }) => (
+                                <GiantGlyph
+                                    key={name}
+                                    icon={button}
+                                    size={Math.min(MAX_GLYPH_SIZE, stage.height)}
+                                    isShown={name === current.name}
+                                />
+                            ))}
+                    </View>
+                </Rise>
+                <Rise from={isUncovering ? TITLE_TRAIL : 0} timing={CLIMB}>
+                    <FittedTitle text={messages.onboardingButton} maxHeight={height * TITLE_SHARE} />
+                </Rise>
+                <View layout={{ height: BUTTON_HEIGHT }} />
             </StepLayout>
-            <NetworkName key={current.name} name={current.name} logo={current.logo} />
+            <NetworkName
+                key={current.name}
+                name={current.name}
+                logo={current.logo}
+                delay={isFirstName ? NAME_DELAY : undefined}
+            />
         </>
     )
 }

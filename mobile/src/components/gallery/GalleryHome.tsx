@@ -1,59 +1,101 @@
-import { useSafeAreaInsets, View } from "nitro-ui-renderer"
+import { useSafeAreaInsets, type ScrollEvent, type ViewRef } from "nitro-ui-renderer"
 import { useCallback, useMemo, useRef, useState } from "react"
-import AccountSheet from "@/components/gallery/AccountSheet"
+import { FilterContext } from "@/components/filters/FilterContext"
+import { FILTER_ROW_HEIGHT } from "@/components/filters/FilterRow"
+import PinnedFilters, { type PinnedFiltersHandle } from "@/components/filters/PinnedFilters"
 import AlbumScreen from "@/components/gallery/AlbumScreen"
-import BottomBar, { getBarSpace } from "@/components/gallery/BottomBar"
+import { SHELF_HEIGHT } from "@/components/gallery/AlbumShelf"
 import GhostGrid from "@/components/gallery/GhostGrid"
 import HistoryGrid, { type GridHandle } from "@/components/gallery/HistoryGrid"
 import HomeMessage from "@/components/gallery/HomeMessage"
 import SendSheet from "@/components/gallery/SendSheet"
+import HomeTabs from "@/components/tabs/HomeTabs"
+import { getDockSpace } from "@/components/tabs/TabDock"
 import ActionButton from "@/components/ui/ActionButton"
 import CrossFade from "@/components/ui/CrossFade"
 import { getAlbums } from "@/history/albums"
+import type { Filter } from "@/history/filters"
 import { getCellSize, getHomeItems } from "@/history/gridRows"
 import { refreshHistory, useHistory } from "@/history/store"
 import { useWindowSize } from "@/hooks/useWindowSize"
 import { messages } from "@/i18n"
-import refreshIcon from "@/icons/refresh.svg"
-import { MAX_FILES, pickFiles } from "@/sending/pickFiles"
+import refreshIcon from "@/icons/solar/restart-linear.svg"
+import { MAX_FILES, pickFiles, type FileSource } from "@/sending/pickFiles"
 import { addSendings, useSendingIds } from "@/sending/queue"
-import { FILL } from "@/theme/layout"
 
 const ALBUM_FADE = 150
 
-const GalleryHome = ({ top }: { top: number }) => {
-    const { bottom } = useSafeAreaInsets()
-    const { width } = useWindowSize()
+const GalleryHome = () => {
+    const { top, bottom } = useSafeAreaInsets()
+    const { width, height } = useWindowSize()
     const { history, hasError } = useHistory()
     const sendingIds = useSendingIds()
     const grid = useRef<GridHandle>(null)
-    const [sheet, setSheet] = useState<"send" | "account">()
+    const filterRow = useRef<ViewRef>(null)
+    const pinnedFilters = useRef<PinnedFiltersHandle>(null)
+    const scrollOffset = useRef(0)
+    const [isChoosing, setIsChoosing] = useState(false)
     const [albumId, setAlbumId] = useState<string>()
+    const [filter, setFilter] = useState<Filter>("all")
 
     const albums = useMemo(() => (history ? getAlbums(history) : []), [history])
+    const uploads = history?.uploads
+    const bottomSpace = getDockSpace(bottom)
+    const shelfHeight = albums.length ? SHELF_HEIGHT : 0
+    const noMatchHeight = Math.max(0, height - top - shelfHeight - FILTER_ROW_HEIGHT - bottomSpace)
     const items = useMemo(
-        () => getHomeItems(history?.uploads ?? [], sendingIds, albums, getCellSize(width)),
-        [albums, history?.uploads, sendingIds, width],
+        () =>
+            getHomeItems({
+                uploads: uploads ?? [],
+                sendingIds,
+                albums,
+                filter,
+                size: getCellSize(width),
+                filterHeight: FILTER_ROW_HEIGHT,
+                noMatchHeight,
+            }),
+        [albums, filter, noMatchHeight, sendingIds, uploads, width],
     )
     const album = albums.find(({ id }) => id === albumId)
-    const bottomSpace = getBarSpace(bottom)
+    const hasFiles = Boolean(uploads?.length || sendingIds.length || albums.length)
+    const hasGrid = hasFiles || filter !== "all"
 
-    const closeSheet = () => setSheet(undefined)
     const closeAlbum = useCallback(() => setAlbumId(undefined), [])
-    const pick = async () => {
-        const files = await pickFiles(MAX_FILES)
+    const readScroll = useCallback(({ contentOffset }: ScrollEvent) => {
+        scrollOffset.current = contentOffset.y
+        pinnedFilters.current?.followScroll(contentOffset.y)
+    }, [])
+    const changeFilter = (next: Filter) => {
+        const isPastFilters = scrollOffset.current > shelfHeight
+        if (isPastFilters) grid.current?.scrollToFilters()
+        else grid.current?.releaseScroll()
+        setFilter(next)
+    }
+    const pick = async (source: FileSource) => {
+        const files = await pickFiles(source, MAX_FILES)
         if (!files.length) return
+        if (filter !== "all") changeFilter("all")
         addSendings(files)
         grid.current?.scrollToTop()
     }
 
     const renderContent = () => {
-        if (items.length) {
+        if (hasGrid) {
             return (
-                <HistoryGrid ref={grid} group="home" items={items} bottomSpace={bottomSpace} onOpenAlbum={setAlbumId} />
+                <HistoryGrid
+                    ref={grid}
+                    group="home"
+                    items={items}
+                    topSpace={top}
+                    bottomSpace={bottomSpace}
+                    onScroll={readScroll}
+                    onOpenAlbum={setAlbumId}
+                />
             )
         }
-        if (history) return <HomeMessage title={messages.emptyHistory} bottomSpace={bottomSpace} />
+        if (history) {
+            return <HomeMessage title={messages.emptyHistory} bottomSpace={bottomSpace} />
+        }
         if (!hasError) return <GhostGrid />
         return (
             <HomeMessage title={messages.historyError} bottomSpace={bottomSpace}>
@@ -64,17 +106,24 @@ const GalleryHome = ({ top }: { top: number }) => {
 
     return (
         <>
-            <View layout={{ ...FILL, top }}>{renderContent()}</View>
-            <BottomBar
-                accountImage={history?.user.profileImage}
-                onSend={() => setSheet("send")}
-                onAccount={() => setSheet("account")}
-            />
+            <HomeTabs sendLabel={messages.send} onSend={() => setIsChoosing(true)}>
+                <FilterContext value={{ filter, row: filterRow, onChange: changeFilter }}>
+                    {renderContent()}
+                </FilterContext>
+                {hasGrid && (
+                    <PinnedFilters
+                        ref={pinnedFilters}
+                        row={filterRow}
+                        rowTop={shelfHeight}
+                        filter={filter}
+                        onChange={changeFilter}
+                    />
+                )}
+            </HomeTabs>
             <CrossFade name={album?.id ?? "home"} duration={ALBUM_FADE}>
                 {album && <AlbumScreen album={album} onClose={closeAlbum} />}
             </CrossFade>
-            {sheet === "send" && <SendSheet onPickFiles={pick} onClosed={closeSheet} />}
-            {sheet === "account" && <AccountSheet user={history?.user} onClosed={closeSheet} />}
+            {isChoosing && <SendSheet onPick={pick} onClosed={() => setIsChoosing(false)} />}
         </>
     )
 }

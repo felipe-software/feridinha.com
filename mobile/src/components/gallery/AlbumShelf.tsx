@@ -5,7 +5,10 @@ import type { Album } from "@/history/types"
 
 const GAP = 10
 const SIDE = 16
-const TOP = 4
+const TOP = 24
+const BOTTOM = 10
+
+export const SHELF_HEIGHT = TOP + FOLDER_HEIGHT + BOTTOM
 
 type Rows = { album: Album }
 
@@ -43,8 +46,8 @@ const AlbumShelf = ({ albums, onOpen }: Props) => {
             dataSource={source}
             renderers={renderers}
             showsHorizontalScrollIndicator={false}
-            contentPadding={{ top: TOP, left: SIDE, right: SIDE - GAP }}
-            layout={{ flex: 0, height: FOLDER_HEIGHT + TOP }}
+            contentPadding={{ top: TOP, right: SIDE - GAP, bottom: BOTTOM, left: SIDE }}
+            layout={{ flex: 0, height: SHELF_HEIGHT }}
         />
     )
 }

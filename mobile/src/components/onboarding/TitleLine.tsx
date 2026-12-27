@@ -5,7 +5,9 @@ const LINE_BOX = 1.24
 const LINE_OVERLAP = -0.13
 const CLIP_ROOM = -24
 
-const TitleLine = ({ text, size }: Line) => (
+type Props = Line & { isCentered?: boolean }
+
+const TitleLine = ({ text, size, isCentered = false }: Props) => (
     <StyledText
         role="hidden"
         text={text}
@@ -16,7 +18,7 @@ const TitleLine = ({ text, size }: Line) => (
         maxScale={1}
         lines={1}
         ellipsis="none"
-        layout={{ marginRight: CLIP_ROOM, marginVertical: size * LINE_OVERLAP }}
+        layout={{ marginRight: isCentered ? 0 : CLIP_ROOM, marginVertical: size * LINE_OVERLAP }}
     />
 )
 

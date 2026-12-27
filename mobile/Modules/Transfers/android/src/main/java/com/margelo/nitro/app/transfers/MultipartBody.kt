@@ -2,9 +2,6 @@ package com.margelo.nitro.app.transfers
 
 import android.content.ContentResolver
 import android.net.Uri
-import android.provider.OpenableColumns
-import android.webkit.MimeTypeMap
-import java.io.File
 import java.io.FileInputStream
 import java.nio.ByteBuffer
 import java.util.UUID
@@ -68,15 +65,5 @@ internal class MultipartBody(
     source.position(slice.position())
   }
 
-  private fun readFileName(): String {
-    val name = (if (uri.scheme == "file") uri.lastPathSegment else queryName()) ?: "file"
-    val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType)
-    val fullName = if (File(name).extension.isEmpty() && extension != null) "$name.$extension" else name
-    return fullName.replace(Regex("[\"\\r\\n]"), "_")
-  }
-
-  private fun queryName() =
-    resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-      if (it.moveToFirst()) it.getString(0) else null
-    }
+  private fun readFileName() = FileNames.read(resolver, uri, mimeType).replace(Regex("[\"\\r\\n]"), "_")
 }

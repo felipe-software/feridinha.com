@@ -16,6 +16,7 @@
     "dependencies": {
         "app-controls": "workspace:*",
         "app-device": "workspace:*",
+        "app-jellytabs": "workspace:*",
         "app-login": "workspace:*",
         "app-media": "workspace:*",
         "app-transfers": "workspace:*",

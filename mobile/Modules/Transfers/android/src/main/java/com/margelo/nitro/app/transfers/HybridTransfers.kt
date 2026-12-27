@@ -28,6 +28,15 @@ class HybridTransfers : HybridTransfersSpec() {
       withContext(Dispatchers.IO) { uris.map(::describe).toTypedArray() }
     }
 
+    override fun pickFiles(limit: Double): Promise<Array<PickedFile>> = Promise.async(scope) {
+      val uris = ActivityResults.request(ActivityResultContracts.OpenMultipleDocuments(), arrayOf("*/*"))
+      withContext(Dispatchers.IO) { uris.take(limit.toInt()).map(::describe).toTypedArray() }
+    }
+
+    override fun readFile(uri: String): Promise<PickedFile> = Promise.async(scope) {
+      withContext(Dispatchers.IO) { describe(Uri.parse(uri)) }
+    }
+
     override fun download(
       url: String,
       name: String,
@@ -49,12 +58,20 @@ class HybridTransfers : HybridTransfersSpec() {
     }
 
     override fun shareFile(uri: String, mimeType: String): Promise<Unit> = Promise.async(scope) {
-      val file = getLocalFile(uri, mimeType)
+      openShareList(getLocalFile(uri, mimeType), mimeType, null)
+    }
+
+    override fun shareAsset(path: String, mimeType: String, title: String): Promise<Unit> = Promise.async(scope) {
+      openShareList(withContext(Dispatchers.IO) { MediaFolder.copyAsset(path) }, mimeType, title)
+    }
+
+    private fun openShareList(file: File, mimeType: String, title: String?) {
       val sharedUri = MediaFolder.toSharedUri(file)
       val intent = Intent(Intent.ACTION_SEND).setType(mimeType).putExtra(Intent.EXTRA_STREAM, sharedUri)
+      intent.putExtra(Intent.EXTRA_TITLE, title)
       intent.clipData = ClipData.newUri(activity.contentResolver, file.name, sharedUri)
       intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-      activity.startActivity(Intent.createChooser(intent, null))
+      activity.startActivity(Intent.createChooser(intent, title))
     }
 
     private suspend fun getLocalFile(uri: String, mimeType: String): File =
@@ -62,8 +79,12 @@ class HybridTransfers : HybridTransfersSpec() {
 
     private fun describe(uri: Uri): PickedFile {
       val resolver = AndroidHost.context.applicationContext.contentResolver
-      val size = resolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: 0
-      return PickedFile(uri.toString(), resolver.getType(uri) ?: "image/jpeg", size.toDouble())
+      val mimeType = resolver.getType(uri) ?: "application/octet-stream"
+      val name = FileNames.read(resolver, uri, mimeType)
+      val size = checkNotNull(resolver.openAssetFileDescriptor(uri, "r")) { "The file is gone" }.use { it.length }
+      if (size >= 0) return PickedFile(uri.toString(), name, mimeType, size.toDouble())
+      val copy = MediaFolder.toLocalFile(uri, mimeType)
+      return PickedFile(Uri.fromFile(copy).toString(), name, mimeType, copy.length().toDouble())
     }
   }
 }

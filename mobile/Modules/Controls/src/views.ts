@@ -17,6 +17,7 @@ export type TouchableProps = SharedViewProps & {
     ripple?: ColorValue
     blocksTouches?: boolean
     isDisabled?: boolean
+    isSelected?: boolean
     label?: string
     role?: TouchableRole
 }
@@ -68,6 +69,9 @@ export const Touchable = registerView("Touchable", () => new TouchableView(), {
     },
     isDisabled: (view, isDisabled) => {
         view.isDisabled = isDisabled ?? false
+    },
+    isSelected: (view, isSelected) => {
+        view.isSelected = isSelected ?? false
     },
     label: (view, label) => {
         view.label = label

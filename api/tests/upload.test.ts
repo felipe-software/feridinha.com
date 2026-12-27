@@ -5,7 +5,6 @@ import constants from "../src/constants";
 import { baseURL, deleteLinks } from "./setup";
 import database from "@/services/database";
 
-const originalWhitelist = [...constants.whitelistedExtensions];
 const originalLimits = { ...constants.upload.fileLimitPerRole };
 
 const file = Bun.file(path.resolve(__dirname, "./assets/inside-limit.jpg"));
@@ -66,21 +65,16 @@ describe("Upload cycle", () => {
             constants.upload.fileLimitPerRole[UserRole.ANONYMOUS] = prev;
         });
 
-        test("remove .jpg/.jpeg/.png from whitelist → 415", async () => {
-            constants.whitelistedExtensions = constants.whitelistedExtensions.filter(
-                (e) => e !== ".jpg" && e !== ".jpeg" && e !== ".png"
-            );
+        test("blacklisted extension → 415", async () => {
             const form = new FormData();
-            form.append("file", file);
+            form.append("file", new File(["x"], "virus.exe"));
             const res = await fetch(`${baseURL}/upload`, { method: "POST", body: form });
             expect(res.status).toBe(415);
-            constants.whitelistedExtensions = originalWhitelist;
         });
     });
 
     describe("Upload after constants reset", () => {
         beforeAll(() => {
-            constants.whitelistedExtensions = originalWhitelist;
             Object.assign(constants.upload.fileLimitPerRole, originalLimits);
         });
 

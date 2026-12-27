@@ -4,7 +4,7 @@ import { useMotion } from "@/hooks/useMotion"
 import { EASE } from "@/theme/motion"
 
 const DURATION = 500
-const GLYPH_ROOM = { paddingVertical: 24, marginVertical: -24 }
+export const GLYPH_ROOM = { paddingVertical: 24, marginVertical: -24 }
 const START = { opacity: 0, y: 25 }
 
 const Entrance = ({ delay, children }: { delay?: number; children: ReactNode }) => {

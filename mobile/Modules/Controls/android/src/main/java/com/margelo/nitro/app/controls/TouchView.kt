@@ -4,12 +4,14 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.view.MotionEvent
 import android.view.ViewParent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
+import android.widget.HorizontalScrollView
 import androidx.core.view.ScrollingView
 import androidx.core.view.ViewCompat
 import com.margelo.nitro.renderer.NitroViewGroup
@@ -59,5 +61,12 @@ internal class TouchView(context: Context) : NitroViewGroup(context) {
     ViewCompat.setScreenReaderFocusable(this, role == TouchableRole.GROUP)
   }
 
-  private fun isInScroller() = generateSequence(parent, ViewParent::getParent).any { it is ScrollingView }
+  fun scrollIntoView(margin: Int) {
+    post { requestRectangleOnScreen(Rect(-margin, 0, width + margin, height)) }
+  }
+
+  private fun isInScroller() = generateSequence(parent, ViewParent::getParent).any { it is ScrollingView || it.isSidewaysScroller() }
+
+  private fun ViewParent.isSidewaysScroller() =
+    this is HorizontalScrollView && (canScrollHorizontally(1) || canScrollHorizontally(-1))
 }

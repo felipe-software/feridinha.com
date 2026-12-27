@@ -107,9 +107,9 @@ export const refreshHistory = () => {
     return refresh
 }
 
-export const addUpload = ({ name, mimeType, size }: Pick<Upload, "name" | "mimeType" | "size">) => {
+export const addUpload = ({ name, mimeType, size, origin }: Pick<Upload, "name" | "mimeType" | "size" | "origin">) => {
     syncHistory()
-    const upload: Upload = { name, mimeType, size, createdAt: new Date().toISOString(), albumId: null }
+    const upload: Upload = { name, mimeType, size, createdAt: new Date().toISOString(), albumId: null, origin }
     unlistedUploads.set(name, upload)
     shownResponse = undefined
     const { history } = store.get()

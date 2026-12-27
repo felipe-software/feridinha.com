@@ -9,6 +9,8 @@ const loadOnce = async (loader: ImageLoader) => {
     return image
 }
 
+export const preloadImages = (loaders: ImageLoader[]) => loaders.forEach(loadOnce)
+
 export const useLoadedImage = (loader: ImageLoader) => {
     const [loaded, setLoaded] = useState(() => ({ loader, image: images.get(loader) }))
     const isLoaded = loaded.loader === loader && !!loaded.image
@@ -24,5 +26,5 @@ export const useLoadedImage = (loader: ImageLoader) => {
         }
     }, [isLoaded, loader])
 
-    return isLoaded && loaded.image ? loaded.image : loader
+    return isLoaded && loaded.image ? loaded.image : (images.get(loader) ?? loader)
 }

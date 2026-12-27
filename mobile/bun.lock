@@ -7,6 +7,7 @@
       "dependencies": {
         "app-controls": "workspace:*",
         "app-device": "workspace:*",
+        "app-jellytabs": "workspace:*",
         "app-login": "workspace:*",
         "app-media": "workspace:*",
         "app-transfers": "workspace:*",
@@ -33,6 +34,14 @@
       "version": "0.0.0",
       "dependencies": {
         "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+      },
+    },
+    "Modules/JellyTabs": {
+      "name": "app-jellytabs",
+      "version": "0.0.0",
+      "dependencies": {
+        "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+        "nitro-ui-renderer": "0.8.0",
       },
     },
     "Modules/Login": {
@@ -216,6 +225,8 @@
     "app-controls": ["app-controls@workspace:Modules/Controls"],
 
     "app-device": ["app-device@workspace:Modules/Device"],
+
+    "app-jellytabs": ["app-jellytabs@workspace:Modules/JellyTabs"],
 
     "app-login": ["app-login@workspace:Modules/Login"],
 

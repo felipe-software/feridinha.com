@@ -5,8 +5,8 @@ import ActionButton from "@/components/ui/ActionButton"
 import { getMediaKind } from "@/history/mediaKind"
 import type { Upload } from "@/history/types"
 import { messages } from "@/i18n"
-import closeIcon from "@/icons/close.svg"
-import trashIcon from "@/icons/trash.svg"
+import closeIcon from "@/icons/solar/close-linear.svg"
+import trashIcon from "@/icons/solar/trash-bin-minimalistic-linear.svg"
 
 type Props = { upload: Upload; onDelete: () => void; onClosed: () => void }
 

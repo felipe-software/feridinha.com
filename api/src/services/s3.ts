@@ -11,11 +11,15 @@ const s3Client = new bun.S3Client({
     bucket: myEnv.S3_BUCKET,
 });
 
+const INLINE_TYPES = /^(image\/(?!svg)|video\/|audio\/|text\/plain|application\/(pdf|json)(;|$))/;
+
 const uploadFile = async ({ from, to, isAbsolute = false }: { from: string; to: string; isAbsolute?: boolean }): Promise<boolean> => {
     const fileWithPath = isAbsolute ? from : fileUtils.getUploadFilePath(from);
     const file = bun.file(fileWithPath);
 
-    await s3Client.write(to, file, { acl: "public-read" });
+    const contentDisposition = INLINE_TYPES.test(bun.file(to).type) ? "inline" : "attachment";
+
+    await s3Client.write(to, file, { acl: "public-read", contentDisposition });
 
     return true;
 };

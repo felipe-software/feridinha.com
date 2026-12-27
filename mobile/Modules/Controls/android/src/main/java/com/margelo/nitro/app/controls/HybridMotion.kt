@@ -2,8 +2,11 @@ package com.margelo.nitro.app.controls
 
 import android.animation.TimeInterpolator
 import android.view.View
+import android.view.ViewGroup
 import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
+import android.widget.HorizontalScrollView
+import androidx.core.view.descendants
 import androidx.dynamicanimation.animation.DynamicAnimation
 import androidx.dynamicanimation.animation.DynamicAnimation.ViewProperty
 import com.margelo.nitro.core.Callback
@@ -37,6 +40,14 @@ class HybridMotion : HybridMotionSpec() {
       val velocity = (spring.velocity ?: 0.0).toFloat() * native.resources.displayMetrics.density
       values.forEach { (property, value) -> ViewMotions.of(native).spring(property, value, spring, velocity, run) }
     }
+
+    override fun copyScroll(from: HybridViewSpec, to: HybridViewSpec) {
+      val offset = findSidewaysScroller(from)?.scrollX ?: return
+      findSidewaysScroller(to)?.scrollTo(offset, 0)
+    }
+
+    private fun findSidewaysScroller(view: HybridViewSpec) =
+      (ViewState.of(view).view as? ViewGroup)?.descendants?.firstOrNull { it is HorizontalScrollView }
 
     override fun stop(view: HybridViewSpec) = ViewMotions.of(ViewState.of(view).view).stopAll()
 

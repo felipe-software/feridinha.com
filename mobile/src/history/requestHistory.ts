@@ -32,12 +32,13 @@ export const parseHistory = (response: string): History => {
     const { name, profileImage, uploads, albums } = body.data
     return {
         user: { name, profileImage },
-        uploads: uploads.filter(isKept).map(({ name, mimeType, size, createdAt, albumId, deleteCode }) => ({
+        uploads: uploads.filter(isKept).map(({ name, mimeType, size, createdAt, albumId, origin, deleteCode }) => ({
             name,
             mimeType,
             size,
             createdAt,
             albumId,
+            origin,
             deleteCode,
         })),
         albums: albums.filter(isKept).map(({ id, name }) => ({ id, name })),

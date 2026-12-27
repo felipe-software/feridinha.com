@@ -7,6 +7,7 @@ import com.margelo.nitro.renderer.AndroidHost
 import com.margelo.nitro.renderer.NativeView
 import com.margelo.nitro.renderer.ViewOperations
 import com.margelo.nitro.renderer.ViewState
+import kotlin.math.roundToInt
 
 class HybridTouchable private constructor(private val view: TouchView, override val nativeState: ViewState) :
   HybridTouchableSpec(), NativeView, ViewOperations by nativeState {
@@ -29,6 +30,12 @@ class HybridTouchable private constructor(private val view: TouchView, override 
   override var label: String? = null
   override var blocksTouches by view::blocksTouches
   override var isDisabled by view::isDisabled
+
+  override var isSelected: Boolean
+    get() = view.isSelected
+    set(value) { view.isSelected = value }
+
+  override fun scrollIntoView(margin: Double) = view.scrollIntoView((margin * nativeState.density).roundToInt())
 
   override fun afterUpdate() {
     nativeState.afterUpdate()
