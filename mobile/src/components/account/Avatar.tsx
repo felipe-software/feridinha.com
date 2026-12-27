@@ -1,7 +1,7 @@
 import { Picture } from "app-media"
 import { View } from "nitro-ui-renderer"
 import Icon from "@/components/ui/Icon"
-import personIcon from "@/icons/person.svg"
+import personIcon from "@/icons/solar/user-bold.svg"
 import { colors } from "@/theme/colors"
 import { FILL } from "@/theme/layout"
 

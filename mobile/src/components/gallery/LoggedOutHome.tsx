@@ -8,7 +8,7 @@ import HomeTabs from "@/components/tabs/HomeTabs"
 import { getDockSpace } from "@/components/tabs/TabDock"
 import ActionButton from "@/components/ui/ActionButton"
 import { messages } from "@/i18n"
-import loginIcon from "@/icons/login.svg"
+import loginIcon from "@/icons/solar/login-2-linear.svg"
 import { goToStep } from "@/onboarding/step"
 import { pickFiles } from "@/sending/pickFiles"
 

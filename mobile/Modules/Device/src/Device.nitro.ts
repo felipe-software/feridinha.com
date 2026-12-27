@@ -8,7 +8,6 @@ export * from "#nitro/Device"
 export declare class Device extends HybridObject {
     static readonly languageTag: string
     static readonly manufacturer: string
-    static readonly canAddTile: boolean
     static readonly isMotionReduced: boolean
 
     static getLaunch(): Launch | undefined
@@ -19,7 +18,6 @@ export declare class Device extends HybridObject {
     static openSheet(link: string): void
     static openApp(loginLink?: string): void
 
-    static addTile(): void
     static showToast(message: string): void
     static openUrl(url: string): void
     static shareText(text: string): void

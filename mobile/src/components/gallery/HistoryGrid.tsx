@@ -1,4 +1,4 @@
-import { List, ListDataSource, type ListProps, type ListRenderers } from "nitro-ui-renderer"
+import { List, ListDataSource, type ListProps, type ListRenderers, type ScrollEvent } from "nitro-ui-renderer"
 import { useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from "react"
 import AlbumShelf from "@/components/gallery/AlbumShelf"
 import CellRow from "@/components/gallery/CellRow"
@@ -16,7 +16,9 @@ type Props = {
     ref?: Ref<GridHandle>
     group: string
     items: GridItem[]
+    topSpace?: number
     bottomSpace: number
+    onScroll?: (event: ScrollEvent) => void
     onOpenAlbum?: (id: string) => void
 }
 
@@ -36,7 +38,7 @@ const getUploads = (items: GridItem[]) =>
 const findRow = (items: GridItem[], name: string) =>
     items.find((item) => item.type === "cells" && item.data.cells.some((cell) => getCellKey(cell) === name))
 
-const HistoryGrid = ({ ref, group, items, bottomSpace, onOpenAlbum }: Props) => {
+const HistoryGrid = ({ ref, group, items, topSpace = 0, bottomSpace, onScroll, onOpenAlbum }: Props) => {
     const [source] = useState(() => createSource(items))
     const [isRefreshing, setIsRefreshing] = useState(false)
     const [anchor, setAnchor] = useState<Anchor>()
@@ -82,8 +84,14 @@ const HistoryGrid = ({ ref, group, items, bottomSpace, onOpenAlbum }: Props) => 
             renderers={renderers}
             anchorItem={anchor}
             showsVerticalScrollIndicator={false}
-            contentPadding={{ bottom: bottomSpace }}
-            refreshControl={{ onRefresh: refresh, refreshing: isRefreshing, tintColor: colors.purple }}
+            onScroll={onScroll}
+            contentPadding={{ top: topSpace, bottom: bottomSpace }}
+            refreshControl={{
+                onRefresh: refresh,
+                refreshing: isRefreshing,
+                progressViewOffset: topSpace,
+                tintColor: colors.purple,
+            }}
             layout={{ flex: 1 }}
         />
     )

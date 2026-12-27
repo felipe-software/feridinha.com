@@ -29,11 +29,14 @@ import kotlin.math.roundToInt
 private const val ICON_VIEWPORT = 24f
 private const val LABEL_PADDING_DP = 4f
 private const val ROUNDING_TOLERANCE = 0.0001f
-private const val ICON_SIZE_DP = 28f
+private const val ICON_SIZE_DP = 36f
 private const val ICON_LABEL_GAP_DP = 1f
 private const val LABEL_SIZE_SP = 11f
 private const val ACTIVE_LABEL_WEIGHT = 600
 private const val INACTIVE_LABEL_WEIGHT = 500
+
+private fun parseIconPath(pathData: String) =
+  PathParser.createPathFromPathData(pathData).apply { fillType = Path.FillType.EVEN_ODD }
 
 internal fun rasterizeTabIcon(pathData: String, width: Int, height: Int): Bitmap {
   val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ALPHA_8)
@@ -41,7 +44,7 @@ internal fun rasterizeTabIcon(pathData: String, width: Int, height: Int): Bitmap
   val canvas = Canvas(bitmap)
   canvas.translate((width - size) / 2f, (height - size) / 2f)
   canvas.scale(size / ICON_VIEWPORT, size / ICON_VIEWPORT)
-  canvas.drawPath(PathParser.createPathFromPathData(pathData), Paint(Paint.ANTI_ALIAS_FLAG))
+  canvas.drawPath(parseIconPath(pathData), Paint(Paint.ANTI_ALIAS_FLAG))
   return bitmap
 }
 
@@ -97,7 +100,7 @@ internal class JellyTabFaceView(
   fun setContent(nextLabel: String, nextIconPath: String) {
     label = nextLabel
     iconPath = nextIconPath
-    iconVector = PathParser.createPathFromPathData(nextIconPath)
+    iconVector = parseIconPath(nextIconPath)
   }
 
   fun setContentColor(color: Int) {

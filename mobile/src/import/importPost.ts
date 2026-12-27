@@ -4,7 +4,7 @@ import { API_URL } from "@/config"
 import { addUpload, endSession } from "@/history/store"
 import { languageTag, messages } from "@/i18n"
 import { ImportError, LoginNeededError, PermanentError, TOO_LARGE_CODE } from "@/import/errors"
-import { resolvePostLink } from "@/import/postLink"
+import { getNetwork, resolvePostLink } from "@/import/postLink"
 import type { ImportedFile } from "@/import/types"
 import { isPracticeText, PRACTICE_FILE } from "@/onboarding/practiceFile"
 
@@ -54,6 +54,6 @@ export const importPost = async (sharedText: string): Promise<ImportedFile> => {
     }
 
     const file = { url: body.message, name: body.filename, mimeType: body.mimeType, size: body.size }
-    if (isLoggedIn) addUpload(file)
+    if (isLoggedIn) addUpload({ ...file, origin: getNetwork(link) })
     return file
 }

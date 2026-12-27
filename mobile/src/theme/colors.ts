@@ -7,6 +7,7 @@ export const colors = {
     foreground: "#f8f8f8",
     white: "#ffffff",
     scrim: "#0808128c",
+    shadow: "#00000077",
     ripple: "#f8f8f833",
     purple: "#b13aec",
     twitch: "#9146ff",

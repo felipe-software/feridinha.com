@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.view.MotionEvent
@@ -57,6 +58,10 @@ internal class TouchView(context: Context) : NitroViewGroup(context) {
       else -> IMPORTANT_FOR_ACCESSIBILITY_YES
     }
     ViewCompat.setScreenReaderFocusable(this, role == TouchableRole.GROUP)
+  }
+
+  fun scrollIntoView(margin: Int) {
+    post { requestRectangleOnScreen(Rect(-margin, 0, width + margin, height)) }
   }
 
   private fun isInScroller() = generateSequence(parent, ViewParent::getParent).any { it is ScrollingView }

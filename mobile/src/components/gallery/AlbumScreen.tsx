@@ -3,11 +3,11 @@ import { useSafeAreaInsets, View } from "nitro-ui-renderer"
 import { useMemo } from "react"
 import HistoryGrid from "@/components/gallery/HistoryGrid"
 import GlyphButton from "@/components/ui/GlyphButton"
-import { getAlbumItems, getCellSize } from "@/history/gridRows"
+import { getCellSize, getPlainItems } from "@/history/gridRows"
 import type { Album } from "@/history/types"
 import { useWindowSize } from "@/hooks/useWindowSize"
 import { messages } from "@/i18n"
-import backIcon from "@/icons/back.svg"
+import backIcon from "@/icons/solar/arrow-left-linear.svg"
 import { useBack } from "@/launch/useBack"
 import { colors } from "@/theme/colors"
 
@@ -16,7 +16,7 @@ type Props = { album: Album; onClose: () => void }
 const AlbumScreen = ({ album: { id, name, uploads }, onClose }: Props) => {
     const { top, bottom } = useSafeAreaInsets()
     const { width } = useWindowSize()
-    const items = useMemo(() => getAlbumItems(uploads, getCellSize(width)), [uploads, width])
+    const items = useMemo(() => getPlainItems(uploads, getCellSize(width)), [uploads, width])
 
     useBack(onClose)
 

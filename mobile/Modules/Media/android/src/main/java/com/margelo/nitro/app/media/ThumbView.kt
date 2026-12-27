@@ -23,7 +23,9 @@ private const val COMPACT_FILE_GLYPH = 18f
 private const val FILE_GAP = 4f
 private const val TEXT_SIZE = 12f
 private const val PILL_HEIGHT = 40f
-private const val PILL_GLYPH = 16f
+private const val PILL_LINE = 16f
+private const val PILL_GLYPH = 11f
+private const val PILL_GLYPH_GAP = 4f
 private const val PILL_SIDE = 6f
 private const val PILL_BOTTOM = 4f
 private const val PILL_SHADE = 0xB3
@@ -168,11 +170,11 @@ internal class ThumbView(context: Context) : View(context) {
   private fun drawDuration(canvas: Canvas, text: String) {
     canvas.drawRect(0f, height - PILL_HEIGHT * density, width.toFloat(), height.toFloat(), shadePaint)
     val left = width - PILL_SIDE * density - textPaint.measureText(text)
-    val glyphTop = height - (PILL_BOTTOM + PILL_GLYPH) * density
     val metrics = textPaint.fontMetrics
-    val center = glyphTop + PILL_GLYPH * density / 2
+    val center = height - (PILL_BOTTOM + PILL_LINE / 2) * density
+    val glyphSize = PILL_GLYPH * density
     canvas.drawText(text, left, center - (metrics.ascent + metrics.descent) / 2, textPaint)
-    Glyphs.PLAY.draw(canvas, left - PILL_GLYPH * density, glyphTop, PILL_GLYPH * density, textPaint)
+    Glyphs.PLAY.draw(canvas, left - glyphSize - PILL_GLYPH_GAP * density, center - glyphSize / 2, glyphSize, textPaint)
   }
 
   private fun drawFile(canvas: Canvas) {

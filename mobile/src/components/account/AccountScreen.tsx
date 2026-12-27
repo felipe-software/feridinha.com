@@ -1,5 +1,4 @@
 import { StyledText } from "app-controls"
-import { Device } from "app-device"
 import { ScrollView, ScrollViewContent, useSafeAreaInsets, View } from "nitro-ui-renderer"
 import Avatar from "@/components/account/Avatar"
 import MenuCard from "@/components/account/MenuCard"
@@ -8,12 +7,10 @@ import { getDockSpace } from "@/components/tabs/TabDock"
 import ActionButton from "@/components/ui/ActionButton"
 import { endSession, useHistory, useIsLoggedIn } from "@/history/store"
 import { messages } from "@/i18n"
-import addIcon from "@/icons/add-circle.svg"
-import helpIcon from "@/icons/help.svg"
-import loginIcon from "@/icons/login.svg"
-import logoutIcon from "@/icons/logout.svg"
-import pinIcon from "@/icons/pin.svg"
-import trashIcon from "@/icons/trash.svg"
+import helpIcon from "@/icons/solar/question-circle-linear.svg"
+import loginIcon from "@/icons/solar/login-2-linear.svg"
+import logoutIcon from "@/icons/solar/logout-2-linear.svg"
+import trashIcon from "@/icons/solar/trash-bin-minimalistic-linear.svg"
 import { goToStep } from "@/onboarding/step"
 
 const AccountScreen = ({ onDelete }: { onDelete: () => void }) => {
@@ -47,8 +44,6 @@ const AccountScreen = ({ onDelete }: { onDelete: () => void }) => {
                     <ActionButton isPrimary icon={loginIcon} label={messages.login} onPress={() => goToStep("login")} />
                 )}
                 <MenuCard>
-                    <MenuItem icon={pinIcon} label={messages.pin} onPress={() => Device.shareText(messages.pinHint)} />
-                    {Device.canAddTile && <MenuItem icon={addIcon} label={messages.addTile} onPress={Device.addTile} />}
                     <MenuItem icon={helpIcon} label={messages.howToUse} onPress={() => goToStep("button")} />
                 </MenuCard>
                 {isLoggedIn && (

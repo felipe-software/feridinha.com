@@ -54,8 +54,8 @@ const toItems = (sections: Section[], size: number) => {
     return items
 }
 
-export const getAlbumItems = (uploads: Upload[], size: number) =>
-    toItems([{ key: "album", cells: uploads.map(toUploadCell) }], size)
+export const getPlainItems = (uploads: Upload[], size: number) =>
+    toItems([{ key: "plain", cells: uploads.map(toUploadCell) }], size)
 
 export const getHomeItems = (uploads: Upload[], sendingIds: string[], albums: Album[], size: number) => {
     const items = toItems(getSections(uploads, sendingIds), size)
