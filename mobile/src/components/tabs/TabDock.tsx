@@ -1,6 +1,6 @@
 import { Touchable } from "app-controls"
 import { JellyTabBar } from "app-jellytabs"
-import { useSafeAreaInsets, View } from "nitro-ui-renderer"
+import { Application, useSafeAreaInsets, View } from "nitro-ui-renderer"
 import { TAB_ITEMS, TAB_NAMES, type TabName } from "@/components/tabs/tabItems"
 import Icon from "@/components/ui/Icon"
 import addIcon from "@/icons/solar/add-linear.svg"
@@ -12,7 +12,7 @@ const TRACK_HEIGHT = 64
 const TRACK_WIDTH = 188
 const EDGE_SPACE = 20
 const MAX_WIDTH = 430
-const SHADOW = [{ offsetX: 0, offsetY: 4, blurRadius: 16, color: colors.shadow }]
+const SHADOW = Application.supportsShadows ? [{ offsetX: 0, offsetY: 4, blurRadius: 16, color: colors.shadow }] : undefined
 
 const getEdgeSpace = (bottomInset: number) => Math.max(bottomInset, EDGE_SPACE) + 8
 
