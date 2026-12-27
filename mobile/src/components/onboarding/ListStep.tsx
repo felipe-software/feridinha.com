@@ -1,15 +1,15 @@
-import { View } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { useSafeAreaInsets, View } from "nitro-ui-renderer"
 import GrowingTitle from "@/components/onboarding/GrowingTitle"
 import OnboardingButton from "@/components/onboarding/OnboardingButton"
 import ShareListDemo from "@/components/onboarding/ShareListDemo"
 import StepLayout from "@/components/onboarding/StepLayout"
-import { useArea } from "@/hooks/useArea"
 import { useCycle } from "@/hooks/useCycle"
+import { useFrame } from "@/hooks/useFrame"
 import { messages } from "@/i18n"
 import { HEADER_HEIGHT } from "@/onboarding/layout"
 import { listFrames } from "@/onboarding/listLesson"
 import { goToStep } from "@/onboarding/step"
+import { colors, fade } from "@/theme/colors"
 
 const LIST_GAP = 10
 const VISIBLE_LIST_HEIGHT = 280
@@ -17,15 +17,18 @@ const VISIBLE_LIST_HEIGHT = 280
 const ListStep = () => {
     const { top } = useSafeAreaInsets()
     const frame = useCycle(listFrames)
-    const [titleArea, onTitleLayout] = useArea()
+    const [titleArea, titleRef] = useFrame()
     const listTop = top + HEADER_HEIGHT + LIST_GAP
 
     return (
-        <View className="flex-1" style={{ paddingTop: listTop + VISIBLE_LIST_HEIGHT }}>
+        <View layout={{ flex: 1, paddingTop: listTop + VISIBLE_LIST_HEIGHT }}>
             <ShareListDemo frame={frame} top={listTop} />
-            <View className="h-18 bg-linear-to-t from-base-dark to-base-dark/0" />
-            <StepLayout className="bg-base-dark">
-                <View onLayout={onTitleLayout} className="flex-1 justify-end">
+            <View
+                layout={{ height: 72 }}
+                style={{ background: { type: "linear-gradient", colors: [fade(colors.baseDark, 0), colors.baseDark] } }}
+            />
+            <StepLayout background={colors.baseDark}>
+                <View ref={titleRef} layout={{ flex: 1, justifyContent: "flex-end" }}>
                     {titleArea && <GrowingTitle key={frame.title} text={frame.title} maxHeight={titleArea.height} />}
                 </View>
                 <OnboardingButton label={messages.tryIt} onPress={() => goToStep("practice")} />

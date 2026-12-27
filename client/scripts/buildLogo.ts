@@ -8,12 +8,11 @@ type Box = { x: number; y: number; width: number; height: number }
 const ROOT = path.join(import.meta.dir, "../..")
 const CLIENT = "client/public"
 const EXTENSION = "extension/public/icon"
-const MOBILE = "mobile/assets"
-const TILE = "mobile/modules/share-sheet/android/src/main/res/drawable/feridinha_tile.xml"
+const ANDROID = "mobile/android/app/src/main/res"
 
 const SUPERSAMPLING = 4
 const MAX_RENDER_SIZE = 4096
-const APP_ICON_SIZE = 1024
+const LAUNCHER_ICON_SIZES = { mdpi: 108, hdpi: 162, xhdpi: 216, xxhdpi: 324, xxxhdpi: 432 }
 const APP_VIEW = 555
 const APP_MARK_SCALE = 0.275
 const ADAPTIVE_BLEED = 108 / 72
@@ -87,7 +86,6 @@ const drawBackdrop = (paint: (layers: Layer[]) => string) => paint([BADGE.sky, .
 const drawAppMark = (paint: (layers: Layer[]) => string) =>
     createShadow(APP_MARK_SCALE) + centerMark(paint(LOGO_LAYERS), APP_MARK_SCALE)
 
-const appIcon = createSvg(centeredBox(APP_VIEW), (paint) => drawBackdrop(paint) + drawAppMark(paint))
 const adaptiveBackground = createSvg(centeredBox(APP_VIEW * ADAPTIVE_BLEED), drawBackdrop)
 const adaptiveForeground = createSvg(centeredBox(APP_VIEW * ADAPTIVE_BLEED), drawAppMark)
 
@@ -149,7 +147,7 @@ const savePng = async (file: string, svg: string, size: number, margin?: number)
 
 await save(`${CLIENT}/icon.svg`, mark)
 await save(`${CLIENT}/favicon.svg`, badge)
-await save(TILE, tile())
+await save(`${ANDROID}/drawable/feridinha_tile.xml`, tile())
 
 await savePng(`${CLIENT}/icon.png`, mark, LOGO_SIZE.width)
 await savePng(`${CLIENT}/favicon.png`, badge, BADGE.size)
@@ -165,6 +163,8 @@ await save(`${CLIENT}/favicon.ico`, createIco(icoImages))
 for (const size of [16, 32, 48, 64, 96]) await savePng(`${EXTENSION}/${size}.png`, badge, size)
 await savePng(`${EXTENSION}/128.png`, badge, 128, 16)
 
-await savePng(`${MOBILE}/adaptive-icon.png`, adaptiveForeground, APP_ICON_SIZE)
-await savePng(`${MOBILE}/adaptive-icon-background.png`, adaptiveBackground, APP_ICON_SIZE)
-await save(`${MOBILE}/icon.png`, await (await render(appIcon, APP_ICON_SIZE)).removeAlpha().toBuffer())
+for (const [density, size] of Object.entries(LAUNCHER_ICON_SIZES)) {
+    const folder = `${ANDROID}/mipmap-${density}`
+    await savePng(`${folder}/ic_launcher_foreground.png`, adaptiveForeground, size)
+    await savePng(`${folder}/ic_launcher_background.png`, adaptiveBackground, size)
+}
