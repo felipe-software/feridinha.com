@@ -17,7 +17,6 @@ export type TouchableProps = SharedViewProps & {
     ripple?: ColorValue
     blocksTouches?: boolean
     isDisabled?: boolean
-    isPrivate?: boolean
     label?: string
     role?: TouchableRole
 }
@@ -36,7 +35,6 @@ export type StyledTextProps = LeafProps & {
     isCentered?: boolean
     isBalanced?: boolean
     isLive?: boolean
-    isPrivate?: boolean
     shadowColor?: ColorValue
     role?: TextRole
 }
@@ -70,9 +68,6 @@ export const Touchable = registerView("Touchable", () => new TouchableView(), {
     },
     isDisabled: (view, isDisabled) => {
         view.isDisabled = isDisabled ?? false
-    },
-    isPrivate: (view, isPrivate) => {
-        view.isPrivate = isPrivate ?? false
     },
     label: (view, label) => {
         view.label = label
@@ -122,9 +117,6 @@ export const StyledText = registerView("StyledText", () => new StyledTextView(),
     },
     isLive: (view, isLive) => {
         view.isLive = isLive ?? false
-    },
-    isPrivate: (view, isPrivate) => {
-        view.isPrivate = isPrivate ?? false
     },
     shadowColor: (view, color) => {
         view.shadowColor = toColor(color)

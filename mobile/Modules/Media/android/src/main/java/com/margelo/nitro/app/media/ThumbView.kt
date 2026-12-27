@@ -15,7 +15,6 @@ import android.os.SystemClock
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
-import com.margelo.nitro.app.controls.NO_CAPTURE
 import com.margelo.nitro.app.controls.TextFamily
 import com.margelo.nitro.app.controls.TextFonts
 

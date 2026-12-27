@@ -1,6 +1,5 @@
 package com.margelo.nitro.app.controls
 
-import com.margelo.nitro.app.analytics.Tracking
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.ErrorSource
 import com.margelo.nitro.core.callOnUI
@@ -21,21 +20,15 @@ class HybridTouchable private constructor(private val view: TouchView, override 
     set(value) {
       field = value
       if (value == null) view.setOnClickListener(null)
-      else view.setOnClickListener { press(value) }
+      else view.setOnClickListener { value.callOnUI(ErrorSource.UI_CALLBACK) }
       view.isClickable = value != null
     }
 
   override var rippleColor: Double? = null
   override var role: TouchableRole? = null
   override var label: String? = null
-  override var isPrivate = false
   override var blocksTouches by view::blocksTouches
   override var isDisabled by view::isDisabled
-
-  private fun press(onPress: Callback<() -> Unit>) {
-    if (role == TouchableRole.BUTTON) Tracking.captureTap(label.takeUnless { isPrivate })
-    onPress.callOnUI(ErrorSource.UI_CALLBACK)
-  }
 
   override fun afterUpdate() {
     nativeState.afterUpdate()

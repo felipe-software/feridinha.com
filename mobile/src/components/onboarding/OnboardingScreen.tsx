@@ -1,7 +1,6 @@
 import { StyledText, Touchable } from "app-controls"
 import { Device } from "app-device"
 import { useSafeAreaInsets, View } from "nitro-ui-renderer"
-import { useScreen } from "@/analytics/useScreen"
 import { requestLogin } from "@/auth/loginRequest"
 import ButtonStep from "@/components/onboarding/ButtonStep"
 import ListStep from "@/components/onboarding/ListStep"
@@ -43,7 +42,6 @@ const OnboardingScreen = ({ step, link }: Props) => {
     const isPracticing = step === "practice" || isDone
     const hasSkip = !isDone && step !== "login"
 
-    useScreen(`Onboarding ${step}`)
     useBack(getBackAction(step, link))
 
     return (

@@ -16,12 +16,9 @@ bun run apk                             # release APK in android/app/build/outpu
 bun run typecheck
 ```
 
-- `Modules/`: the Kotlin side. `Analytics` (PostHog), `Controls` (text, touch, shapes, motion), `Device` (launches, clipboard, tile, session storage), `Login` (Google, Discord and the browser tab), `Media` (thumbnails, photo viewer, video) and `Transfers` (picker, uploads, gallery). After editing a `*.nitro.ts` spec, run `bunx nitro-ui prepare`.
+- `Modules/`: the Kotlin side. `Controls` (text, touch, shapes, motion), `Device` (launches, clipboard, tile, session storage), `Login` (Google, Discord and the browser tab), `Media` (thumbnails, photo viewer, video) and `Transfers` (picker, uploads, gallery). After editing a `*.nitro.ts` spec, run `bunx nitro-ui prepare`.
 - The share sheet runs in its own process (`:share`). Both processes read the same session and history, and sync when the app comes back to the front.
-- PostHog gets screens, taps, errors, crashes and session replays, through `feridinha.com/faro`. Debug builds send nothing. A new screen or sheet calls `useScreen("Name")`, and a caught error the user should not hit goes to `reportError`.
-- Replays cover photos, videos and any text with `isPrivate`. Set it on everything the user wrote, such as names and album titles, and on a `Touchable` whose label has it.
-- PostHog hides a view whose tag or content description is `ph-no-capture`. NitroUI keeps its own object in the tag, so our views use the description and give the real label back to TalkBack. `ReplayLayout` marks list cells as laid out, or PostHog drops every frame that shows a list.
-- PostHog does not record deep links, since the only links that open the app carry login tickets.
+- PostHog gets errors, crashes and session replays from release builds, through `feridinha.com/faro` (`FeridinhaApp.kt`). It only covers standard Android views in a replay, so a new view that shows user media needs `NO_CAPTURE`. It does not record deep links, since they carry login tickets.
 - Pass icons through `Icon`: a plain `Image` only loads while it is on screen, so it stays empty in a sheet that opens from below.
 - The link parser, the logo and the loading animations come from `../extension/utils`. `bundler/sharedTsconfig.ts` makes them build without installing the extension.
 - Glide stays on 5.0.7: newer versions need compileSdk 37, and NitroUI uses 36.

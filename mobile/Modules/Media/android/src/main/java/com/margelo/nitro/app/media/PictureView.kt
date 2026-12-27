@@ -9,7 +9,6 @@ import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
-import com.margelo.nitro.app.controls.NO_CAPTURE
 
 internal class PictureView(context: Context) : View(context) {
   var onReady: (Float) -> Unit = {}

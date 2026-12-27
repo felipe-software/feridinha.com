@@ -10,7 +10,7 @@ export type Upload = {
 export type Album = { id: string; name: string; uploads: Upload[] }
 
 export type History = {
-    user: { id?: string; name: string; profileImage: string }
+    user: { name: string; profileImage: string }
     uploads: Upload[]
     albums: { id: string; name: string }[]
 }

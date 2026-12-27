@@ -1,4 +1,3 @@
-import { Analytics } from "app-analytics"
 import { Device } from "app-device"
 import { Transfers } from "app-transfers"
 import RailButton from "@/components/file/RailButton"
@@ -26,9 +25,7 @@ const FileActions = ({ file: { url, uri, mimeType }, copied, onCopiedChange, onE
         try {
             await action()
             onCopiedChange(target)
-            Analytics.capture("file_action", { action: target ?? "share", source: "sheet" })
-        } catch (error) {
-            reportError(error)
+        } catch {
             onError(true)
         }
     }

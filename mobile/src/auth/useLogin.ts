@@ -12,8 +12,7 @@ export const useLogin = (onLogin: () => void) => {
         try {
             const isLoggedIn = await logIn(provider)
             if (isLoggedIn) onLogin()
-        } catch (error) {
-            reportError(error)
+        } catch {
             setHasError(true)
         } finally {
             setPendingProvider(undefined)

@@ -17,8 +17,7 @@ const DeleteAccountForm = ({ onCancel }: { onCancel: () => void }) => {
         setIsPending(true)
         try {
             await deleteAccount()
-        } catch (error) {
-            reportError(error)
+        } catch {
             setHasError(true)
             setIsPending(false)
         }

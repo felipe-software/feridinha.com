@@ -11,7 +11,6 @@ import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
-import com.margelo.nitro.app.controls.NO_CAPTURE
 import kotlin.math.max
 import kotlin.math.roundToInt
 

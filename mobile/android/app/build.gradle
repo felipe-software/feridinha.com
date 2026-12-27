@@ -40,4 +40,5 @@ android {
 
 dependencies {
   implementation project(":runtime")
+  implementation "com.posthog:posthog-android:4.7.0"
 }

@@ -14,7 +14,6 @@
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
-        "app-analytics": "workspace:*",
         "app-controls": "workspace:*",
         "app-device": "workspace:*",
         "app-login": "workspace:*",

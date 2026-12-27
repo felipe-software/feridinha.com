@@ -1,25 +1,47 @@
 package com.feridinha.app
 
 import android.app.Application
-import android.content.SharedPreferences
+import android.content.pm.ApplicationInfo
 import android.os.Build
-import com.margelo.nitro.app.analytics.Tracking
+import com.margelo.nitroui.runtime.NitroActivity
+import com.margelo.nitroui.runtime.OTABundleDescriptor
+import com.margelo.nitroui.runtime.OTABundleProvider
+import com.posthog.PostHog
+import com.posthog.android.PostHogAndroid
+import com.posthog.android.PostHogAndroidConfig
 import java.io.File
 
 private const val SHARE_PROCESS = ":share"
-private const val ANALYTICS_PREFERENCES = "posthog"
+private const val POSTHOG_TOKEN = "phc_9QmZ8PRJ88AYMb9FzCW98WFai7wAgapma8M8Q6OCxzq"
+private const val POSTHOG_HOST = "https://feridinha.com/faro"
+private const val NETWORK_ERROR = "net::ERR_"
 
-class FeridinhaApp : Application() {
+class FeridinhaApp : Application(), OTABundleProvider {
   private val isShareProcess by lazy { readProcessName().endsWith(SHARE_PROCESS) }
 
   override fun onCreate() {
     super.onCreate()
-    Tracking.start(this, isShareProcess)
+    val isDebuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+    if (isDebuggable) return
+    val config = PostHogAndroidConfig(POSTHOG_TOKEN, POSTHOG_HOST).apply {
+      captureApplicationLifecycleEvents = !isShareProcess
+      captureDeepLinks = false
+      surveys = false
+      sessionReplay = true
+      sessionReplayConfig.captureLogcat = false
+      sessionReplayConfig.verifyScreenshotMaskAlignment = true
+      errorTrackingConfig.autoCapture = true
+      errorTrackingConfig.captureNativeCrashes = true
+    }
+    PostHogAndroid.setup(this, config)
+    NitroActivity.otaBundleProvider = this
   }
 
-  override fun getSharedPreferences(name: String, mode: Int): SharedPreferences {
-    val isSplit = isShareProcess && name.startsWith(ANALYTICS_PREFERENCES)
-    return super.getSharedPreferences(if (isSplit) "$name-share" else name, mode)
+  override fun resolveBundle(embeddedAssetName: String): OTABundleDescriptor? = null
+
+  override fun reportUncaughtError(source: String, message: String) {
+    if (NETWORK_ERROR in message) return
+    PostHog.captureException(RuntimeException(message).apply { stackTrace = emptyArray() })
   }
 
   override fun getCacheDir(): File {

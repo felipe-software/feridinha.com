@@ -9,8 +9,7 @@ export const readSavedHistory = (): History | undefined => {
     try {
         const text = Documents.read(FILE)
         return text ? JSON.parse(text) : undefined
-    } catch (error) {
-        reportError(error)
+    } catch {
         return undefined
     }
 }

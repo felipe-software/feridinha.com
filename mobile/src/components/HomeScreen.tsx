@@ -1,6 +1,5 @@
 import { useSafeAreaInsets, View } from "nitro-ui-renderer"
 import { useEffect, useState } from "react"
-import { useScreen } from "@/analytics/useScreen"
 import GalleryHome from "@/components/gallery/GalleryHome"
 import HomeHeader from "@/components/gallery/HomeHeader"
 import HomeMenu from "@/components/gallery/HomeMenu"
@@ -28,7 +27,6 @@ const HomeScreen = () => {
         return forgetPhoto
     }, [isLoggedIn])
 
-    useScreen(isLoggedIn ? "Home" : "Logged out home")
     useResume(refreshHistory)
 
     return (

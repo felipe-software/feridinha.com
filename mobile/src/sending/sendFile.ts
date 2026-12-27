@@ -31,8 +31,7 @@ export const sendFile = async (
     if (size > limit * BYTES_PER_MB) throw createLimitError(token)
 
     const request = { url: `${API_URL}/upload`, uri, mimeType, languageTag, token }
-    const { status, body: text } = await Transfers.upload(request, onProgress).catch((error) => {
-        reportError(error)
+    const { status, body: text } = await Transfers.upload(request, onProgress).catch(() => {
         throw new ImportError(messages.noConnection)
     })
     if (token && status === 401) throw new SessionOverError()

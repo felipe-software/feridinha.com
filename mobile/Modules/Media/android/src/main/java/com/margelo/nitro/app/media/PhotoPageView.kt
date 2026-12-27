@@ -5,7 +5,6 @@ import android.content.Context
 import android.view.Gravity
 import android.view.TextureView
 import android.widget.FrameLayout
-import com.margelo.nitro.app.controls.NO_CAPTURE
 import kotlin.math.roundToInt
 
 @SuppressLint("ViewConstructor")

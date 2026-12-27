@@ -1,4 +1,3 @@
-import { Analytics } from "app-analytics"
 import { Device } from "app-device"
 import { Transfers } from "app-transfers"
 import { useEffect, useState } from "react"
@@ -26,10 +25,8 @@ export const usePhotoActions = (upload: Upload) => {
         setRunning(action)
         try {
             await act()
-            Analytics.capture("file_action", { action, source: "photo" })
             if (action !== "share") setCopied(action)
-        } catch (error) {
-            reportError(error)
+        } catch {
             Device.showToast(messages.actionError)
         } finally {
             setRunning(undefined)

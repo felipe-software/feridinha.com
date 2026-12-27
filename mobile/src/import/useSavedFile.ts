@@ -5,9 +5,7 @@ import type { FileState, LoadFile } from "@/import/types"
 
 const toFailure = (error: unknown): FileState => {
     if (error instanceof LoginNeededError) return { status: "limit", link: error.link }
-    const isExpected = error instanceof ImportError
-    if (!isExpected) reportError(error)
-    const message = isExpected ? error.message : messages.downloadError
+    const message = error instanceof ImportError ? error.message : messages.downloadError
     return { status: "error", message, canRetry: !(error instanceof PermanentError) }
 }
 

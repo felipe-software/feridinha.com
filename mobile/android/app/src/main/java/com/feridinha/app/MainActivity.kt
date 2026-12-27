@@ -10,6 +10,7 @@ class MainActivity : NitroActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     Launches.receiveFirst(this, savedInstanceState)
     super.onCreate(savedInstanceState)
+    keepViewsLaidOut()
     ShareShortcut.publish(applicationContext)
   }
 

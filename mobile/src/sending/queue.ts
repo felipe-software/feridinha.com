@@ -60,9 +60,7 @@ const send = async (sending: Sending) => {
     } catch (error) {
         if (!find(id)) return
         if (error instanceof SessionOverError) return stopWithoutSession()
-        const isExpected = error instanceof ImportError
-        if (!isExpected) reportError(error)
-        const message = isExpected ? error.message : messages.error
+        const message = error instanceof ImportError ? error.message : messages.error
         update(id, { status: "failed", error: { message, canRetry: !(error instanceof PermanentError) } })
     }
 }
