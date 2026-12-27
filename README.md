@@ -56,6 +56,9 @@ S3_LARGE_RESULT_URL: z.string().url().optional(), // Public prefix of the bucket
 // The browser sends large files straight to this bucket, so its CORS rules must allow PUT from CLIENT_URL with the content-type header
 LARGE_VIEWER_URL: z.string().url().optional(), // The page that opens large files. For example: "https://b.feridinha.com", which must point to the API's /b route, like f.feridinha.com points to /f
 
+WOOVI_APP_ID: z.string().optional(), // Woovi AppID that charges the Feridinha GG plans by Pix. The plans are hidden when it is missing. In the Woovi dashboard, point a webhook for "charge completed" to the API's /gg/webhook
+WOOVI_API_URL: z.string().url().default("https://api.woovi.com"), // Use "https://api.woovi-sandbox.com" with a sandbox AppID
+
 CLOUDFLARE_PURGE_CACHE_TOKEN: z.string(), // Cloudflare CDN token for purging cache when someone deletes an image
 CLOUDFLARE_PURGE_ZONE_ID: z.string(), // Cloudflare CDN token for purging cache when someone deletes an image
 

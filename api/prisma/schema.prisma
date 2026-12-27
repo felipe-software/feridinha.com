@@ -120,6 +120,9 @@ model User {
 
   review Review?
 
+  ggUntil    DateTime?
+  ggPayments GgPayment[]
+
   muralPosts    MuralPost[]     @relation("postCreator")
   approvedPosts MuralPost[]     @relation("postModerator")
   muralVotes    MuralPostVote[]
@@ -127,6 +130,25 @@ model User {
   moderatedCommunities MuralCommunity[] @relation("moderators")
   memberCommunities    MuralCommunity[] @relation("members")
   createdCommunities   MuralCommunity[] @relation("creator")
+}
+
+enum GgPlan {
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+model GgPayment {
+  id     String @id
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  plan      GgPlan
+  amount    Int
+  paidAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
 
 model OAuthAccount {

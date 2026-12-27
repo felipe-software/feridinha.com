@@ -32,6 +32,13 @@ const rateLimit = {
         message: rateLimitMessage,
     }),
 
+    ggPayment: expressRateLimit({
+        windowMs: 1 * 60 * 1000,
+        max: forcedRateLimit ?? 10,
+        ...headers,
+        message: rateLimitMessage,
+    }),
+
     delete: expressRateLimit({
         windowMs: 1 * 60 * 1000,
         max: forcedRateLimit ?? 15,

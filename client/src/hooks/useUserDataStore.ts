@@ -56,6 +56,7 @@ export interface UserData {
     albums: ApiAlbums
     uploadCount: number
     readableLimit: number
+    ggUntil: string | null
     moderatedCommunities: { id: string; name: string }[]
     authProviders: LinkedAuthProvider[]
 }

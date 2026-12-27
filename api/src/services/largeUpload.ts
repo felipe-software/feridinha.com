@@ -1,14 +1,16 @@
 import logger from "@/config/logger";
-import constants from "@/constants";
 import database from "@/services/database";
+import { getLargeLimits } from "@/services/gg";
 import { multipartService } from "@/services/multipart";
 import { isLargeStorageEnabled, s3Service } from "@/services/s3";
 import { tryP } from "@/utils/promises";
 import uploadUtils from "@/utils/upload";
-import type { PendingLargeUpload } from "@prisma/client";
+import type { PendingLargeUpload, User } from "@prisma/client";
 
 const STALE_AFTER_MS = 30 * 60 * 1000;
 export const PART_SIZE = 20 * 1024 * 1024;
+
+type StorageOwner = Pick<User, "id" | "role" | "ggUntil">;
 
 const getUsedStorage = async (userId: string) => {
     const [saved, pending] = await Promise.all([
@@ -21,7 +23,8 @@ const getUsedStorage = async (userId: string) => {
     return (saved._sum.size ?? 0) + (pending._sum.size ?? 0);
 };
 
-export const getLargeStorage = async (userId: string) => {
+export const getLargeStorage = async (user: StorageOwner) => {
+    const userId = user.id;
     const [used, files] = await Promise.all([
         getUsedStorage(userId),
         database.upload.findMany({
@@ -30,7 +33,7 @@ export const getLargeStorage = async (userId: string) => {
             orderBy: { size: "desc" },
         }),
     ]);
-    return { used, limit: constants.upload.largeStoragePerUser, files };
+    return { used, limit: getLargeLimits(user).storage, files };
 };
 
 const creations = new Map<string, Promise<unknown>>();
@@ -45,9 +48,10 @@ const createInOrder = async <T>(userId: string, create: () => Promise<T>) => {
     }
 };
 
-export const startLargeUpload = (userId: string, filename: string, size: number) =>
-    createInOrder(userId, async () => {
-        const limit = constants.upload.largeStoragePerUser;
+export const startLargeUpload = (user: StorageOwner, filename: string, size: number) =>
+    createInOrder(user.id, async () => {
+        const userId = user.id;
+        const limit = getLargeLimits(user).storage;
         const used = await getUsedStorage(userId);
         if (used + size > limit) return { status: "quota_reached" as const, used, limit };
 

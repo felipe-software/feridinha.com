@@ -45,6 +45,9 @@ export const envSchema = z.object({
     S3_LARGE_RESULT_URL: optionalEnvUrl,
     LARGE_VIEWER_URL: optionalEnvUrl,
 
+    WOOVI_APP_ID: optionalEnvString,
+    WOOVI_API_URL: z.string().url().default("https://api.woovi.com"),
+
     CLOUDFLARE_PURGE_CACHE_TOKEN: z.string().optional(),
     CLOUDFLARE_PURGE_ZONE_ID: z.string().optional(),
 

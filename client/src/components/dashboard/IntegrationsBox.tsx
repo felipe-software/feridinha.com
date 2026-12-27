@@ -15,7 +15,6 @@ import useMeasure from "react-use-measure"
 import styled from "styled-components"
 
 const IntegrationsBox = styled(BaseBox)`
-    margin-top: 1rem;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -25,15 +24,14 @@ const IntegrationsBox = styled(BaseBox)`
     /* max-width: 25rem; */
     min-height: fit-content;
     /* height: 16rem; */
-    align-items: center;
+    align-items: flex-start;
     width: 100%;
 
     overflow: visible;
     .title {
         width: 100%;
         font-size: 1.2rem;
-        font-weight: 500;
-        letter-spacing: 0.02rem;
+        font-weight: 700;
     }
     .keys-container {
         display: flex;
@@ -111,12 +109,12 @@ const SubPageContainer = styled(motion.div)`
     width: 100%;
     height: 12rem;
     inset: 0;
-    background-color: #111218;
+    background-color: var(--base);
     z-index: 2;
     border-radius: none;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
 
     button.close {
@@ -360,7 +358,7 @@ const Integrations = ({ initialApiKeys }: { initialApiKeys?: ApiKey[] }) => {
                     )
                 })}
                 {Boolean(!isLoading && apiKeys.length === 0) && (
-                    <p style={{ margin: "auto", paddingBottom: ".5rem", color: "var(--dracula-gray)" }}>
+                    <p style={{ color: "var(--foreground-muted)", lineHeight: 1.4 }}>
                         {t.rich("noApiKeys", {
                             link: (chunks) => (
                                 <Link
