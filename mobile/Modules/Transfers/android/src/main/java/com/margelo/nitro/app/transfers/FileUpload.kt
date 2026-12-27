@@ -14,7 +14,7 @@ import org.chromium.net.UrlResponseInfo
 
 private const val BUFFER_SIZE = 16 * 1024
 
-internal class FileUpload(private val answer: Promise<String>) : UrlRequest.Callback() {
+internal class FileUpload(private val answer: Promise<UploadAnswer>) : UrlRequest.Callback() {
   private val body = ByteArrayOutputStream()
   private val channel = Channels.newChannel(body)
 
@@ -30,15 +30,16 @@ internal class FileUpload(private val answer: Promise<String>) : UrlRequest.Call
     request.read(buffer)
   }
 
-  override fun onSucceeded(request: UrlRequest, info: UrlResponseInfo) = answer.resolve(body.toString("UTF-8"))
+  override fun onSucceeded(request: UrlRequest, info: UrlResponseInfo) =
+    answer.resolve(UploadAnswer(info.httpStatusCode.toDouble(), body.toString("UTF-8")))
 
   override fun onFailed(request: UrlRequest, info: UrlResponseInfo?, error: CronetException) = answer.reject(error)
 
   companion object {
     private val executor = Executors.newCachedThreadPool()
 
-    fun start(upload: UploadRequest, progress: ProgressReporter): Promise<String> {
-      val answer = Promise<String>()
+    fun start(upload: UploadRequest, progress: ProgressReporter): Promise<UploadAnswer> {
+      val answer = Promise<UploadAnswer>()
       val application = AndroidHost.context.applicationContext
       CronetTransport.initialize(application)
       CronetTransport.start(

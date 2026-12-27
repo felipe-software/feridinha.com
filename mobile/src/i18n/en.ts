@@ -75,6 +75,7 @@ export const en = {
     cancel: "Cancel",
     deleteTitles: { image: "Delete this image?", video: "Delete this video?", file: "Delete this file?" },
     deleteError: "Couldn't delete it, try again",
+    sessionOver: "Your session is over. Sign in again to upload.",
     play: "Play",
     pause: "Pause",
     mute: "Mute",

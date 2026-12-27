@@ -1,5 +1,6 @@
 import { Transfers, type PickedFile } from "app-transfers"
 import { API_URL, LIMIT_MB } from "@/config"
+import { SessionOverError } from "@/history/requestHistory"
 import { languageTag, messages } from "@/i18n"
 import { ImportError, LoginNeededError, PermanentError, TOO_LARGE_CODE } from "@/import/errors"
 import type { ImportedFile } from "@/import/types"
@@ -30,9 +31,11 @@ export const sendFile = async (
     if (size > limit * BYTES_PER_MB) throw createLimitError(token)
 
     const request = { url: `${API_URL}/upload`, uri, mimeType, languageTag, token }
-    const text = await Transfers.upload(request, onProgress).catch(() => {
+    const { status, body: text } = await Transfers.upload(request, onProgress).catch(() => {
         throw new ImportError(messages.noConnection)
     })
+    if (token && status === 401) throw new SessionOverError()
+
     const body = parseBody(text)
     if (!body?.success) {
         if (body?.code === TOO_LARGE_CODE) throw createLimitError(token)

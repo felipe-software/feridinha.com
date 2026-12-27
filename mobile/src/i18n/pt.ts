@@ -76,6 +76,7 @@ export const pt: typeof en = {
     cancel: "Cancelar",
     deleteTitles: { image: "Excluir esta imagem?", video: "Excluir este vídeo?", file: "Excluir este arquivo?" },
     deleteError: "Não deu para excluir, tente de novo",
+    sessionOver: "Sua sessão acabou. Entre de novo para enviar.",
     play: "Reproduzir",
     pause: "Pausar",
     mute: "Tirar o som",

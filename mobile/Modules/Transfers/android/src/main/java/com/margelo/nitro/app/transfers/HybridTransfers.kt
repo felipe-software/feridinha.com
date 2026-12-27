@@ -35,7 +35,7 @@ class HybridTransfers : HybridTransfersSpec() {
       onProgress: Callback<(Double) -> Unit>,
     ): Promise<String> = FileDownload.start(url, name, size.toLong(), ProgressReporter(onProgress))
 
-    override fun upload(request: UploadRequest, onProgress: Callback<(Double) -> Unit>): Promise<String> =
+    override fun upload(request: UploadRequest, onProgress: Callback<(Double) -> Unit>): Promise<UploadAnswer> =
       FileUpload.start(request, ProgressReporter(onProgress))
 
     override fun saveToGallery(uri: String, mimeType: String): Promise<Boolean> = Promise.async(scope) {

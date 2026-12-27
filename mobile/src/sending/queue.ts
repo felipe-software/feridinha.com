@@ -2,7 +2,8 @@ import { Device } from "app-device"
 import type { PickedFile } from "app-transfers"
 import { getToken } from "@/auth/session"
 import { keepLocalFile } from "@/history/localFiles"
-import { addUpload } from "@/history/store"
+import { SessionOverError } from "@/history/requestHistory"
+import { addUpload, endSession } from "@/history/store"
 import { messages } from "@/i18n"
 import { ImportError, PermanentError } from "@/import/errors"
 import { sendFile } from "@/sending/sendFile"
@@ -37,16 +38,28 @@ export const dropSending = (id: string) => {
     queue.set({ ids: ids.filter((other) => other !== id), sendings: others })
 }
 
+export const dropAllSendings = () => queue.set(EMPTY)
+
+const stopWithoutSession = () => {
+    dropAllSendings()
+    endSession()
+    Device.showToast(messages.sessionOver)
+}
+
 const send = async (sending: Sending) => {
     const { id, uri } = sending
+    const token = getToken()
+    if (!token) return dropAllSendings()
     update(id, { status: "running", progress: 0, error: undefined })
     try {
-        const file = await sendFile(sending, getToken(), (progress) => update(id, { progress }))
+        const file = await sendFile(sending, token, (progress) => update(id, { progress }))
         if (!find(id)) return
         keepLocalFile(file.name, uri)
         dropSending(id)
         addUpload(file)
     } catch (error) {
+        if (!find(id)) return
+        if (error instanceof SessionOverError) return stopWithoutSession()
         const message = error instanceof ImportError ? error.message : messages.error
         update(id, { status: "failed", error: { message, canRetry: !(error instanceof PermanentError) } })
     }
@@ -83,8 +96,6 @@ export const retrySending = (id: string) => {
     update(id, { status: "waiting", error: undefined })
     run()
 }
-
-export const dropAllSendings = () => queue.set(EMPTY)
 
 export const useSendingIds = () => queue.useSelected(({ ids }) => ids)
 export const useSending = (id: string) => queue.useSelected(({ sendings }) => sendings.get(id))

@@ -7,6 +7,7 @@ import { createStore } from "@/store/createStore"
 type HistoryState = { isLoggedIn: boolean; history?: History; hasError: boolean; refreshes: number }
 
 const unlistedUploads = new Map<string, Upload>()
+const removedNames = new Set<string>()
 let savedVersion = 0
 let shownResponse: string | undefined
 let running: { token: string; refresh: Promise<void> } | undefined
@@ -38,6 +39,7 @@ const sortNewestFirst = (uploads: Upload[]) =>
 
 const forgetSession = () => {
     unlistedUploads.clear()
+    removedNames.clear()
     shownResponse = undefined
 }
 
@@ -75,7 +77,8 @@ const showResponse = (response: string) => {
     if (response === shownResponse) return
     const history = parseHistory(response)
     history.uploads.forEach(({ name }) => unlistedUploads.delete(name))
-    showHistory({ ...history, uploads: sortNewestFirst([...unlistedUploads.values(), ...history.uploads]) })
+    const listedUploads = history.uploads.filter(({ name }) => !removedNames.has(name))
+    showHistory({ ...history, uploads: sortNewestFirst([...unlistedUploads.values(), ...listedUploads]) })
     shownResponse = unlistedUploads.size ? undefined : response
 }
 
@@ -115,6 +118,7 @@ export const addUpload = ({ name, mimeType, size }: Pick<Upload, "name" | "mimeT
 
 export const removeUpload = (name: string) => {
     unlistedUploads.delete(name)
+    removedNames.add(name)
     shownResponse = undefined
     const { history } = store.get()
     if (history) showHistory({ ...history, uploads: history.uploads.filter((upload) => upload.name !== name) })
