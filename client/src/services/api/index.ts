@@ -161,6 +161,12 @@ const deleteUpload = async (id: string): Promise<ApiResponse<Upload>> => {
     return response.data
 }
 
+const suggestHighlight = async (params: { name: string; credit: string }): Promise<ApiResponse<null>> => {
+    const response = await axiosClient.post("/highlight/suggest", params)
+
+    return response.data
+}
+
 const createReview = async (review: string, suggestion?: string): Promise<ApiResponse> => {
     const response = await axiosClient.post(`/feedback/review/create`, {
         review,
@@ -297,6 +303,7 @@ const apiService = {
     createApiKey,
     deleteApiKey,
     deleteUpload,
+    suggestHighlight,
     createReview,
     createAlbum,
     fetchAlbum,

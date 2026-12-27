@@ -34,8 +34,18 @@ model Upload {
   accessDates DateTime[] @default([])
   createdAt   DateTime   @default(now())
 
+  highlightSuggestion HighlightSuggestion?
+
   @@index([userId])
   @@index([albumId])
+}
+
+model HighlightSuggestion {
+  uploadName String  @id
+  upload     Upload  @relation(fields: [uploadName], references: [name], onDelete: Cascade)
+  credit     String?
+
+  createdAt DateTime @default(now())
 }
 
 model ApiKey {
