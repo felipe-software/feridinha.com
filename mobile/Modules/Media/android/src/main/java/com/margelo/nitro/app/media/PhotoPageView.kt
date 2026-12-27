@@ -18,6 +18,7 @@ internal class PhotoPageView(context: Context, private val pager: PhotoPagerView
   private var label: FileLabelView? = null
 
   init {
+    tag = NO_CAPTURE
     addView(image, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
   }
 

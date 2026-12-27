@@ -18,9 +18,11 @@ bun run typecheck
 
 - `Modules/`: the Kotlin side. `Controls` (text, touch, shapes, motion), `Device` (launches, clipboard, tile, session storage), `Login` (Google, Discord and the browser tab), `Media` (thumbnails, photo viewer, video) and `Transfers` (picker, uploads, gallery). After editing a `*.nitro.ts` spec, run `bunx nitro-ui prepare`.
 - The share sheet runs in its own process (`:share`). Both processes read the same session and history, and sync when the app comes back to the front.
+- PostHog gets errors and crashes from release builds, through `feridinha.com/faro` (`FeridinhaApp.kt`). It also gets `app_launch` (cold or warm start, in ms) and `app_frames` (slow and frozen frames of each visit). Session replay is off: `SESSION_REPLAY` turns it on. It only covers standard Android views in a replay, so a new view that shows user media needs `NO_CAPTURE`. It does not record deep links, since they carry login tickets.
 - Pass icons through `Icon`: a plain `Image` only loads while it is on screen, so it stays empty in a sheet that opens from below.
 - The link parser, the logo and the loading animations come from `../extension/utils`. `bundler/sharedTsconfig.ts` makes them build without installing the extension.
 - Glide stays on 5.0.7: newer versions need compileSdk 37, and NitroUI uses 36.
 - The launcher icons and the tile are generated: see the logo notes in `../extension/README.md`.
+- `store/` holds the Google Play screenshots as HTML, with their own README.
 - `NITRO_PUBLIC_API_URL` in `.env.local` points the app to another API. The default is production.
 - The session saved by the old React Native app is read on the first launch, so an update keeps the login.

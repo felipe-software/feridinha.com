@@ -6,6 +6,7 @@ import android.graphics.Matrix
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.Drawable
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 
@@ -75,6 +76,13 @@ internal class PictureView(context: Context) : View(context) {
   }
 
   override fun verifyDrawable(drawable: Drawable) = drawable === picture || super.verifyDrawable(drawable)
+
+  override fun getContentDescription(): CharSequence = NO_CAPTURE
+
+  override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+    super.onInitializeAccessibilityNodeInfo(info)
+    info.contentDescription = null
+  }
 
   override fun onDraw(canvas: Canvas) {
     val shown = picture ?: return

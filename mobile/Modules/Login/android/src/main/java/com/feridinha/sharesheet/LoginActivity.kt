@@ -12,7 +12,9 @@ private const val REDIRECT_SCHEME = "com.feridinha.login"
 
 class LoginActivity : ComponentActivity() {
   private var login: Login? = null
-  private val browser = AuthTabIntent.registerActivityResultLauncher(this) { close(it.resultUri) }
+  private val browser = AuthTabIntent.registerActivityResultLauncher(this) { result ->
+    window.decorView.post { close(result.resultUri) }
+  }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
