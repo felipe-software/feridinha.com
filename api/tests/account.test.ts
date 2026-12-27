@@ -85,13 +85,13 @@ describe("DELETE /account", () => {
         });
         expect(await database.oAuthAccount.count({ where: { userId: user.id } })).toBe(0);
         expect(await database.apiKey.count({ where: { userId: user.id } })).toBe(0);
+        expect(await database.review.count({ where: { userId: user.id } })).toBe(0);
 
         expect(await database.upload.findUnique({ where: { name: upload.name } })).toMatchObject({
             userId: user.id,
             albumId: album.id,
             deletedAt: null,
         });
-        expect(await database.review.count({ where: { userId: user.id } })).toBe(1);
         expect(await database.muralPost.count({ where: { userId: user.id } })).toBe(1);
         expect(capturedEvents).toEqual([
             {

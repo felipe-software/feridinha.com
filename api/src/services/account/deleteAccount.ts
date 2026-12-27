@@ -40,6 +40,7 @@ export const deleteAccount = (userId: string) =>
             const name = await nextDeletedUserName(tx);
             await tx.oAuthAccount.deleteMany({ where: { userId } });
             await tx.apiKey.deleteMany({ where: { userId } });
+            await tx.review.deleteMany({ where: { userId } });
             await tx.user.update({
                 where: { id: userId },
                 data: {

@@ -1,3 +1,4 @@
+import { ModalBase } from "@/components/ViewFileModal"
 import { BaseBox } from "@/components/dashboard/styles"
 import { BasePageContainer } from "@/components/PageTransition"
 import styled from "styled-components"
@@ -102,5 +103,38 @@ export const Group = styled.section<{ $accent: string }>`
 
     li svg {
         opacity: 0.6;
+    }
+`
+
+export const ConfirmBox = styled(ModalBase)`
+    max-width: min(28rem, calc(100% - 2rem));
+    gap: 1.5rem;
+    padding: 2rem;
+    color: var(--foreground);
+
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    p {
+        text-align: center;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    button {
+        flex: 1 1 9rem;
+        justify-content: center;
+    }
+
+    button:focus-visible {
+        outline: 0.15rem solid var(--foreground);
+        outline-offset: 0.2rem;
     }
 `
