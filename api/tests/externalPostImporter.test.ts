@@ -69,16 +69,20 @@ describe("importPost", () => {
         await expect(importLink(pages)).rejects.toThrow();
     });
 
-    test("usa o TikWM quando o proxy do TikTok entrega um mp4 inválido", async () => {
+    test.each([
+        [VIDEO, "www.tikwm.com"],
+        [BROKEN, "hq.tnktok.com"],
+    ])("troca de fonte quando o proxy do TikTok entrega um mp4 inválido: %s", async (tikwmVideo, expectedHost) => {
         const link = "https://www.tiktok.com/@example.user/video/1234567890123456789";
         const pages = {
             [link.replace("www.tiktok", "www.tnktok")]: videoTag(BROKEN),
             [BROKEN]: "BBBBBBBBBBBBBBBBBBBB",
-            [`https://www.tikwm.com/api/?url=${encodeURIComponent(link)}`]: JSON.stringify({ data: { play: VIDEO } }),
+            [`https://www.tikwm.com/api/?url=${encodeURIComponent(link)}`]: JSON.stringify({ data: { play: tikwmVideo } }),
+            [link.replace("www.tiktok", "hq.tnktok")]: videoTag(VIDEO),
         };
 
         const { sourceHost } = await importPost(link, "tiktok", 1000, fakeFetcher(pages));
-        expect(sourceHost).toBe("www.tikwm.com");
+        expect(sourceHost).toBe(expectedHost);
     });
 
     test("tenta uma versão menor e só então informa que o arquivo é grande demais", async () => {

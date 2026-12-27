@@ -4,6 +4,7 @@ import {
     INSTAGRAM_PROXIES,
     PROXY_DOMAINS,
     PROXY_HEADERS,
+    TIKTOK_HEVC_PROXY,
     TIKWM_API_URL,
 } from "@/services/external-post/constants";
 import { parseHtml, parseInstagramHtml, parseTikwmJson } from "@/services/external-post/parser";
@@ -59,14 +60,15 @@ const getTikwmSource = (link: string): ExternalSource => ({
 export function getExternalSources(link: string, platform: ExternalPlatform): ExternalSource[] {
     if (platform === "instagram") return getInstagramSources(link);
 
-    const proxySource: ExternalSource = {
-        url: toProxyUrl(link, PROXY_DOMAINS[platform]),
+    const getProxySource = (domain: string): ExternalSource => ({
+        url: toProxyUrl(link, domain),
         headers: PROXY_HEADERS,
         trustedPrivateHosts: platform === "reddit" ? [new URL(PROXY_DOMAINS.reddit).hostname] : undefined,
         parse: (html) => parseHtml(platform, html),
         isVideoCover: () => false,
-    };
-    return platform === "tiktok" ? [proxySource, getTikwmSource(link)] : [proxySource];
+    });
+    const proxySource = getProxySource(PROXY_DOMAINS[platform]);
+    return platform === "tiktok" ? [proxySource, getTikwmSource(link), getProxySource(TIKTOK_HEVC_PROXY)] : [proxySource];
 }
 
 export function detectPlatform(url: string): ExternalPlatform | null {
