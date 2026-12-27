@@ -41,6 +41,7 @@ const PhotoPage = ({
     const [isDisplayed, setIsDisplayed] = useState(false)
     const [quarters, setQuarters] = useState(0)
     const [hasError, setHasError] = useState(false)
+    const isVideo = kind === "video"
     const hasMedia = kind !== "file" && !hasError
 
     const turnedRatio = getTurnedRatio(ratio, quarters)
@@ -73,7 +74,7 @@ const PhotoPage = ({
                 }}
             >
                 {hasMedia && (
-                    <PhotoPreview upload={upload} frame={getFullFrame(ratio, screen)} isShown={!isDisplayed} />
+                    <PhotoPreview upload={upload} frame={getFullFrame(ratio, screen)} isShown={isVideo || !isDisplayed} />
                 )}
                 {hasMedia && kind === "image" && (
                     <PhotoImage
@@ -87,7 +88,7 @@ const PhotoPage = ({
                         onZoomedChange={(isZoomed) => onZoomedChange(name, isZoomed)}
                     />
                 )}
-                {kind === "video" && <PhotoVideo name={name} player={player} onDisplay={showMedia} />}
+                {isVideo && player && <PhotoVideo player={player} />}
                 {!hasMedia && <PhotoFile name={name} />}
             </Animated.View>
         </View>

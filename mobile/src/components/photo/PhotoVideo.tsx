@@ -1,38 +1,24 @@
-import { Image } from "expo-image"
 import { VideoView, type VideoPlayer } from "expo-video"
+import { useState } from "react"
 import { View } from "react-native"
 import { withUniwind } from "uniwind"
-import { useVideoFrame } from "@/history/videoFrames"
-import { keepMediaRatio } from "@/photo/mediaRatios"
 
 const Video = withUniwind(VideoView)
-const FILL = { position: "absolute", inset: 0 } as const
 
-type Props = { name: string; player?: VideoPlayer; onDisplay: () => void }
+type Props = { player: VideoPlayer }
 
-const PhotoVideo = ({ name, player, onDisplay }: Props) => {
-    const frame = useVideoFrame(name)
+const PhotoVideo = ({ player }: Props) => {
+    const [hasFrame, setHasFrame] = useState(false)
     return (
-        <View pointerEvents="none" className="absolute inset-0">
-            {frame && (
-                <Image
-                    source={frame.uri}
-                    contentFit="contain"
-                    onLoad={({ source }) => keepMediaRatio(name, source)}
-                    onDisplay={onDisplay}
-                    style={FILL}
-                />
-            )}
-            {player && (
-                <Video
-                    player={player}
-                    surfaceType="textureView"
-                    nativeControls={false}
-                    contentFit="contain"
-                    onFirstFrameRender={onDisplay}
-                    className="absolute inset-0"
-                />
-            )}
+        <View pointerEvents="none" className="absolute inset-0" style={{ opacity: hasFrame ? 1 : 0 }}>
+            <Video
+                player={player}
+                surfaceType="textureView"
+                nativeControls={false}
+                contentFit="contain"
+                onFirstFrameRender={() => setHasFrame(true)}
+                className="absolute inset-0"
+            />
         </View>
     )
 }

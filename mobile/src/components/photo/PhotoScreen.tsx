@@ -31,8 +31,8 @@ import {
     type Screen,
 } from "@/photo/photoFrame"
 import { useFollowedCell } from "@/photo/useFollowedCell"
-import { usePhotoIndex } from "@/photo/usePhotoIndex"
 import { usePhotoPlayer } from "@/photo/usePhotoPlayer"
+import { usePhotoScroll } from "@/photo/usePhotoScroll"
 
 const CHROME_START = 0.7
 const CHROME_DRAG = 0.1
@@ -60,7 +60,12 @@ const PhotoScreen = ({ navigation }: Props) => {
             firstUploads.findIndex(({ name }) => name === firstName),
         ),
     )
-    const photos = usePhotoIndex(firstIndex, width, STRIP_STEP)
+    const photos = usePhotoScroll({
+        firstIndex,
+        count: uploads.length,
+        pageWidth: width,
+        stripStep: STRIP_STEP,
+    })
     const index = Math.min(photos.index, uploads.length - 1)
     const upload = uploads[index]!
     const kind = getMediaKind(upload.mimeType)
@@ -72,17 +77,21 @@ const PhotoScreen = ({ navigation }: Props) => {
     const frame = isFramed ? getPhotoFrame(ratio, screen, kind) : getFullFrame(ratio, screen)
     const target = getCenterSquare(frame)
 
-    const isPlayable = kind === "video" && isOpen && !photos.isScrubbing
-    const { player, isMuted, toggleMuted } = usePhotoPlayer(isPlayable ? upload.name : undefined)
+    const settled = uploads[Math.min(photos.settledIndex, uploads.length - 1)]!
+    const distance = Math.abs(photos.index - photos.settledIndex)
+    const isInView = photos.isScrubbing ? distance === 0 : distance <= 1
+    const isPlaying = isOpen && isInView && getMediaKind(settled.mimeType) === "video"
+    const playingName = isPlaying ? settled.name : undefined
+    const { player, isMuted, toggleMuted } = usePhotoPlayer(playingName)
 
     const isTouched = isZoomed || quarters !== 0
     const hasCell = !!usePhotoCell()
     useFollowedCell(upload, findCell, photos.isScrubbing)
 
     useLayoutEffect(() => {
-        const meta: PhotoMeta = { hasCell, isLikeCell: !isTouched && !isFile }
+        const meta: PhotoMeta = { hasCell: hasCell && !photos.isScrubbing, isLikeCell: !isTouched && !isFile }
         navigation.setOptions({ gestureEnabled: !isTouched, meta })
-    }, [hasCell, isFile, isTouched, navigation])
+    }, [hasCell, isFile, isTouched, navigation, photos.isScrubbing])
 
     const animation = useScreenAnimation()
     useAnimatedReaction(
@@ -152,11 +161,11 @@ const PhotoScreen = ({ navigation }: Props) => {
                 index={index}
                 firstIndex={firstIndex}
                 screen={screen}
-                player={isPlayable ? player : undefined}
+                player={player}
+                playingName={playingName}
                 isFramed={!isClean}
                 isAnimated={hasToggled}
                 onScroll={photos.onPagerScroll}
-                onDragStart={photos.onPagerDragStart}
                 onTurn={changeTurned}
                 onZoomedChange={changeZoomed}
                 onTap={toggleChrome}
@@ -186,7 +195,7 @@ const PhotoScreen = ({ navigation }: Props) => {
                         className="absolute inset-x-0 bottom-0"
                         style={{ gap: CHROME_GAP, paddingBottom: bottom + CHROME_GAP }}
                     >
-                        {isPlayable && (
+                        {playingName === upload.name && (
                             <VideoControls
                                 key={`video-${upload.name}`}
                                 player={player}
@@ -197,14 +206,11 @@ const PhotoScreen = ({ navigation }: Props) => {
                         <PhotoStrip
                             ref={photos.strip}
                             uploads={uploads}
-                            index={index}
+                            position={photos.position}
                             firstIndex={firstIndex}
                             screenWidth={width}
                             onSelect={photos.select}
                             onScroll={photos.onStripScroll}
-                            onDragStart={photos.onStripDragStart}
-                            onDragEnd={photos.stopScrubbing}
-                            onSettle={photos.stopScrubbing}
                         />
                         <PhotoActions key={`actions-${upload.name}`} upload={upload} />
                     </View>

@@ -1,23 +1,24 @@
 import type { VideoPlayer } from "expo-video"
-import type { Ref } from "react"
-import { FlatList, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native"
+import type { FlatList } from "react-native"
+import Animated, { type AnimatedRef } from "react-native-reanimated"
 import PhotoPage from "@/components/photo/PhotoPage"
 import type { Upload } from "@/history/types"
 import type { Screen } from "@/photo/photoFrame"
+import type { ScrollHandler } from "@/photo/scrollHandler"
 
 const getKey = ({ name }: Upload) => name
 
 type Props = {
-    ref: Ref<FlatList<Upload>>
+    ref: AnimatedRef<FlatList<Upload>>
     uploads: Upload[]
     index: number
     firstIndex: number
     screen: Screen
-    player?: VideoPlayer
+    player: VideoPlayer
+    playingName?: string
     isFramed: boolean
     isAnimated: boolean
-    onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void
-    onDragStart: () => void
+    onScroll: ScrollHandler
     onTurn: (name: string, quarters: number) => void
     onZoomedChange: (name: string, isZoomed: boolean) => void
     onTap: () => void
@@ -30,20 +31,20 @@ const PhotoPager = ({
     firstIndex,
     screen,
     player,
+    playingName,
     isFramed,
     isAnimated,
     onScroll,
-    onDragStart,
     onTurn,
     onZoomedChange,
     onTap,
 }: Props) => (
-    <FlatList
+    <Animated.FlatList
         ref={ref}
         horizontal
         pagingEnabled
         data={uploads}
-        extraData={[current, player, isFramed]}
+        extraData={[current, player, playingName, isFramed]}
         keyExtractor={getKey}
         getItemLayout={(_, index) => ({ index, length: screen.width, offset: screen.width * index })}
         initialScrollIndex={firstIndex}
@@ -51,14 +52,13 @@ const PhotoPager = ({
         maxToRenderPerBatch={2}
         windowSize={3}
         showsHorizontalScrollIndicator={false}
-        scrollEventThrottle={16}
+        scrollEventThrottle={1}
         onScroll={onScroll}
-        onScrollBeginDrag={onDragStart}
         renderItem={({ item, index }) => (
             <PhotoPage
                 upload={item}
                 screen={screen}
-                player={index === current ? player : undefined}
+                player={item.name === playingName ? player : undefined}
                 isCurrent={index === current}
                 isFramed={isFramed}
                 isAnimated={isAnimated}
