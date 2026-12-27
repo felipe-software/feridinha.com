@@ -2,5 +2,20 @@
     "name": "Feridinha",
     "bundler": {
         "plugins": ["./bundler/sharedTsconfig.ts"]
+    },
+    "expo": {
+        "name": "Feridinha",
+        "slug": "feridinha",
+        "version": "0.1.0",
+        "platforms": ["android"],
+        "android": {
+            "package": "com.feridinha.app"
+        },
+        "extra": {
+            "eas": {
+                "projectId": "a539be04-e371-434e-968e-9290f0eca3d0"
+            }
+        },
+        "owner": "felipesoftware"
     }
 }
