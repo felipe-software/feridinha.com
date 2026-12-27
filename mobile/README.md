@@ -16,10 +16,6 @@ bun run apk                             # release APK in android/app/build/outpu
 bun run typecheck
 ```
 
-To release, run the "Release app to Google Play" workflow on `main` and pick which part of the version to increase.
-It builds on EAS, uploads to the internal testing track as a draft and creates the `mobile-v*` GitHub release. Nobody gets the build until the draft is rolled out in the Play Console.
-The version comes from the last `mobile-v*` tag, so `versionName` in the repo stays as it is. The workflow needs the `EXPO_TOKEN` secret.
-
 - `Modules/`: the Kotlin side. `Controls` (text, touch, shapes, motion), `Device` (launches, clipboard, tile, session storage), `Login` (Google, Discord and the browser tab), `Media` (thumbnails, photo viewer, video) and `Transfers` (picker, uploads, gallery). After editing a `*.nitro.ts` spec, run `bunx nitro-ui prepare`.
 - The share sheet runs in its own process (`:share`). Both processes read the same session and history, and sync when the app comes back to the front.
 - Pass icons through `Icon`: a plain `Image` only loads while it is on screen, so it stays empty in a sheet that opens from below.

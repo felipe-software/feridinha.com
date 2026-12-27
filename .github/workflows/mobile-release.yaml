@@ -67,7 +67,7 @@ jobs:
           echo "VERSION=$version" >> "$GITHUB_ENV"
           echo "Version **$version** (was $current)" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Build and send to Google Play as a draft
+      - name: Build and send to Google Play
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: bunx eas-cli@latest build --platform android --profile production --auto-submit --non-interactive

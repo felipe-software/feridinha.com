@@ -21,8 +21,7 @@
     "submit": {
         "production": {
             "android": {
-                "track": "internal",
-                "releaseStatus": "draft"
+                "track": "internal"
             }
         }
     }
