@@ -9,9 +9,12 @@ const deleteMyAccount: RequestHandler = async (req, res) => {
     }
 
     const userId = req.session.user!.id;
-    const files = await deleteAccount(userId);
-    posthog.capture(userId, "account_deleted", { file_count: files.length, files });
-    logger.info({ msg: "Conta excluída", userId });
+    const deleted = await deleteAccount(userId);
+    if (deleted) {
+        const { name, files } = deleted;
+        posthog.capture(userId, "account_deleted", { deleted_name: name, file_count: files.length, files });
+        logger.info({ msg: "Conta excluída", userId, name });
+    }
     res.success(req.t("account.deleted"), null, "account_deleted");
 };
 

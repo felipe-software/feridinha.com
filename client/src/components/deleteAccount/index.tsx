@@ -15,7 +15,7 @@ import { useTranslations } from "next-intl"
 import { useEffect } from "react"
 import { toast } from "react-toastify"
 
-const DELETED_ITEMS = ["uploads", "albums", "mural", "account"] as const
+const CONSEQUENCES = ["account", "uploads", "mural", "records"] as const
 
 const DeleteAccount = () => {
     const t = useTranslations("DeleteAccount")
@@ -60,7 +60,7 @@ const DeleteAccount = () => {
                 <h1>{t("title")}</h1>
                 <p>{t("description")}</p>
                 <ul>
-                    {DELETED_ITEMS.map((item) => (
+                    {CONSEQUENCES.map((item) => (
                         <li key={item}>{t(`items.${item}`)}</li>
                     ))}
                 </ul>

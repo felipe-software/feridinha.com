@@ -48,68 +48,73 @@ describe("DELETE /account", () => {
         expect(await database.user.count({ where: { id: user.id } })).toBe(1);
     });
 
-    test("apaga a conta e tudo ligado a ela, sem tocar nas outras", async () => {
+    test("tira os dados pessoais e mantém o resto ligado ao usuário", async () => {
         const user = await createTestUser("account-deleted");
         const other = await createTestUser("account-kept");
-        survivorIds.push(other.id);
+        survivorIds.push(user.id, other.id);
+        await database.oAuthAccount.create({
+            data: { userId: user.id, provider: "GOOGLE", providerAccountId: crypto.randomUUID(), displayName: "Nome" },
+        });
         const upload = await createUpload(user);
         const otherUpload = await createUpload(other);
-        await database.album.create({
-            data: {
-                id: crypto.randomUUID(),
-                name: "album",
-                userId: user.id,
-                uploads: { connect: [{ name: upload.name }, { name: otherUpload.name }] },
-            },
+        const album = await database.album.create({
+            data: { id: crypto.randomUUID(), name: "album", userId: user.id, uploads: { connect: { name: upload.name } } },
         });
         await database.apiKey.create({ data: { name: "key", secret: crypto.randomUUID(), userId: user.id } });
         await database.review.create({ data: { content: "review", userId: user.id } });
-
         const post = await createTestMuralPost(user.id);
         const muralFile = `mural/${post.id}_1.png`;
         await database.muralPost.update({
             where: { id: post.id },
             data: { processedContent: `${env.S3_RESULT_URL}/${muralFile}` },
         });
-        const upvoted = await createTestMuralPost(other.id, { upvotes: 5, approvedById: user.id });
-        const downvoted = await createTestMuralPost(other.id, { upvotes: 5 });
-        await database.muralPostVote.createMany({
-            data: [
-                { userId: user.id, postId: upvoted.id, vote: "up" },
-                { userId: user.id, postId: downvoted.id, vote: "down" },
-                { userId: other.id, postId: post.id, vote: "up" },
-            ],
-        });
+        const deletedUsers = await database.user.count({ where: { deletedAt: { not: null } } });
+        const deletedName = `Deleted user ${deletedUsers + 1}`;
 
         const response = await deleteAccount({ Authorization: `Bearer ${user.token}` });
         expect(response.status).toBe(200);
         expect(((await response.json()) as { code: string }).code).toBe("account_deleted");
 
-        expect(await database.user.findUnique({ where: { id: user.id } })).toBeNull();
-        expect(await database.album.count({ where: { userId: user.id } })).toBe(0);
-        expect(await database.muralPost.count({ where: { userId: user.id } })).toBe(0);
+        expect(await database.user.findUnique({ where: { id: user.id } })).toMatchObject({
+            name: deletedName,
+            profileImage: `${new URL("/icon.png", env.CLIENT_URL)}`,
+            twitchId: null,
+            primaryOAuthProvider: null,
+            sessions: [],
+            deletedAt: expect.any(Date),
+        });
+        expect(await database.oAuthAccount.count({ where: { userId: user.id } })).toBe(0);
+        expect(await database.apiKey.count({ where: { userId: user.id } })).toBe(0);
+
         expect(await database.upload.findUnique({ where: { name: upload.name } })).toMatchObject({
-            userId: null,
+            userId: user.id,
+            albumId: album.id,
             deletedAt: null,
         });
+        expect(await database.review.count({ where: { userId: user.id } })).toBe(1);
+        expect(await database.muralPost.count({ where: { userId: user.id } })).toBe(1);
         expect(capturedEvents).toEqual([
             {
                 distinctId: user.id,
                 event: "account_deleted",
-                properties: { file_count: 2, files: [upload.name, muralFile] },
+                properties: { deleted_name: deletedName, file_count: 2, files: [upload.name, muralFile] },
             },
         ]);
 
+        expect((await database.user.findUnique({ where: { id: other.id } }))?.deletedAt).toBeNull();
         expect(await database.upload.findUnique({ where: { name: otherUpload.name } })).toMatchObject({
             userId: other.id,
-            albumId: null,
-            deletedAt: null,
         });
-        expect(await database.muralPost.findUnique({ where: { id: upvoted.id } })).toMatchObject({
-            upvotes: 4,
-            approvedById: null,
-        });
-        expect((await database.muralPost.findUnique({ where: { id: downvoted.id } }))?.upvotes).toBe(6);
         expect((await deleteAccount({ Authorization: `Bearer ${user.token}` })).status).toBe(401);
+    });
+
+    test("contas excluídas ao mesmo tempo recebem nomes diferentes", async () => {
+        const users = await Promise.all(["account-a", "account-b", "account-c"].map((name) => createTestUser(name)));
+        const ids = users.map(({ id }) => id);
+        survivorIds.push(...ids);
+        await Promise.all(users.map(({ token }) => deleteAccount({ Authorization: `Bearer ${token}` })));
+        const deleted = await database.user.findMany({ where: { id: { in: ids } }, select: { name: true } });
+        expect(new Set(deleted.map(({ name }) => name)).size).toBe(3);
+        expect(deleted.every(({ name }) => /^Deleted user \d+$/.test(name))).toBe(true);
     });
 });

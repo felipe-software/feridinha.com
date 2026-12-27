@@ -163,7 +163,7 @@ const createApplicationSession = async (userId: string) => {
     const sessionId = crypto.randomUUID();
     const token = await session.createJwt(sessionId);
     const user = await database.user.update({
-        where: { id: userId },
+        where: { id: userId, deletedAt: null },
         data: { sessions: { push: sessionId } },
         include: AUTHENTICATED_USER_INCLUDE,
     });

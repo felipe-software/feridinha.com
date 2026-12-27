@@ -210,12 +210,12 @@
   },
   "DeleteAccount": {
     "title": "Excluir sua conta do Feridinha",
-    "description": "Vale para o site e para o app. Sua conta é excluída na hora e isso não pode ser desfeito. Isto é apagado:",
+    "description": "Vale para o site e para o app. Sua conta é excluída na hora e isso não pode ser desfeito. O que acontece:",
     "items": {
-      "uploads": "Seu histórico de uploads. Nós tiramos os arquivos do ar depois, então os links ainda podem funcionar por um tempo.",
-      "albums": "Seus álbuns",
-      "mural": "Seus posts e votos no mural e sua avaliação do site",
-      "account": "Seu perfil, contas conectadas, conquistas e chaves de API"
+      "account": "Seu nome, sua foto, contas conectadas e chaves de API são apagados.",
+      "uploads": "Nós tiramos seus arquivos do ar depois, então os links ainda podem funcionar por um tempo.",
+      "mural": "Seus posts e votos no mural continuam, com o nome \"Deleted user\".",
+      "records": "Guardamos o histórico dos seus uploads, seus álbuns e sua avaliação sem o seu nome."
     },
     "signedInAs": "Você entrou como {name}.",
     "delete": "Excluir minha conta",

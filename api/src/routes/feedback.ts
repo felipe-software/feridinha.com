@@ -34,7 +34,7 @@ route.get(
     asyncHandler(async (req, res) => {
         const [error, result] = await tryP(
             database.review.findMany({
-                where: { hasBeenApproved: true },
+                where: { hasBeenApproved: true, user: { deletedAt: null } },
                 include: {
                     user: {
                         select: {
