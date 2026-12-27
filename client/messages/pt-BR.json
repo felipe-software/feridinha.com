@@ -212,7 +212,7 @@
     "title": "Excluir sua conta do Feridinha",
     "description": "Vale para o site e para o app, e não pode ser desfeito.",
     "immediate": "Imediato",
-    "later": "Em 48 horas",
+    "later": "Em até 48h",
     "items": {
       "profile": "Nome e foto",
       "review": "Avaliação do site",
