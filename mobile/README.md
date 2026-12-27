@@ -1,7 +1,7 @@
 # mobile
 
 Android app that saves posts from X, Instagram, TikTok and Reddit to Feridinha and to the gallery. The sheet then offers three actions: copy the file, copy the link or share.
-The app itself shows the history of the account: albums, photos and videos, with upload, details and delete.
+The app itself shows the history of the account: albums, photos and videos, with upload, details and delete. The account button signs out or deletes the account.
 Uploads are anonymous up to 15MB. Past that, the sheet offers a login, which raises the limit to 100MB. The onboarding ends on the same login, and it can be skipped.
 Store reviewers hold the logo on the login screen to type an access code, which opens a demo account. The API only takes it when `APP_ACCESS_CODE` is set.
 Three ways in: the system Share menu, the "Save link" Quick Settings tile (reads the copied link) and "Paste a link" in the app.

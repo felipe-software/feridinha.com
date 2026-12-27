@@ -1,14 +1,17 @@
-import { StyledText, Touchable } from "app-controls"
+import { Loader, StyledText, Touchable } from "app-controls"
 import type { ImageLoader } from "nitro-ui-renderer/hybrids"
 import Icon from "@/components/ui/Icon"
 import { colors } from "@/theme/colors"
 
-type Props = { icon: ImageLoader; label: string; onPress: () => void; isPrimary?: boolean }
+const ICON_SIZE = 20
 
-const ActionButton = ({ icon, label, onPress, isPrimary }: Props) => (
+type Props = { icon: ImageLoader; label: string; onPress: () => void; isPrimary?: boolean; isPending?: boolean }
+
+const ActionButton = ({ icon, label, onPress, isPrimary, isPending = false }: Props) => (
     <Touchable
         role="button"
         label={label}
+        isDisabled={isPending}
         ripple={colors.ripple}
         onPress={onPress}
         layout={{
@@ -22,7 +25,11 @@ const ActionButton = ({ icon, label, onPress, isPrimary }: Props) => (
         }}
         style={{ background: isPrimary ? colors.purple : colors.surface, cornerRadius: 28 }}
     >
-        <Icon image={icon} size={20} />
+        {isPending ? (
+            <Loader color={colors.foreground} layout={{ width: ICON_SIZE, height: ICON_SIZE }} />
+        ) : (
+            <Icon image={icon} size={ICON_SIZE} />
+        )}
         <StyledText
             role="hidden"
             text={label}
