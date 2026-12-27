@@ -1,31 +1,18 @@
-import { clearToken, getToken } from "@/auth/session"
+import { readJson } from "@/api/readJson"
+import { getToken } from "@/auth/session"
 import { API_URL } from "@/config"
-import { resolvePostLink } from "@/import/postLink"
+import { addUpload, endSession } from "@/history/store"
 import { languageTag, messages } from "@/i18n"
+import { ImportError, LoginNeededError, PermanentError, TOO_LARGE_CODE } from "@/import/errors"
+import { resolvePostLink } from "@/import/postLink"
+import type { ImportedFile } from "@/import/types"
 import { isPracticeText, PRACTICE_FILE } from "@/onboarding/practiceFile"
-
-const TOO_LARGE_CODE = "max_file_size_reached"
-
-export type ImportedFile = {
-    url: string
-    name: string
-    mimeType: string
-    size: number
-}
 
 type UploadResponse =
     | { success: true; message: string; filename: string; mimeType: string; size: number }
     | { success: false; error?: string; code?: string }
 
-export class ImportError extends Error {}
-export class PermanentError extends ImportError {}
-export class LoginNeededError extends Error {
-    constructor(readonly link: string) {
-        super()
-    }
-}
-
-const requestUpload = (link: string, token: string | null) =>
+const requestUpload = (link: string, token?: string) =>
     fetch(`${API_URL}/upload/link`, {
         method: "POST",
         headers: {
@@ -42,13 +29,13 @@ const connect = <T>(request: Promise<T>) =>
     })
 
 const upload = async (link: string) => {
-    const token = await getToken()
+    const token = getToken()
     const response = await connect(requestUpload(link, token))
     const isSessionOver = token && response.status === 401
     if (!isSessionOver) return { response, isLoggedIn: !!token }
 
-    await clearToken()
-    return { response: await connect(requestUpload(link, null)), isLoggedIn: false }
+    endSession()
+    return { response: await connect(requestUpload(link)), isLoggedIn: false }
 }
 
 export const importPost = async (sharedText: string): Promise<ImportedFile> => {
@@ -58,7 +45,7 @@ export const importPost = async (sharedText: string): Promise<ImportedFile> => {
     if (!link) throw new PermanentError(messages.unsupported)
 
     const { response, isLoggedIn } = await upload(link)
-    const body: UploadResponse | null = await response.json().catch(() => null)
+    const body = await readJson<UploadResponse>(response).catch(() => null)
     if (!body?.success) {
         const message = body?.error ?? messages.error
         const isTooLarge = body?.code === TOO_LARGE_CODE
@@ -66,5 +53,7 @@ export const importPost = async (sharedText: string): Promise<ImportedFile> => {
         throw isTooLarge ? new PermanentError(message) : new ImportError(message)
     }
 
-    return { url: body.message, name: body.filename, mimeType: body.mimeType, size: body.size }
+    const file = { url: body.message, name: body.filename, mimeType: body.mimeType, size: body.size }
+    if (isLoggedIn) addUpload(file)
+    return file
 }

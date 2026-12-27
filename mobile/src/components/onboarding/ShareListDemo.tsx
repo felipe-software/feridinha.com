@@ -1,8 +1,9 @@
-import { useWindowDimensions, View } from "react-native"
+import { View } from "nitro-ui-renderer"
 import DemoAppGrid, { getFeridinhaPosition } from "@/components/onboarding/DemoAppGrid"
-import DemoSheet from "@/components/onboarding/DemoSheet"
 import DemoShareList, { APP_ROW_CENTER, MORE_BUTTON_INSET } from "@/components/onboarding/DemoShareList"
+import DemoSheet from "@/components/onboarding/DemoSheet"
 import TapHand from "@/components/onboarding/TapHand"
+import { useWindowSize } from "@/hooks/useWindowSize"
 import { hasMoreButton, type HandSpot, type ListFrame } from "@/onboarding/listLesson"
 
 const EDGE = 60
@@ -11,7 +12,7 @@ const LOW_LIST_OFFSET = 130
 const TAP_OFFSET = { x: 10, y: 8 }
 
 const ShareListDemo = ({ frame, top }: { frame: ListFrame; top: number }) => {
-    const { width } = useWindowDimensions()
+    const { width } = useWindowSize()
     const feridinha = getFeridinhaPosition(width)
     const spots: Record<HandSpot, { x: number; y: number }> = {
         rowEnd: { x: width - EDGE, y: APP_ROW_CENTER },
@@ -23,12 +24,7 @@ const ShareListDemo = ({ frame, top }: { frame: ListFrame; top: number }) => {
     }
 
     return (
-        <View
-            importantForAccessibility="no-hide-descendants"
-            pointerEvents="none"
-            className="absolute inset-x-0 bottom-0"
-            style={{ top }}
-        >
+        <View isUserInteractionEnabled={false} layout={{ position: "absolute", top, right: 0, bottom: 0, left: 0 }}>
             <DemoSheet isOpen={frame.sheet === "list"} offset={hasMoreButton ? 0 : LOW_LIST_OFFSET}>
                 <DemoShareList width={width} hasMoreButton={hasMoreButton} isAtEnd={!!frame.isRowAtEnd} />
             </DemoSheet>

@@ -1,21 +1,18 @@
-import Animated, { cubicBezier } from "react-native-reanimated"
-import FeridinhaIcon from "@/components/FeridinhaIcon"
+import { View } from "nitro-ui-renderer"
+import Logo from "@/components/ui/Logo"
+import { useMotion } from "@/hooks/useMotion"
+import { EASE } from "@/theme/motion"
 
-const LoginLogo = ({ size }: { size: number }) => (
-    <Animated.View
-        style={{
-            animationName: {
-                from: { opacity: 0, transform: [{ scale: 0.6 }] },
-                to: { opacity: 1, transform: [{ scale: 1 }] },
-            },
-            animationDuration: 600,
-            animationDelay: 450,
-            animationTimingFunction: cubicBezier(0.22, 1.12, 0.36, 1),
-            animationFillMode: "both",
-        }}
-    >
-        <FeridinhaIcon size={size} />
-    </Animated.View>
-)
+const ENTRANCE = { duration: 600, delay: 450, curve: EASE.spring }
+const START = { opacity: 0, scale: 0.6 }
+
+const LoginLogo = ({ size }: { size: number }) => {
+    const view = useMotion({ opacity: 1, scale: 1 }, ENTRANCE, { start: START })
+    return (
+        <View ref={view}>
+            <Logo size={size} />
+        </View>
+    )
+}
 
 export default LoginLogo

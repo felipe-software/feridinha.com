@@ -1,14 +1,8 @@
-import { deleteItemAsync, getItem, getItemAsync, setItemAsync } from "expo-secure-store"
+import { Vault } from "app-device"
 
 const TOKEN_KEY = "token"
 
-export const hasToken = () => {
-    try {
-        return getItem(TOKEN_KEY) !== null
-    } catch {
-        return false
-    }
-}
-export const getToken = () => getItemAsync(TOKEN_KEY).catch(() => null)
-export const saveToken = (token: string) => setItemAsync(TOKEN_KEY, token)
-export const clearToken = () => deleteItemAsync(TOKEN_KEY)
+export const hasToken = () => Vault.has(TOKEN_KEY)
+export const getToken = () => Vault.read(TOKEN_KEY)
+export const saveToken = (token: string) => Vault.write(TOKEN_KEY, token)
+export const clearToken = () => Vault.remove(TOKEN_KEY)

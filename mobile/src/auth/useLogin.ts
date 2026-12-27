@@ -1,5 +1,6 @@
 import { useState } from "react"
-import { logIn, type LoginProvider } from "@/auth/login"
+import { logIn } from "@/auth/login"
+import type { LoginProvider } from "@/auth/types"
 
 export const useLogin = (onLogin: () => void) => {
     const [pendingProvider, setPendingProvider] = useState<LoginProvider>()

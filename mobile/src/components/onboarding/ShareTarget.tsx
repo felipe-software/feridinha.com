@@ -1,23 +1,51 @@
+import { StyledText } from "app-controls"
+import { View } from "nitro-ui-renderer"
 import type { ReactNode } from "react"
-import { Text, View } from "react-native"
+import { colors } from "@/theme/colors"
 
 export const TARGET_SIZE = 56
+export const TARGET_WIDTH = 76
+export const TARGET_HEIGHT = 80
+const TILE_RADIUS = 20
 
-type Props = { tileClassName?: string; label?: string; children: ReactNode }
+type Props = {
+    background?: string
+    borderColor?: string
+    isRound?: boolean
+    label?: string
+    children: ReactNode
+}
 
-const ShareTarget = ({ tileClassName = "rounded-[20px] bg-list-tile", label, children }: Props) => (
-    <View className="h-20 w-19 items-center">
-        <View className={`size-14 items-center justify-center ${tileClassName}`}>{children}</View>
+const ShareTarget = ({ background = colors.listTile, borderColor, isRound, label, children }: Props) => (
+    <View layout={{ width: TARGET_WIDTH, height: TARGET_HEIGHT, alignItems: "center" }}>
+        <View
+            layout={{
+                width: TARGET_SIZE,
+                height: TARGET_SIZE,
+                alignItems: "center",
+                justifyContent: "center",
+                borderWidth: borderColor ? 2 : 0,
+            }}
+            style={{ background, borderColor, cornerRadius: isRound ? TARGET_SIZE / 2 : TILE_RADIUS }}
+        >
+            {children}
+        </View>
         {label ? (
-            <Text
-                allowFontScaling={false}
-                numberOfLines={1}
-                className="mt-1.5 font-sans text-[12.5px] leading-4 font-bold text-list-text"
-            >
-                {label}
-            </Text>
+            <StyledText
+                text={label}
+                color={colors.listText}
+                weight={700}
+                fontSize={12.5}
+                lineHeight={16}
+                maxScale={1}
+                lines={1}
+                layout={{ marginTop: 6 }}
+            />
         ) : (
-            <View className="mt-2 h-1.75 w-9 rounded-full bg-list-tile" />
+            <View
+                layout={{ marginTop: 8, width: 36, height: 7 }}
+                style={{ background: colors.listTile, cornerRadius: 3.5 }}
+            />
         )}
     </View>
 )

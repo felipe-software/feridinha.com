@@ -1,45 +1,17 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
-
-# dependencies
 node_modules/
-
-# Expo
-.expo/
-dist/
-web-build/
-expo-env.d.ts
-
-# Native
-.kotlin/
-*.orig.*
-*.jks
-*.p8
-*.p12
-*.key
-*.mobileprovision
-
-# Metro
-.metro-health-check*
-
-# debug
-npm-debug.*
-yarn-debug.*
-yarn-error.*
-
-# macOS
+.nitro/
+nitro-env.d.ts
 .DS_Store
-*.pem
-
-# local env files
+*.tsbuildinfo
 .env*.local
 
-# typescript
-*.tsbuildinfo
-src/uniwind-types.d.ts
+*.jks
+*.p12
+*.key
+*.pem
 
-# native module builds
-modules/*/android/build/
-
-# generated native folders
-/ios
-/android
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/**/build/
+android/**/.cxx/
