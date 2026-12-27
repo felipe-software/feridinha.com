@@ -4,6 +4,7 @@ import { useModalStore } from "@/hooks/useModalStore"
 import { useTranslations } from "next-intl"
 import { FaHandPointer } from "react-icons/fa6"
 import { LuStar, LuX } from "react-icons/lu"
+import { useEventListener } from "usehooks-ts"
 
 const [TURTLE, DUCK, WALKING_DUCK, CONCERT] = NETWORKS.map(({ poster }) => poster)
 
@@ -11,6 +12,10 @@ const HighlightModal = () => {
     const t = useTranslations("DailyHighlight")
     const setModalPage = useModalStore((state) => state.setPage)
     const close = () => setModalPage(null)
+
+    useEventListener("keydown", (event) => {
+        if (event.key === "Escape") close()
+    })
 
     const openFilePicker = () => {
         const input = document.getElementById("file")

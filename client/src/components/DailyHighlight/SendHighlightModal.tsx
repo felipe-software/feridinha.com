@@ -8,6 +8,7 @@ import useUserDataStore from "@/hooks/useUserDataStore"
 import { useTranslations } from "next-intl"
 import { type FormEvent, useState } from "react"
 import { LuStar, LuX } from "react-icons/lu"
+import { useEventListener } from "usehooks-ts"
 
 type SendHighlightModalProps = { file: HighlightFile; onSent: () => void }
 
@@ -22,16 +23,20 @@ const SendHighlightModal = ({ file, onSent }: SendHighlightModalProps) => {
     const visibleAccountName = isNameHidden ? undefined : accountName
     const shownName = isLoggedIn ? visibleAccountName : credit
     const close = () => setModalPage(null)
-    const { mutate: suggest, isPending } = useSuggestHighlightMutation({
-        onSent: () => {
-            close()
-            onSent()
-        },
+    const { mutate: suggest, isPending } = useSuggestHighlightMutation({ onSent })
+    const isNameLoading = isLoggedIn && !isNameHidden && !accountName
+    const isBusy = isPending || isNameLoading
+
+    useEventListener("keydown", (event) => {
+        if (event.key === "Escape") close()
     })
 
     const handleSubmit = (event: FormEvent) => {
         event.preventDefault()
-        suggest({ name: file.name, ...(isLoggedIn ? { isNameHidden } : { credit }) })
+        suggest(
+            { name: file.name, ...(isLoggedIn ? { isNameHidden } : { credit }) },
+            { onSuccess: ({ success }) => success && close() },
+        )
     }
 
     return (
@@ -77,7 +82,14 @@ const SendHighlightModal = ({ file, onSent }: SendHighlightModalProps) => {
                         />
                     </CreditField>
                 )}
-                <PrimaryButton variant="grey" type="submit" icon={<LuStar />} isLoading={isPending} disabled={isPending} autoFocus>
+                <PrimaryButton
+                    variant="grey"
+                    type="submit"
+                    icon={<LuStar />}
+                    isLoading={isBusy}
+                    disabled={isBusy}
+                    autoFocus
+                >
                     {t("send")}
                 </PrimaryButton>
             </form>

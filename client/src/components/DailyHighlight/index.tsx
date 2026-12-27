@@ -15,8 +15,9 @@ const DailyHighlight = ({ highlights }: { highlights: Highlight[] }) => {
     const tLanding = useTranslations("Landing")
     const setModalPage = useModalStore((state) => state.setPage)
     const [isOpen, setIsOpen] = useState(false)
-    const [index, setIndex] = useState(0)
+    const [selectedIndex, setSelectedIndex] = useState(0)
     const [ratio, setRatio] = useState(MIN_RATIO)
+    const index = Math.min(selectedIndex, highlights.length - 1)
     const file = highlights[index]
     const day = DAYS[index]
 
@@ -35,7 +36,7 @@ const DailyHighlight = ({ highlights }: { highlights: Highlight[] }) => {
                             <button
                                 type="button"
                                 aria-pressed={position === index}
-                                onClick={() => setIndex(position)}
+                                onClick={() => setSelectedIndex(position)}
                                 key={highlight.name}
                             >
                                 {t(DAYS[position])}
