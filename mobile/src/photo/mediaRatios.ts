@@ -18,6 +18,8 @@ export const keepMediaRatio = (name: string, { width, height }: { width: number;
     listeners.forEach((listener) => listener())
 }
 
+export const hasMediaRatio = (name: string) => ratios.has(name)
+
 export const useMediaRatio = (name: string) =>
     useSyncExternalStore(
         subscribe,

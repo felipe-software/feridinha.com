@@ -51,6 +51,7 @@ const PhotoPager = ({
         initialNumToRender={1}
         maxToRenderPerBatch={2}
         windowSize={3}
+        removeClippedSubviews={false}
         showsHorizontalScrollIndicator={false}
         scrollEventThrottle={1}
         onScroll={onScroll}

@@ -106,10 +106,12 @@ export const usePhotoScroll = ({ firstIndex, count, pageWidth, stripStep }: Opti
             "worklet"
             if (last < 0 || nearest.value <= last) return
             position.value = last
+            scrollTo(pager, last * pageWidth, 0, false)
+            scrollTo(strip, last * stripStep, 0, false)
             show(last)
             settle(last)
         })
-    }, [count, nearest, position, settle, show])
+    }, [count, nearest, pageWidth, pager, position, settle, show, strip, stripStep])
 
     return { index, settledIndex, isScrubbing, position, pager, strip, onPagerScroll, onStripScroll, select }
 }

@@ -1,12 +1,19 @@
 import { useEvent } from "expo"
 import type { VideoPlayer } from "expo-video"
-import { Text, View } from "react-native"
+import { Text } from "react-native"
+import Animated from "react-native-reanimated"
 import GlyphButton from "@/components/GlyphButton"
 import SeekBar from "@/components/photo/SeekBar"
 import { formatDuration } from "@/history/formatDuration"
 import { messages } from "@/i18n"
 import { glyphs } from "@/icons/glyphs"
 import { CONTROLS_HEIGHT } from "@/photo/photoFrame"
+
+const FADE_IN = {
+    animationName: { from: { opacity: 0 } },
+    animationDuration: 150,
+    animationTimingFunction: "ease-out",
+} as const
 
 const toMs = (seconds: number) => seconds * 1000
 
@@ -20,7 +27,7 @@ const VideoControls = ({ player, isMuted, onToggleMuted }: Props) => {
         currentOffsetFromLive: null,
         bufferedPosition: 0,
     })
-    const { duration } = player
+    const duration = Math.max(0, player.duration || 0)
 
     const togglePlaying = () => (isPlaying ? player.pause() : player.play())
     const seek = (progress: number) => {
@@ -28,7 +35,7 @@ const VideoControls = ({ player, isMuted, onToggleMuted }: Props) => {
     }
 
     return (
-        <View className="flex-row items-center px-1" style={{ height: CONTROLS_HEIGHT }}>
+        <Animated.View className="flex-row items-center px-1" style={[{ height: CONTROLS_HEIGHT }, FADE_IN]}>
             <GlyphButton
                 shape={isPlaying ? glyphs.pause : glyphs.play}
                 label={isPlaying ? messages.pause : messages.play}
@@ -39,14 +46,14 @@ const VideoControls = ({ player, isMuted, onToggleMuted }: Props) => {
             </Text>
             <SeekBar progress={duration ? currentTime / duration : 0} onSeek={seek} />
             <Text allowFontScaling={false} className="w-11 text-right font-sans text-xs font-bold text-foreground">
-                {formatDuration(toMs(duration || 0))}
+                {formatDuration(toMs(duration))}
             </Text>
             <GlyphButton
                 shape={isMuted ? glyphs.muted : glyphs.sound}
                 label={isMuted ? messages.unmute : messages.mute}
                 onPress={onToggleMuted}
             />
-        </View>
+        </Animated.View>
     )
 }
 

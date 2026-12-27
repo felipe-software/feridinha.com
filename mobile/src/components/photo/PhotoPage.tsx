@@ -9,7 +9,7 @@ import PhotoVideo from "@/components/photo/PhotoVideo"
 import { getMediaKind } from "@/history/mediaKind"
 import type { Upload } from "@/history/types"
 import { messages } from "@/i18n"
-import { useMediaRatio } from "@/photo/mediaRatios"
+import { hasMediaRatio, useMediaRatio } from "@/photo/mediaRatios"
 import { getFullFrame, getPhotoFrame, getTurnedRatio, type Screen } from "@/photo/photoFrame"
 
 type Props = {
@@ -47,6 +47,8 @@ const PhotoPage = ({
     const turnedRatio = getTurnedRatio(ratio, quarters)
     const full = getFullFrame(turnedRatio, screen)
     const framed = isFramed && hasMedia ? getPhotoFrame(turnedRatio, screen, kind) : full
+    const mediaFrame = getFullFrame(ratio, screen)
+    const videoFrame = hasMediaRatio(name) ? mediaFrame : { ...screen, x: 0, y: 0 }
     const scale = framed.width / full.width
     const translateY = framed.y + framed.height / 2 - screen.height / 2
 
@@ -74,7 +76,7 @@ const PhotoPage = ({
                 }}
             >
                 {hasMedia && (
-                    <PhotoPreview upload={upload} frame={getFullFrame(ratio, screen)} isShown={isVideo || !isDisplayed} />
+                    <PhotoPreview upload={upload} frame={mediaFrame} isShown={isVideo || !isDisplayed} />
                 )}
                 {hasMedia && kind === "image" && (
                     <PhotoImage
@@ -88,7 +90,7 @@ const PhotoPage = ({
                         onZoomedChange={(isZoomed) => onZoomedChange(name, isZoomed)}
                     />
                 )}
-                {isVideo && player && <PhotoVideo player={player} />}
+                {isVideo && player && <PhotoVideo player={player} frame={videoFrame} />}
                 {!hasMedia && <PhotoFile name={name} />}
             </Animated.View>
         </View>
