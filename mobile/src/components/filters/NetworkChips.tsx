@@ -8,9 +8,9 @@ import { EASE } from "@/theme/motion"
 const OPENING = { duration: 220, curve: EASE.out }
 const START = { opacity: 0, x: -14 }
 
-type Props = { filter: Filter; gap: number; onToggle: (filter: Filter) => void }
+type Props = { filter: Filter; gap: number; onSelect: (filter: Filter) => void }
 
-const NetworkChips = ({ filter, gap, onToggle }: Props) => {
+const NetworkChips = ({ filter, gap, onSelect }: Props) => {
     const row = useMotion({ opacity: 1, x: 0 }, OPENING, { start: START })
     const isLast = (network: Filter) => network === NETWORKS.at(-1)
 
@@ -24,7 +24,7 @@ const NetworkChips = ({ filter, gap, onToggle }: Props) => {
                     label={label}
                     isSelected={filter === network}
                     shouldReveal={filter === network || (filter === "social" && isLast(network))}
-                    onPress={() => onToggle(network)}
+                    onPress={() => onSelect(network)}
                 />
             ))}
         </View>

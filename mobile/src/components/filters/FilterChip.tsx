@@ -2,10 +2,12 @@ import { StyledText, Touchable, type TouchableView } from "app-controls"
 import type { ImageLoader } from "nitro-ui-renderer/hybrids"
 import { useEffect, useRef } from "react"
 import Icon from "@/components/ui/Icon"
-import { colors } from "@/theme/colors"
+import { colors, fade } from "@/theme/colors"
 
 export const CHIP_HEIGHT = 40
 export const CHIP_ROW_SIDE = 16
+
+const RIPPLE = fade(colors.listMuted, 0.35)
 
 type Props = {
     icon: ImageLoader
@@ -32,7 +34,7 @@ const FilterChip = ({ icon, label, isSelected, isIconOnly, shouldReveal = isSele
             role="button"
             label={label}
             isSelected={isSelected}
-            ripple={isSelected ? colors.listMuted : colors.ripple}
+            ripple={RIPPLE}
             onPress={onPress}
             layout={{
                 height: CHIP_HEIGHT,

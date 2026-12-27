@@ -12,4 +12,5 @@ export declare class Motion extends HybridObject {
     static animate(view: View, target: MotionTarget, timing: MotionTiming, onEnd?: () => void): void
     static spring(view: View, target: MotionTarget, spring: MotionSpring, onEnd?: () => void): void
     static stop(view: View): void
+    static copyScroll(from: View, to: View): void
 }

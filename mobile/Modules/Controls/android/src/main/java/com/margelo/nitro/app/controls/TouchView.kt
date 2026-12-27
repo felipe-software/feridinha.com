@@ -11,6 +11,7 @@ import android.view.MotionEvent
 import android.view.ViewParent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
+import android.widget.HorizontalScrollView
 import androidx.core.view.ScrollingView
 import androidx.core.view.ViewCompat
 import com.margelo.nitro.renderer.NitroViewGroup
@@ -64,5 +65,8 @@ internal class TouchView(context: Context) : NitroViewGroup(context) {
     post { requestRectangleOnScreen(Rect(-margin, 0, width + margin, height)) }
   }
 
-  private fun isInScroller() = generateSequence(parent, ViewParent::getParent).any { it is ScrollingView }
+  private fun isInScroller() = generateSequence(parent, ViewParent::getParent).any { it is ScrollingView || it.isSidewaysScroller() }
+
+  private fun ViewParent.isSidewaysScroller() =
+    this is HorizontalScrollView && (canScrollHorizontally(1) || canScrollHorizontally(-1))
 }
