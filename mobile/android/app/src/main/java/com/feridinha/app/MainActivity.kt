@@ -11,6 +11,7 @@ class MainActivity : NitroActivity() {
     Launches.receiveFirst(this, savedInstanceState)
     super.onCreate(savedInstanceState)
     keepViewsLaidOut()
+    trackFrames()
     ShareShortcut.publish(applicationContext)
   }
 

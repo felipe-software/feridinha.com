@@ -18,6 +18,7 @@ private const val NETWORK_ERROR = "net::ERR_"
 
 class FeridinhaApp : Application(), OTABundleProvider {
   private val isShareProcess by lazy { readProcessName().endsWith(SHARE_PROCESS) }
+  private val launchTimer = LaunchTimer()
 
   override fun onCreate() {
     super.onCreate()
@@ -32,12 +33,18 @@ class FeridinhaApp : Application(), OTABundleProvider {
       sessionReplayConfig.verifyScreenshotMaskAlignment = true
       errorTrackingConfig.autoCapture = true
       errorTrackingConfig.captureNativeCrashes = true
+      errorTrackingConfig.captureLowMemoryKills = true
     }
     PostHogAndroid.setup(this, config)
     NitroActivity.otaBundleProvider = this
   }
 
-  override fun resolveBundle(embeddedAssetName: String): OTABundleDescriptor? = null
+  override fun resolveBundle(embeddedAssetName: String): OTABundleDescriptor? {
+    launchTimer.startScript()
+    return null
+  }
+
+  override fun notifyForegroundLaunch(bundle: OTABundleDescriptor) = launchTimer.finishScript()
 
   override fun reportUncaughtError(source: String, message: String) {
     if (NETWORK_ERROR in message) return
