@@ -59,6 +59,11 @@ export const resources = {
                 badRequest: "Requisição inválida",
                 maxFileSizeReached: "Esse arquivo é maior que {{mb}}MB"
             },
+            highlight: {
+                suggested: "Enviado pro destaque",
+                uploadNotFound: "Arquivo não encontrado",
+                mediaOnly: "Só imagens e vídeos podem ir pro destaque",
+            },
             album: {
                 forbiddenFilesOwner: "Você não é dono destes arquivos",
                 forbiddenAllFilesOwner: "Você não é dono de todos os arquivos",
@@ -169,6 +174,11 @@ export const resources = {
                 extensionNotAllowed: "File extension not allowed",
                 badRequest: "Bad request",
                 maxFileSizeReached: "This file is larger than {{mb}}MB"
+            },
+            highlight: {
+                suggested: "Sent to the highlight",
+                uploadNotFound: "File not found",
+                mediaOnly: "Only images and videos can be sent to the highlight",
             },
             album: {
                 forbiddenFilesOwner: "You do not own these files",
