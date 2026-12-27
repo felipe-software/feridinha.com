@@ -44,6 +44,12 @@
     --global-font-size: 16px;
 }
 
+@property --slogan-hole {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
 @theme {
     --color-dracula-red: #ff5555;
     --color-dracula-cyan: #8be9fd;

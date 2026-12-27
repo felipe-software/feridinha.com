@@ -1,4 +1,5 @@
 "use client"
+import ExtensionDemo from "@/components/landing/FeaturesBox/ExtensionDemo"
 import Tilt from "@/components/Tilt"
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
@@ -56,13 +57,7 @@ const FeaturesBox = () => {
             onMouseEnter={disableInterval}
             className={styles.wrapper}
         >
-            <div>
-                <h1 className="main-text no-select">
-                    {t.rich("heroTitle", {
-                        highlight: (chunks) => <span>{chunks}</span>,
-                    })}
-                </h1>
-            </div>
+            <ExtensionDemo />
             <div
                 className={`${cardStyles["card"]} ${cardStyles["card-person-add"]} ${
                     currentActive === "person-add" ? cardStyles["active"] : ""
