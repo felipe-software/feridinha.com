@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width" />
+        <title>Feridinha: Google Play</title>
+        <link rel="stylesheet" href="app.css" />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <main class="screens">
+            <section class="shot is-yellow">
+                <h1>Salva<br />o post</h1>
+                <p>Compartilhe com o Feridinha e o arquivo vai para a galeria.</p>
+                <div class="phone" data-ui="post" data-network="instagram" data-photo="big-ears"></div>
+                <div class="pop" data-ui="pop" data-photo="big-ears"></div>
+                <div class="band"><div data-ui="actions" data-network="instagram"></div></div>
+                <div class="press" data-ui="icon" data-name="instagram-share"></div>
+                <div class="hand" data-ui="icon" data-name="hand"></div>
+            </section>
+            <section class="shot is-green">
+                <h1 class="is-networks">
+                    <span data-ui="icon" data-name="x"></span><span data-ui="icon" data-name="instagram"></span
+                    ><span data-ui="icon" data-name="tiktok"></span><span data-ui="icon" data-name="reddit"></span>
+                </h1>
+                <p>Funciona com X, Instagram, TikTok e Reddit, pelo menu Compartilhar.</p>
+                <div class="phone" data-ui="post" data-network="tiktok" data-photo="pond"></div>
+                <img class="animal" src="cutouts/hen.webp" alt="" />
+                <div class="overlay" data-ui="shareList" data-network="tiktok"></div>
+                <div class="press is-launcher">
+                    <img src="../android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png" alt="" />
+                    <img src="../android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png" alt="" />
+                </div>
+                <div class="hand" data-ui="icon" data-name="hand"></div>
+            </section>
+            <section class="shot is-blue">
+                <h1>Copia o<br />arquivo</h1>
+                <p>Cole a foto ou o vídeo direto na conversa. O link também vale.</p>
+                <div
+                    class="phone"
+                    data-ui="saved"
+                    data-network="x"
+                    data-photo="white-kitten"
+                    data-position="50% 40%"
+                ></div>
+                <img class="animal" src="cutouts/white-kitten.webp" alt="" />
+                <img class="animal" src="cutouts/white-kitten.webp" alt="" />
+                <img class="animal" src="cutouts/white-kitten.webp" alt="" />
+                <img class="animal" src="cutouts/white-kitten.webp" alt="" />
+                <div class="press" data-ui="icon" data-name="copy"></div>
+                <div class="hand" data-ui="icon" data-name="hand"></div>
+            </section>
+            <section class="shot is-orange">
+                <h1>Separa<br />por álbum</h1>
+                <p>Com login, tudo que você salvou fica no histórico, dia a dia.</p>
+                <div class="phone" data-ui="home"></div>
+                <div
+                    class="album"
+                    data-ui="album"
+                    data-name="Gatinhos"
+                    data-count="112"
+                    data-animals="fluffy-kitten laughing-cat"
+                ></div>
+                <div class="album" data-ui="album" data-name="Patinhos" data-count="48" data-animals="duckling"></div>
+            </section>
+            <section class="shot is-purple">
+                <h1>Cabe<br />vídeo longo</h1>
+                <p>Até 100MB por arquivo com login. Sem conta, até 15MB.</p>
+                <div class="phone" data-ui="limit" data-network="tiktok" data-photo="tall-cat" data-level="24"></div>
+                <img class="long-cat" src="cutouts/long-cat.webp" alt="" />
+            </section>
+        </main>
+        <script src="icons.js"></script>
+        <script src="app.js"></script>
+        <script src="store.js"></script>
+    </body>
+</html>
