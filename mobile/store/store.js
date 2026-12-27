@@ -6,6 +6,11 @@ const picked = Number(new URLSearchParams(location.search).get("shot"))
 const fitScreens = () =>
     document.documentElement.style.setProperty("--fit", document.documentElement.clientHeight / (HEIGHT + MARGIN))
 
+document.documentElement.lang = TEXT.lang
+document.querySelectorAll("[data-text]").forEach((element) => {
+    element.innerHTML = TEXT[element.dataset.text]
+})
+
 document.querySelectorAll("[data-ui]").forEach((element) => {
     element.innerHTML = UI[element.dataset.ui](element.dataset)
 })
