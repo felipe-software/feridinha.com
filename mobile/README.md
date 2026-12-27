@@ -4,7 +4,7 @@ Android app that saves posts from X, Instagram, TikTok and Reddit to Feridinha a
 The app itself shows the history of the account: albums, photos and videos, with upload, details, delete and filters by media type and by the network each post came from. The tab bar has the gallery and the account, which holds the tutorial, sign out and account deletion.
 Uploads are anonymous up to 15MB. Past that, the sheet offers a login, which raises the limit to 100MB. The onboarding ends on the same login, and it can be skipped.
 Store reviewers hold the logo on the login screen to type an access code, which opens a demo account. The API only takes it when `APP_ACCESS_CODE` is set.
-Three ways in: the system Share menu, the "Save link" Quick Settings tile (reads the copied link) and "Paste a link" in the app.
+Three ways in: the system Share menu (a post link or any file), the "Save link" Quick Settings tile (reads the copied link) and the "Send" button in the app.
 
 Built with [NitroUI](https://www.npmjs.com/package/nitro-ui-cli): React on native Android views, with the JavaScript running on the UI thread.
 
@@ -21,6 +21,7 @@ bun run typecheck
 - The interface icons come from [solar-icons](https://github.com/saoudi-h/solar-icons) (`@solar-icons/static` 2.8.0). The set is [Solar](https://www.figma.com/community/file/1166831539721848736) by 480 Design, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). To add one, copy its SVG to `src/icons/solar/<name>-<style>.svg` and replace `currentColor` with `#fff`: use `linear`, or `bold` for a selected state. The package only exports strings and takes 160 MB, so it is not a dependency.
 - PostHog gets errors and crashes from release builds, through `feridinha.com/faro` (`FeridinhaApp.kt`). It also gets `app_launch` (cold or warm start, in ms) and `app_frames` (slow and frozen frames of each visit). Session replay is off: `SESSION_REPLAY` turns it on. It only covers standard Android views in a replay, so a new view that shows user media needs `NO_CAPTURE`. It does not record deep links, since they carry login tickets.
 - Pass icons through `Icon`: a plain `Image` only loads while it is on screen, so it stays empty in a sheet that opens from below.
+- The onboarding practice shares an image that teaches the share list. It is drawn in HTML in `practice/`: `bun practice/render.ts` writes it to the Android assets and to `client/public/app`, where its link points. Set `BUN_CHROME_PATH` when Chrome isn't found.
 - The link parser, the logo and the loading animations come from `../extension/utils`. `bundler/sharedTsconfig.ts` makes them build without installing the extension.
 - Glide stays on 5.0.7: newer versions need compileSdk 37, and NitroUI uses 36.
 - The launcher icons and the tile are generated: see the logo notes in `../extension/README.md`.

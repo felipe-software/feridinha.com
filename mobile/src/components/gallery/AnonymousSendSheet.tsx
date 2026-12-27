@@ -12,7 +12,7 @@ const AnonymousSendSheet = ({ file, onClosed }: Props) => {
     const load = useCallback<LoadFile>(
         async (onProgress) => {
             const { url, mimeType } = await sendFile(file, undefined, onProgress)
-            return { url, uri: file.uri, mimeType }
+            return { url, uri: file.uri, name: file.name, mimeType }
         },
         [file],
     )

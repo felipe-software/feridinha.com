@@ -4,11 +4,13 @@ import ContentSheet from "@/components/sheet/ContentSheet"
 import ActionButton from "@/components/ui/ActionButton"
 import { messages } from "@/i18n"
 import pasteIcon from "@/icons/solar/clipboard-paste-linear.svg"
+import fileIcon from "@/icons/solar/file-linear.svg"
 import photosIcon from "@/icons/solar/gallery-linear.svg"
+import type { FileSource } from "@/sending/pickFiles"
 
-type Props = { onPickFiles: () => void; onClosed: () => void }
+type Props = { onPick: (source: FileSource) => void; onClosed: () => void }
 
-const SendSheet = ({ onPickFiles, onClosed }: Props) => (
+const SendSheet = ({ onPick, onClosed }: Props) => (
     <ContentSheet onClosed={onClosed}>
         {(close) => {
             const run = (action: () => void) => {
@@ -21,8 +23,9 @@ const SendSheet = ({ onPickFiles, onClosed }: Props) => (
                         isPrimary
                         icon={photosIcon}
                         label={messages.photosAndVideos}
-                        onPress={() => run(onPickFiles)}
+                        onPress={() => run(() => onPick("media"))}
                     />
+                    <ActionButton icon={fileIcon} label={messages.files} onPress={() => run(() => onPick("files"))} />
                     <ActionButton
                         icon={pasteIcon}
                         label={messages.pasteLink}

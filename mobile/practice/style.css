@@ -1,0 +1,97 @@
+@font-face {
+    font-family: Inter;
+    font-weight: 800;
+    src: url("../android/app/src/main/assets/fonts/Inter_800ExtraBold.ttf");
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    width: 1080px;
+    height: 1080px;
+    overflow: hidden;
+    font-family: Inter;
+    font-weight: 800;
+}
+
+section {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 64px;
+}
+
+h1 {
+    font-size: 114px;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    white-space: pre-line;
+}
+
+.find {
+    background: #b13aec;
+    color: #f8f8f8;
+}
+
+.choose {
+    background: #fff;
+    color: #111218;
+}
+
+.tile {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 350px;
+    height: 350px;
+    border-radius: 118px;
+    background: #fff;
+}
+
+.choose .tile {
+    background:
+        url("../android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png") center / 150%,
+        url("../android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png") center / 150%;
+}
+
+.dots {
+    gap: 36px;
+}
+
+.dots i {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #111218;
+}
+
+.list {
+    flex-direction: column;
+    gap: 44px;
+}
+
+.list svg {
+    width: 150px;
+}
+
+.list i {
+    width: 190px;
+    height: 32px;
+    border-radius: 16px;
+    background: #111218;
+}
+
+.hand {
+    position: absolute;
+    top: 292px;
+    right: 10px;
+    width: 236px;
+}

@@ -1,1 +1,1 @@
-export type PickedFile = { uri: string; mimeType: string; size: number }
+export type PickedFile = { uri: string; name: string; mimeType: string; size: number }

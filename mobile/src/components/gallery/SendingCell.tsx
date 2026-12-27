@@ -16,10 +16,11 @@ type Props = { id: string; size: number }
 const SendingCell = ({ id, size }: Props) => {
     const sending = useSending(id)
     const uri = sending?.uri
+    const extension = sending?.name.split(".").at(-1)
     const mimeType = sending?.mimeType
     const file = useMemo(
-        () => (uri && mimeType ? { name: id, kind: getMediaKind(mimeType), uri, label: messages.loading } : undefined),
-        [id, mimeType, uri],
+        () => (uri && mimeType ? { name: `${id}.${extension}`, kind: getMediaKind(mimeType), uri, label: messages.loading } : undefined),
+        [extension, id, mimeType, uri],
     )
     if (!sending || !file) return <View layout={{ width: size, height: size }} style={{ background: colors.base }} />
 

@@ -10,14 +10,14 @@ import ActionButton from "@/components/ui/ActionButton"
 import { messages } from "@/i18n"
 import loginIcon from "@/icons/solar/login-2-linear.svg"
 import { goToStep } from "@/onboarding/step"
-import { pickFiles } from "@/sending/pickFiles"
+import { pickFiles, type FileSource } from "@/sending/pickFiles"
 
 const LoggedOutHome = () => {
     const { bottom } = useSafeAreaInsets()
     const [isChoosing, setIsChoosing] = useState(false)
     const [file, setFile] = useState<PickedFile>()
 
-    const pick = async () => setFile((await pickFiles(1))[0])
+    const pick = async (source: FileSource) => setFile((await pickFiles(source, 1))[0])
 
     return (
         <>
@@ -26,7 +26,7 @@ const LoggedOutHome = () => {
                     <ActionButton isPrimary icon={loginIcon} label={messages.login} onPress={() => goToStep("login")} />
                 </HomeMessage>
             </HomeTabs>
-            {isChoosing && <SendSheet onPickFiles={pick} onClosed={() => setIsChoosing(false)} />}
+            {isChoosing && <SendSheet onPick={pick} onClosed={() => setIsChoosing(false)} />}
             {file && <AnonymousSendSheet file={file} onClosed={() => setFile(undefined)} />}
         </>
     )

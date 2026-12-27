@@ -1,10 +1,19 @@
-import type { ImportedFile } from "@/import/types"
+import { Transfers } from "app-transfers"
+import { SITE_URL } from "@/config"
+import { isPortuguese, messages } from "@/i18n"
+import type { SavedFile } from "@/import/types"
+import { hasMoreButton } from "@/onboarding/listLesson"
 
-export const PRACTICE_FILE: ImportedFile = {
-    url: "https://c.feridinha.com/FaDIT.mp4",
-    name: "FaDIT.mp4",
-    mimeType: "video/mp4",
-    size: 272188,
-}
+const MIME_TYPE = "image/png"
+const NAME = `practice-${hasMoreButton ? "more" : "pull"}-${isPortuguese ? "pt" : "en"}.png`
 
-export const isPracticeText = (sharedText?: string) => !!sharedText?.includes(PRACTICE_FILE.url)
+export const sharePracticeFile = () => Transfers.shareAsset(`practice/${NAME}`, MIME_TYPE, messages.onboardingChoose)
+
+export const isPracticeFile = (uri: string) => uri.endsWith(`/${NAME}`)
+
+export const getPracticeFile = (uri: string): SavedFile => ({
+    url: `${SITE_URL}/app/${NAME}`,
+    uri,
+    name: NAME,
+    mimeType: MIME_TYPE,
+})
