@@ -11,4 +11,8 @@ export const completeNativeLoginSchema = z.object({
     verifier: z.string().min(43).max(128),
 });
 
-export const loginValidations = { completeAppLoginSchema, completeNativeLoginSchema };
+export const completeCodeLoginSchema = z.object({
+    code: z.string().trim().min(1).max(256),
+});
+
+export const loginValidations = { completeAppLoginSchema, completeNativeLoginSchema, completeCodeLoginSchema };

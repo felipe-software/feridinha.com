@@ -3,6 +3,7 @@ import achievements, { achievementsOrder } from "@/handlers/achievements";
 import session from "@/handlers/session";
 import { AUTHENTICATED_USER_INCLUDE } from "@/models/userModel";
 import database from "@/services/database";
+import { findOrCreateDemoUser, isAccessCodeValid } from "@/services/accessCode";
 import { findOrCreateOAuthUser } from "@/services/oauth/accounts";
 import { mergeOAuthUsers, OAuthMergeError } from "@/services/oauth/merge";
 import {
@@ -28,7 +29,11 @@ import {
 } from "@/services/oauth/state";
 import { readCookie } from "@/utils/cookies";
 import { ExternalServiceError } from "@/utils/httpErrors";
-import type { completeAppLoginSchema, completeNativeLoginSchema } from "@/validations/login";
+import type {
+    completeAppLoginSchema,
+    completeCodeLoginSchema,
+    completeNativeLoginSchema,
+} from "@/validations/login";
 import { Prisma } from "@prisma/client";
 import crypto from "crypto";
 import type { AuthenticatedUser } from "@/models/userModel";
@@ -286,6 +291,17 @@ const completeNativeLogin: RequestHandler = async (req, res) => {
     } catch (error) {
         return sendProviderError(req, res, error);
     }
+};
+
+const completeCodeLogin: RequestHandler = async (req, res) => {
+    const { code } = req.body as z.infer<typeof completeCodeLoginSchema>;
+    if (!isAccessCodeValid(code)) {
+        return res.status(401).error(req.t("auth.accessCodeInvalid"), "access_code_invalid");
+    }
+
+    const user = await findOrCreateDemoUser();
+    const { token } = await createApplicationSession(user.id);
+    return res.success(null, { token }, "access_code_login_completed");
 };
 
 const createMergeConfirmation = async ({
@@ -713,6 +729,7 @@ const loginController = {
     completeAppLogin,
     getNativeLogin,
     completeNativeLogin,
+    completeCodeLogin,
     startLink,
     linkRedirect,
     completeLink,
