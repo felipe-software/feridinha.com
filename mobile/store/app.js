@@ -11,29 +11,29 @@ const STATUS = {
 
 const LIBRARY = {
     folders: [
-        { name: "Gatinhos", count: 112, photos: ["kitten", "laughing-cat", "big-ears"] },
-        { name: "Patinhos", count: 48, photos: ["duckling", "brood", "mandarins"] },
-        { name: "Reação", count: 23, photos: ["grumpy-cat", "surprised-cat", "goose"] },
-        { name: "De borracha", count: 9, photos: ["bath", "rubber-ducks", "bath"] },
+        { name: TEXT.kittens, count: 112, photos: ["kitten", "laughing-cat", "big-ears"] },
+        { name: TEXT.ducklings, count: 48, photos: ["duckling", "brood", "mandarins"] },
+        { name: TEXT.reactions, count: 23, photos: ["grumpy-cat", "surprised-cat", "goose"] },
+        { name: TEXT.rubberDucks, count: 9, photos: ["bath", "rubber-ducks", "bath"] },
     ],
     days: [
-        { label: "Hoje", photos: ["laughing-cat 0:14", "duckling", "big-ears", "goose 0:32", "kitten", "calico"] },
+        { label: TEXT.today, photos: ["laughing-cat 0:14", "duckling", "big-ears", "goose 0:32", "kitten", "calico"] },
         {
-            label: "Ontem",
+            label: TEXT.yesterday,
             photos: ["tuxedo", "rubber-ducks", "surprised-cat 1:07", "swan", "tall-cat 0:09", "hen"],
         },
-        { label: "Quinta-feira", photos: ["white-kitten", "crested 0:21", "grumpy-cat"] },
+        { label: TEXT.thursday, photos: ["white-kitten", "crested 0:21", "grumpy-cat"] },
     ],
 }
 
 const ACTIONS = {
-    x: [["comment", "23"], ["repost", "148"], ["heart", "912"], ["views", "84 mil"], ["bookmark"], ["x-share"]],
-    instagram: [["heart", "84,2 mil"], ["comment", "913"], ["instagram-share", "6.408"], ["bookmark"]],
+    x: [["comment", "23"], ["repost", "148"], ["heart", "912"], ["views", TEXT.views], ["bookmark"], ["x-share"]],
+    instagram: [["heart", TEXT.likes], ["comment", "913"], ["instagram-share", TEXT.shares], ["bookmark"]],
     tiktok: [
-        ["heart", "84,2 mil"],
+        ["heart", TEXT.likes],
         ["comment", "913"],
-        ["bookmark", "7.730"],
-        ["tiktok-share", "6.408"],
+        ["bookmark", TEXT.bookmarks],
+        ["tiktok-share", TEXT.shares],
     ],
 }
 
@@ -56,9 +56,9 @@ const drawRailButton = ({ icon, label, tone = "" }) =>
 
 const drawActions = () =>
     [
-        { icon: "copy", label: "Copiar arquivo", tone: "is-purple" },
-        { icon: "link", label: "Copiar link" },
-        { icon: "share", label: "Compartilhar" },
+        { icon: "copy", label: TEXT.copyFile, tone: "is-purple" },
+        { icon: "link", label: TEXT.copyLink },
+        { icon: "share", label: TEXT.share },
     ]
         .map(drawRailButton)
         .join("")
@@ -72,20 +72,20 @@ const drawWave = () => {
 }
 
 const drawSheetFooter = () =>
-    `<div class="sheet-footer"><div class="status">${STATUS.done}Salvo</div><div class="rail">${drawActions()}</div></div>`
+    `<div class="sheet-footer"><div class="status">${STATUS.done}${TEXT.done}</div><div class="rail">${drawActions()}</div></div>`
 
 const drawSheet = ({ photo, position = "center" }) =>
     `<div class="sheet"><div class="handle"></div><img src="${getPhoto(photo)}" alt="" style="object-position:${position}" /><div class="shade"></div>${drawSheetFooter()}</div>`
 
 const drawLimitFooter = () =>
-    `<div class="sheet-footer"><div class="status">${STATUS.limit}Esse arquivo só cabe com login</div><div class="rail">${drawRailButton({ icon: "login", label: "Fazer login", tone: "is-light" })}</div></div>`
+    `<div class="sheet-footer"><div class="status">${STATUS.limit}${TEXT.limit}</div><div class="rail">${drawRailButton({ icon: "login", label: TEXT.login, tone: "is-light" })}</div></div>`
 
 const drawLimitSheet = ({ level = 24 }) =>
     `<div class="sheet limit" style="--level:${level}px"><div class="handle"></div><div class="liquid">${drawWave()}</div><div class="number">100MB</div>${drawLimitFooter()}</div>`
 
 const POSTS = {
     x: (photo) =>
-        `<div class="post"><header>${drawAvatar("mallard")}<div>Bia Nogueira<br /><small>@bianogs</small></div></header><p>esse aqui me encarou o passeio inteiro</p><figure class="is-inset">${drawPhoto(photo)}</figure>${drawActionRow({ network: "x" })}</div>`,
+        `<div class="post"><header>${drawAvatar("mallard")}<div>Bia Nogueira<br /><small>@bianogs</small></div></header><p>${TEXT.post}</p><figure class="is-inset">${drawPhoto(photo)}</figure>${drawActionRow({ network: "x" })}</div>`,
     instagram: (photo) =>
         `<div class="post is-instagram"><header>${drawAvatar("white-goose")}caio.nafoz</header><figure>${drawPhoto(photo)}</figure>${drawActionRow({ network: "instagram" })}</div>`,
     tiktok: (photo) =>
@@ -108,7 +108,6 @@ const TARGETS = [
     "slack",
     "signal",
 ]
-const LINK = "tiktok.com/@caio.nafoz/video/pato"
 
 const drawTarget = (name) =>
     name === "feridinha"
@@ -116,7 +115,7 @@ const drawTarget = (name) =>
         : `<div class="target"><i>${ICONS[name]}</i><u></u></div>`
 
 const drawShareList = () =>
-    `<div class="share-list"><div class="link">${LINK}</div><div class="targets">${TARGETS.map(drawTarget).join("")}</div></div>`
+    `<div class="share-list"><div class="link">${TEXT.link}</div><div class="targets">${TARGETS.map(drawTarget).join("")}</div></div>`
 
 const drawFolder = ({ name, count, photos }) =>
     `<div class="folder">${photos.map((photo) => `<i>${drawPhoto(photo)}</i>`).join("")}<b>${name}<small>${count}</small></b></div>`
@@ -133,7 +132,7 @@ const drawAlbum = ({ name, count, animals }) =>
     `<div class="folder is-open">${animals
         .split(" ")
         .map((animal) => `<img src="${ROOT}cutouts/${animal}.webp" alt="" />`)
-        .join("")}<b>${name}<small>${count}</small></b></div>`
+        .join("")}<b>${TEXT[name]}<small>${count}</small></b></div>`
 
 const drawPop = ({ photo }) => {
     const { x, y, size } = CUTOUT
@@ -142,7 +141,7 @@ const drawPop = ({ photo }) => {
 
 const drawHome = () =>
     drawApp(
-        `<div class="home-header"><img src="${LOGO}" alt="" />${ICONS.more}</div><div class="shelf">${LIBRARY.folders.map(drawFolder).join("")}</div>${LIBRARY.days.map(drawDay).join("")}<div class="bottom-bar"><div class="send">${ICONS.add}Enviar</div>${drawAvatar("bean-goose")}</div>`,
+        `<div class="home-header"><img src="${LOGO}" alt="" />${ICONS.more}</div><div class="shelf">${LIBRARY.folders.map(drawFolder).join("")}</div>${LIBRARY.days.map(drawDay).join("")}<div class="bottom-bar"><div class="send">${ICONS.add}${TEXT.send}</div>${drawAvatar("bean-goose")}</div>`,
     )
 
 const drawPost = ({ network, photo }) => POSTS[network](photo)

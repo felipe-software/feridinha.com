@@ -275,6 +275,29 @@ body {
     left: 83.89px;
 }
 
+.is-banner {
+    width: 1024px;
+    height: 500px;
+}
+
+.is-banner > h1 {
+    top: 118px;
+    left: 64px;
+    font-size: 104px;
+}
+
+.is-banner > p {
+    top: 346px;
+    left: 68px;
+    font-size: 30px;
+}
+
+.is-banner .animal {
+    top: 27px;
+    left: 562px;
+    width: 420px;
+}
+
 .is-yellow .phone {
     --zoom: 1.68;
     top: 377.4px;
@@ -295,6 +318,12 @@ body {
     --size: 360px;
     top: 1465px;
     left: 640px;
+}
+
+.is-banner .press {
+    --size: 150px;
+    top: 318px;
+    left: 838px;
 }
 
 .is-yellow .hand {

@@ -2,28 +2,34 @@ import { mkdir } from "node:fs/promises"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
 
-const SIZE = { width: 1080, height: 1920 }
+const SCREENSHOT = { width: 1080, height: 1920 }
+const BANNER = { width: 1024, height: 500 }
+const SHOTS = [
+    { name: "banner", size: BANNER },
+    ...["1-save", "2-share", "3-copy", "4-albums", "5-limit"].map((name) => ({ name, size: SCREENSHOT })),
+]
 
-const settle = `(async () => {
+const getSettle = ({ width, height }: typeof SCREENSHOT) => `(async () => {
     await document.fonts.ready
     await Promise.all([...document.images].map((image) => image.decode()))
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-    if (innerWidth !== ${SIZE.width} || innerHeight !== ${SIZE.height}) throw new Error(innerWidth + "x" + innerHeight)
+    if (innerWidth !== ${width} || innerHeight !== ${height}) throw new Error(innerWidth + "x" + innerHeight)
 })()`
 
-const NAMES = ["1-save", "2-share", "3-copy", "4-albums", "5-limit"]
+const LANGUAGES = ["pt_BR", "en"]
 const page = pathToFileURL(path.join(import.meta.dir, "index.html"))
-const folder = path.join(import.meta.dir, "pt_BR")
-
-await mkdir(folder, { recursive: true })
-await using view = new Bun.WebView({ ...SIZE, backend: "chrome" })
+await using view = new Bun.WebView({ ...SCREENSHOT, backend: "chrome" })
 await view.navigate(page.href)
-await view.cdp("Emulation.setDeviceMetricsOverride", { ...SIZE, deviceScaleFactor: 1, mobile: false })
 
-for (const [index, name] of NAMES.entries()) {
-    await view.navigate(`${page}?shot=${index + 1}`)
-    await view.evaluate(settle)
-    const image = await view.screenshot({ format: "jpeg", quality: 92 })
-    await Bun.write(path.join(folder, `${name}.jpg`), image)
+for (const language of LANGUAGES) {
+    const folder = path.join(import.meta.dir, language)
+    await mkdir(folder, { recursive: true })
+    for (const [index, { name, size }] of SHOTS.entries()) {
+        await view.cdp("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: false })
+        await view.navigate(`${page}?lang=${language}&shot=${index + 1}`)
+        await view.evaluate(getSettle(size))
+        const image = await view.screenshot({ format: "jpeg", quality: 92 })
+        await Bun.write(path.join(folder, `${name}.jpg`), image)
+    }
+    console.log(`${language}: ${SHOTS.length}`)
 }
-console.log(`pt_BR: ${NAMES.length}`)
