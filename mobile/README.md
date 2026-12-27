@@ -11,7 +11,7 @@ bun run android                                # debug build, needs Metro
 bunx expo prebuild --platform android          # then, in android/: ./gradlew :app:assembleRelease
 ```
 
-- `modules/share-sheet`: the see-through activity behind the sheet, the Direct Share shortcut, the tile, the file copy, the login tab and the circular reveal.
+- `modules/share-sheet`: the see-through activity behind the sheet, the Direct Share shortcut, the tile, the file copy, the logins (browser tab, Google sheet and Discord app) and the circular reveal.
 - `plugins/withShareSheet.js`: declares the share target and drops the storage permission on Android 10+. Keep it before `expo-media-library` in `app.json`, because mods run in reverse order.
 - The link parser, the logo and the loading animations come from `../extension/utils`.
 - The icons in `assets/` and the tile are generated: see the logo notes in `../extension/README.md`.
@@ -20,3 +20,10 @@ bunx expo prebuild --platform android          # then, in android/: ./gradlew :a
 - `modules/zoom-image` is the full page photo: [Telephoto](https://github.com/saket/telephoto) over the Glide that `expo-image` already uses. It keeps the drag while zoomed and hands it to the pager at the edge. Telephoto has no rotation, so the two finger turn is ours: it snaps to 90 degrees and does not change the file.
 - The photo is a real screen of a [Blank Stack](https://github.com/eds2002/react-native-screen-transitions) (`src/components/HomeStack.tsx`), which draws the zoom and the pull down to close. `PhotoCell` is the only source boundary: it sits over the cell of the photo on screen and the grid scrolls under it, so closing always lands on the right cell. Closing by drag is off while the photo is zoomed or turned.
 - Gesture Handler, Reanimated and Worklets are newer than the versions Expo SDK 58 pins (`expo.install.exclude`). Worklets stays on 0.14, with Reanimated 4.8: `expo-modules-core` 58 does not build with 0.15, because it does not set `WORKLETS_STABLE_API_TARGET`.
+
+## Login
+
+Google opens the native account sheet and Discord opens its own app. Both fall back to the browser tab when the API has them off, or when the sheet or the app is not there. Twitch has no login screen in its app, so it always uses the browser tab.
+
+- **Google:** create an Android OAuth client in the Google project of `GOOGLE_CLIENT_ID`, with the package `com.feridinha.app` and the SHA-1 of each signing key (EAS, Play and debug). Then set `IS_GOOGLE_APP_LOGIN_ENABLED=true` in the API.
+- **Discord:** register `discord-1530299737234870433:/authorize/callback` as a redirect in the Discord portal. Then set the same value in `DISCORD_APP_REDIRECT_URL` in the API. The scheme is declared in the manifest of `modules/share-sheet`.

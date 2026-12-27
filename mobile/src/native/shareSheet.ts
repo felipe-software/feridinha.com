@@ -11,6 +11,8 @@ type ShareSheetModule = {
     copyFile: (uri: string) => void
     readVideoFrame: (source: string, name: string) => Promise<VideoFrame>
     openLogin: (url: string) => Promise<string | null>
+    openGoogleLogin: (clientId: string, nonce: string) => Promise<string | null>
+    openDiscordLogin: (url: string) => Promise<string | null>
 }
 
 export default requireNativeModule<ShareSheetModule>("ShareSheet")

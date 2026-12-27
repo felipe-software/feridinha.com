@@ -8,6 +8,7 @@ import android.os.Build
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.functions.Coroutine
+import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import kotlinx.coroutines.Dispatchers
@@ -53,6 +54,18 @@ class ShareSheetModule : Module() {
 
     AsyncFunction("openLogin") { url: String, promise: Promise ->
       LoginActivity.start(activity, url, promise)
+    }
+
+    AsyncFunction("openGoogleLogin") Coroutine { clientId: String, nonce: String ->
+      GoogleLogin.requestToken(activity, clientId, nonce)
+    }
+
+    AsyncFunction("openDiscordLogin") { url: String, promise: Promise ->
+      DiscordLoginActivity.start(activity, url, promise)
+    }
+
+    OnActivityEntersForeground {
+      DiscordLoginActivity.close(null)
     }
 
     View(RevealView::class) {

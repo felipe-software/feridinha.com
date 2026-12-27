@@ -21,9 +21,14 @@ export const envSchema = z.object({
     GOOGLE_CLIENT_ID: optionalEnvString,
     GOOGLE_CLIENT_SECRET: optionalEnvString,
     GOOGLE_REDIRECT_URL: optionalEnvUrl,
+    IS_GOOGLE_APP_LOGIN_ENABLED: z
+        .string()
+        .optional()
+        .transform((v) => v === "true"),
     DISCORD_CLIENT_ID: optionalEnvString,
     DISCORD_CLIENT_SECRET: optionalEnvString,
     DISCORD_REDIRECT_URL: optionalEnvUrl,
+    DISCORD_APP_REDIRECT_URL: optionalEnvUrl,
     CLIENT_URL: z.string(),
     JWT_SECRET: z.string(),
     IMAGE_PREFIX_URL: z.string().endsWith("/"),
