@@ -6,6 +6,7 @@ import database from "@/services/database";
 import { findOrCreateOAuthUser } from "@/services/oauth/accounts";
 import { mergeOAuthUsers, OAuthMergeError } from "@/services/oauth/merge";
 import {
+    getNativeLoginOptions,
     getOAuthProvider,
     isOAuthProviderEnabled,
     OAUTH_PROVIDER_SLUGS,
@@ -27,7 +28,7 @@ import {
 } from "@/services/oauth/state";
 import { readCookie } from "@/utils/cookies";
 import { ExternalServiceError } from "@/utils/httpErrors";
-import type { completeAppLoginSchema } from "@/validations/login";
+import type { completeAppLoginSchema, completeNativeLoginSchema } from "@/validations/login";
 import { Prisma } from "@prisma/client";
 import crypto from "crypto";
 import type { AuthenticatedUser } from "@/models/userModel";
@@ -259,6 +260,32 @@ const completeAppLogin: RequestHandler = async (req, res) => {
 
     const { token } = await createApplicationSession(loginData.userId);
     return res.success(null, { token }, "oauth_app_login_completed");
+};
+
+const getNativeLogin: RequestHandler = (_req, res) => {
+    res.success(null, getNativeLoginOptions());
+};
+
+const completeNativeLogin: RequestHandler = async (req, res) => {
+    const { provider: slug, credential, verifier } = req.body as z.infer<typeof completeNativeLoginSchema>;
+    const adapter = isOAuthProviderEnabled(slug) ? getOAuthProvider(slug) : null;
+    if (!adapter?.native) {
+        return res.status(503).error(req.t("auth.oauthProviderDisabled"), "oauth_provider_disabled");
+    }
+
+    try {
+        const profile = await adapter.native.fetchProfile(credential, verifier);
+        const { user, isNewUser } = await findOrCreateOAuthUser(adapter.provider, profile);
+        const { token } = await createApplicationSession(user.id);
+        posthog.capture(
+            user.id,
+            isNewUser ? "user_signed_up" : "user_logged_in",
+            { oauth_provider: slug, client: "app" },
+        );
+        return res.success(null, { token }, "oauth_app_login_completed");
+    } catch (error) {
+        return sendProviderError(req, res, error);
+    }
 };
 
 const createMergeConfirmation = async ({
@@ -684,6 +711,8 @@ const loginController = {
     oauthCallback,
     oauthRedirect,
     completeAppLogin,
+    getNativeLogin,
+    completeNativeLogin,
     startLink,
     linkRedirect,
     completeLink,

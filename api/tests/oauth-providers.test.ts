@@ -5,8 +5,12 @@ import {
     hasCompleteOAuthProviderConfig,
     isOAuthProviderEnabled,
 } from "@/services/oauth";
+import createDiscordOAuthProvider from "@/services/oauth/discord";
+import createGoogleOAuthProvider from "@/services/oauth/google";
 import { ExternalServiceError } from "@/utils/httpErrors";
 import axios, { AxiosHeaders, type AxiosAdapter, type AxiosResponse } from "axios";
+import crypto from "crypto";
+import jwt from "jsonwebtoken";
 
 const originalAdapter = axios.defaults.adapter;
 
@@ -164,5 +168,76 @@ describe("Discord OAuth adapter", () => {
             profileImage: expect.stringContaining("/icon.png"),
             color: "#ffffff",
         });
+    });
+});
+
+describe("Native app login", () => {
+    const verifier = "v".repeat(72);
+    const config = { clientId: "client", clientSecret: "secret", redirectUri: "https://example.com/callback" };
+
+    test("stays off until it is configured", () => {
+        expect(createGoogleOAuthProvider(config).native).toBeUndefined();
+        expect(createDiscordOAuthProvider(config).native).toBeUndefined();
+    });
+
+    describe("Google", () => {
+        const { publicKey, privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
+        const native = createGoogleOAuthProvider({ ...config, isAppLoginEnabled: true }).native!;
+        const nonce = crypto.createHash("sha256").update(verifier).digest("hex");
+        const signToken = (claims: object = {}) =>
+            jwt.sign(
+                { aud: "client", iss: "https://accounts.google.com", sub: "google-sub", name: "Name", nonce, ...claims },
+                privateKey,
+                { algorithm: "RS256", keyid: "key", expiresIn: 60 },
+            );
+        const serveSigningKey = () => {
+            axios.defaults.adapter = (async (request) =>
+                response(request, {
+                    keys: [{ ...publicKey.export({ format: "jwk" }), kid: "key" }],
+                })) satisfies AxiosAdapter;
+        };
+
+        test("maps the profile of a valid token", async () => {
+            serveSigningKey();
+            expect(native.options).toEqual({ clientId: "client" });
+            expect(await native.fetchProfile(signToken(), verifier)).toMatchObject({
+                providerAccountId: "google-sub",
+                displayName: "Name",
+            });
+        });
+
+        test.each([
+            ["another audience", { aud: "other" }, verifier],
+            ["another issuer", { iss: "https://example.com" }, verifier],
+            ["an expired token", { iat: 1, exp: 2 }, verifier],
+            ["another verifier", {}, "w".repeat(72)],
+        ])("rejects %s", async (_case, claims, usedVerifier) => {
+            serveSigningKey();
+            const token =
+                "exp" in claims
+                    ? jwt.sign({ aud: "client", iss: "accounts.google.com", sub: "sub", nonce, ...claims }, privateKey, {
+                          algorithm: "RS256",
+                          keyid: "key",
+                      })
+                    : signToken(claims);
+            const error = await native.fetchProfile(token, usedVerifier).catch((caught) => caught);
+            expect(error).toMatchObject({ code: "google_auth_failed", upstreamStatus: 400 });
+        });
+    });
+
+    test("exchanges the Discord code with the app redirect and the verifier", async () => {
+        const appRedirectUri = "discord-1:/authorize/callback";
+        const native = createDiscordOAuthProvider({ ...config, appRedirectUri }).native!;
+        axios.defaults.adapter = (async (request) => {
+            if (!request.url?.includes("/oauth2/token")) return response(request, { id: "1", username: "user" });
+            const params = new URLSearchParams(request.data);
+            expect(params.get("redirect_uri")).toBe(appRedirectUri);
+            expect(params.get("code_verifier")).toBe(verifier);
+            expect(params.get("code")).toBe("discord-code");
+            return response(request, { access_token: "discord-access" });
+        }) satisfies AxiosAdapter;
+
+        expect(native.options).toEqual({ clientId: "client", redirectUri: appRedirectUri });
+        expect(await native.fetchProfile("discord-code", verifier)).toMatchObject({ providerAccountId: "1" });
     });
 });
