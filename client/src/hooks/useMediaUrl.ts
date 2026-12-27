@@ -7,15 +7,18 @@ const RECENT_UPLOAD_MS = 60_000
 interface MediaUpload {
     name: string
     createdAt?: string
+    storage?: "DEFAULT" | "LARGE"
 }
 
-const useMediaUrl = ({ name, createdAt }: MediaUpload) =>
+const useMediaUrl = ({ name, createdAt, storage }: MediaUpload) =>
     useMemo(() => {
         const isOld =
             createdAt !== undefined &&
             Date.now() - new Date(createdAt).getTime() >= RECENT_UPLOAD_MS
 
-        return `${isOld ? DIRECT_CDN_URL : cdnUrl}/${name}`
-    }, [name, createdAt])
+        const canSkipRedirect = isOld && storage !== "LARGE"
+
+        return `${canSkipRedirect ? DIRECT_CDN_URL : cdnUrl}/${name}`
+    }, [name, createdAt, storage])
 
 export default useMediaUrl

@@ -1,7 +1,9 @@
 import Tooltip from "@/components/Tooltip"
+import { useModalStore } from "@/hooks/useModalStore"
 import useTokenStore from "@/hooks/useToken"
 import { useIsLoggedIn } from "@/hooks/useSession"
 import useUserData from "@/hooks/useUserData"
+import { LargeStorageModal } from "@/components/landing/UploadBox/LargeStorageModal"
 import ResultPage, { UploadItem } from "@/components/landing/UploadBox/ResultPage"
 import SocialLinkForm from "@/components/landing/UploadBox/SocialLinkForm"
 import { getClipboardHttpUrl, isEditablePasteTarget } from "@/components/landing/UploadBox/clipboard"
@@ -14,9 +16,13 @@ import { toast } from "react-toastify"
 import { RectReadOnly } from "react-use-measure"
 import type { AppLocale } from "@/i18n/config"
 import { getTermsUrl } from "@/lib/seo"
+import { formatUploadLimit } from "@/utils"
 
 const SOCIAL_LINK_DETECTION_DELAY_MS = 600
 const GUEST_UPLOAD_LIMIT_MB = 15
+const SMALL_FILE_LIMIT_MB = 100
+
+const exceedsMegabytes = (file: File, megabytes: number) => file.size > megabytes * 1024 * 1024
 
 export default function UploadBox({ initialUploadLimit }: { initialUploadLimit?: number }) {
     const t = useTranslations("UploadBox")
@@ -28,6 +34,9 @@ export default function UploadBox({ initialUploadLimit }: { initialUploadLimit?:
     const { token } = useTokenStore()
     const isLoggedIn = useIsLoggedIn()
     const { data: userData } = useUserData({ refetchOnMount: false })
+    const accountLimitMb = userData?.readableLimit ?? initialUploadLimit
+    const canUploadLarge = !!token && (accountLimitMb ?? Infinity) > SMALL_FILE_LIMIT_MB
+    const setModalPage = useModalStore((state) => state.setPage)
     const [album, setAlbum] = useState<Album | null>(null)
     const [isDragActive, setDragActive] = useState(false)
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -48,6 +57,7 @@ export default function UploadBox({ initialUploadLimit }: { initialUploadLimit?:
     const handleUpload = useCallback(
         async (file: File) => {
             const targetUUID = crypto.randomUUID()
+            setResultOpen(true)
             setUploads((old) => [
                 ...old,
                 {
@@ -58,9 +68,12 @@ export default function UploadBox({ initialUploadLimit }: { initialUploadLimit?:
                     source: "file",
                 },
             ])
-            const result = await apiService.uploadFile(file, (progress) => {
-                updateSingleUpload(targetUUID, { progress, status: "loading" })
-            })
+            const isLarge = exceedsMegabytes(file, SMALL_FILE_LIMIT_MB)
+            const upload = isLarge && canUploadLarge ? apiService.uploadLargeFile : apiService.uploadFile
+            const result = await upload(file, (progress) => {
+                const isProcessing = isLarge && progress.progress === 1
+                updateSingleUpload(targetUUID, { progress, status: "loading", indeterminate: isProcessing })
+            }).catch(() => ({ success: false as const, error: t("uploadNetworkError"), code: "network_error" }))
 
             updateSingleUpload(targetUUID, {
                 status: result.success ? "done" : "error",
@@ -72,7 +85,31 @@ export default function UploadBox({ initialUploadLimit }: { initialUploadLimit?:
                 toast.error(result.error + extra)
             }
         },
-        [t, token, updateSingleUpload],
+        [canUploadLarge, t, token, updateSingleUpload],
+    )
+
+    const handleFiles = useCallback(
+        async (files: File[]) => {
+            const needsStorage = (file: File) =>
+                canUploadLarge &&
+                exceedsMegabytes(file, SMALL_FILE_LIMIT_MB) &&
+                !exceedsMegabytes(file, accountLimitMb ?? Infinity)
+            const largeFiles = files.filter(needsStorage)
+            files.filter((file) => !needsStorage(file)).forEach((file) => void handleUpload(file))
+            if (largeFiles.length === 0) return
+
+            const uploadLargeFiles = () => largeFiles.forEach((file) => void handleUpload(file))
+            const response = await apiService.fetchLargeStorage().catch(() => null)
+            const storage = response?.success ? response.data : null
+            const requiredBytes = largeFiles.reduce((total, file) => total + file.size, 0)
+            const hasRoom = !storage || storage.used + requiredBytes <= storage.limit
+            if (hasRoom) return uploadLargeFiles()
+
+            setModalPage({
+                jsx: <LargeStorageModal storage={storage} requiredBytes={requiredBytes} onContinue={uploadLargeFiles} />,
+            })
+        },
+        [canUploadLarge, handleUpload, setModalPage, accountLimitMb],
     )
 
     const handleSocialLink = useCallback(
@@ -119,24 +156,14 @@ export default function UploadBox({ initialUploadLimit }: { initialUploadLimit?:
     )
 
     const handleFileChange: ChangeEventHandler<HTMLInputElement> = (e) => {
-        setResultOpen(true)
-        const files = e?.target?.files || []
-
-        for (let i = 0; i < files.length; i++) {
-            const file = files[i]
-            handleUpload(file)
-        }
+        void handleFiles(Array.from(e.target.files || []))
+        e.target.value = ""
     }
 
     const handleFileDrop: React.DragEventHandler<HTMLDivElement> = (e) => {
-        setResultOpen(true)
         setDragActive(false)
         e.preventDefault()
-        const files = Array.from(e.dataTransfer?.files || [])
-        for (let i = 0; i < files.length; i++) {
-            const file = files[i]
-            handleUpload(file)
-        }
+        void handleFiles(Array.from(e.dataTransfer?.files || []))
     }
 
     useEffect(() => {
@@ -146,9 +173,7 @@ export default function UploadBox({ initialUploadLimit }: { initialUploadLimit?:
 
             if (clipboard.files.length > 0) {
                 e.preventDefault()
-                setResultOpen(true)
-                const files = Array.from(clipboard.files)
-                files.forEach((file) => handleUpload(file))
+                void handleFiles(Array.from(clipboard.files))
                 return
             }
 
@@ -162,7 +187,7 @@ export default function UploadBox({ initialUploadLimit }: { initialUploadLimit?:
 
         document.addEventListener("paste", handlePaste)
         return () => document.removeEventListener("paste", handlePaste)
-    }, [handleUpload, handleSocialLink])
+    }, [handleFiles, handleSocialLink])
 
     useEffect(() => {
         const link = getClipboardHttpUrl(socialLink)
@@ -227,8 +252,8 @@ export default function UploadBox({ initialUploadLimit }: { initialUploadLimit?:
         // handleUpdateAlbum()
     }, [album, uploads])
 
-    const accountLimit = isLoggedIn ? (userData?.readableLimit ?? initialUploadLimit) : undefined
-    const userLimit = `${accountLimit ?? GUEST_UPLOAD_LIMIT_MB}MB`
+    const visibleLimitMb = isLoggedIn ? accountLimitMb : undefined
+    const userLimit = formatUploadLimit(visibleLimitMb ?? GUEST_UPLOAD_LIMIT_MB)
 
     return (
         <UploadBoxWrapper>

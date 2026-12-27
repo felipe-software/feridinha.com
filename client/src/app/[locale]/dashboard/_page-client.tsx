@@ -14,6 +14,7 @@ import Integrations from "@/components/dashboard/IntegrationsBox"
 import LinkedAccountsBox from "@/components/dashboard/LinkedAccountsBox"
 import ProfileIdentityPicker from "@/components/dashboard/ProfileIdentityPicker"
 import { UploadsView } from "@/components/dashboard/UploadsView"
+import { formatUploadLimit } from "@/utils"
 import { AnimatePresence } from "motion/react"
 import { useFormatter, useTranslations } from "next-intl"
 import { useEffect } from "react"
@@ -78,7 +79,7 @@ function DashboardPage({ initialView, initialUploadsView, initialApiKeys, initia
                             <LuDot className="dot" />
                             <span className="group">
                                 <LuPackagePlus />
-                                <span>{user.data.readableLimit} MB</span>
+                                <span>{formatUploadLimit(user.data.readableLimit)}</span>
                             </span>
                             <LuDot className="dot" />
                             <span className="group">

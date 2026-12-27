@@ -152,7 +152,7 @@ export default function TutorialPage() {
                         <div className="bottom-notice">
                             <p>
                                 Criando uma conta você tem histórico dos seus
-                                uploads e limite de 100mb!
+                                uploads e limite de 5GB!
                             </p>
                             <LoginButton />
                         </div>

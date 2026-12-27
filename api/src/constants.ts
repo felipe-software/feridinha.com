@@ -63,6 +63,9 @@ const fileLimitPerRole: Record<UserRole, number> = {
     [UserRole.ANONYMOUS]: 15 * 1024 * 1024,
 };
 
+const largeFileLimit = 5 * 1024 * 1024 * 1024;
+const largeStoragePerUser = 50 * 1024 * 1024 * 1024;
+
 const constants = {
     whitelistedExtensions,
     users: {
@@ -72,7 +75,9 @@ const constants = {
         founders,
     },
     upload: {
-        fileLimitPerRole
+        fileLimitPerRole,
+        largeFileLimit,
+        largeStoragePerUser,
     }
 };
 

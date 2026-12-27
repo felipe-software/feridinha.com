@@ -1,0 +1,25 @@
+<meta charset="utf-8">
+<meta property="og:site_name" content="Feridinha.com">
+<meta property="og:title" content="<%= name %>">
+<meta property="og:description" content="<%= description %>">
+<meta property="og:url" content="<%= pageUrl %>">
+<% if (family === "image") { %>
+<meta property="og:type" content="website">
+<meta property="og:image" content="<%= fileUrl %>">
+<meta property="og:image:type" content="<%= mimeType %>">
+<meta name="twitter:card" content="summary_large_image">
+<% } else { %>
+<meta property="og:type" content="<%= family === "video" ? "video.other" : "music.song" %>">
+<meta property="og:<%= family %>" content="<%= fileUrl %>">
+<meta property="og:<%= family %>:secure_url" content="<%= fileUrl %>">
+<meta property="og:<%= family %>:type" content="<%= mimeType %>">
+<meta name="twitter:card" content="summary">
+<% } %>
+<script>
+    addEventListener("keydown", (event) => {
+        const isSaveShortcut = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "s"
+        if (!isSaveShortcut) return
+        event.preventDefault()
+        location.href = <%- JSON.stringify(downloadUrl) %>
+    })
+</script>

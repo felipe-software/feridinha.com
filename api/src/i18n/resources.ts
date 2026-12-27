@@ -57,7 +57,11 @@ export const resources = {
                 wrongFormField: "O campo do formulário deve ser 'file'",
                 extensionNotAllowed: "Extensão não permitida",
                 badRequest: "Requisição inválida",
-                maxFileSizeReached: "Esse arquivo é maior que {{mb}}MB"
+                maxFileSizeReached: "Esse arquivo é maior que {{limit}}",
+                largeUploadUnavailable: "Uploads grandes não estão disponíveis agora",
+                largeStorageQuotaReached:
+                    "Você já usou {{used}} dos seus {{limit}} para arquivos grandes, apague algum para liberar espaço",
+                largeUploadNotFound: "Upload não encontrado"
             },
             highlight: {
                 suggested: "Enviado pro destaque",
@@ -173,7 +177,11 @@ export const resources = {
                 wrongFormField: "The form field must be 'file'",
                 extensionNotAllowed: "File extension not allowed",
                 badRequest: "Bad request",
-                maxFileSizeReached: "This file is larger than {{mb}}MB"
+                maxFileSizeReached: "This file is larger than {{limit}}",
+                largeUploadUnavailable: "Large uploads are not available right now",
+                largeStorageQuotaReached:
+                    "You already used {{used}} of your {{limit}} for large files, delete one to free up space",
+                largeUploadNotFound: "Upload not found"
             },
             highlight: {
                 suggested: "Sent to the highlight",

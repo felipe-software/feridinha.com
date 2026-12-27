@@ -262,6 +262,12 @@ export const getFileType = (mimeType: string) => {
     return type
 }
 
+export const getUploadType = ({ mimeType, storage }: Pick<Upload, "mimeType" | "storage">) =>
+    storage === "LARGE" ? "invalid" : getFileType(mimeType)
+
+export const getUnavailableMessage = ({ storage }: Pick<Upload, "storage">) =>
+    storage === "LARGE" ? "previewLargeFile" : "previewUnavailableInline"
+
 export const FilePreviewGrid = ({
     upload,
     autoplay,
@@ -291,7 +297,7 @@ export const FilePreviewGrid = ({
     const clickRef = useRef<{ startX: number; startY: number } | null>(null)
     const videoRef = useRef<HTMLVideoElement>(null)
 
-    const type = useMemo(() => getFileType(upload.mimeType), [upload.mimeType])
+    const type = useMemo(() => getUploadType(upload), [upload])
     const url = useMemo(() => `${cdnUrl}/${upload.name}`, [upload.name])
     const mediaUrl = useMediaUrl(upload)
     const OriginIcon = upload.origin && originIcons[upload.origin]
@@ -422,7 +428,7 @@ export const FilePreviewGrid = ({
         >
             {type === "invalid" && (
                 <p draggable={false}>
-                    {tAlbum("previewUnavailableInline")} {`(${upload.mimeType}) `}
+                    {tAlbum(getUnavailableMessage(upload))} {`(${upload.mimeType}) `}
                     <a href={url} target="_blank" rel="noopener noreferrer">
                         {tAlbum("openLink")}
                     </a>

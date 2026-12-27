@@ -27,6 +27,7 @@ import {
     oauthStatesMatch,
     oauthStateStore,
 } from "@/services/oauth/state";
+import { isLargeStorageEnabled } from "@/services/s3";
 import { readCookie } from "@/utils/cookies";
 import { ExternalServiceError } from "@/utils/httpErrors";
 import type {
@@ -673,8 +674,10 @@ const unlinkAccount: RequestHandler = async (req, res) => {
     return res.success(req.t("auth.oauthUnlinked"), { provider: provider.slug }, "oauth_account_unlinked");
 };
 
-const readableUploadLimit = (role: AuthenticatedUser["role"]) =>
-    constants.upload.fileLimitPerRole[role] / 1024 / 1024;
+const readableUploadLimit = (role: AuthenticatedUser["role"]) => {
+    const limit = isLargeStorageEnabled ? constants.upload.largeFileLimit : constants.upload.fileLimitPerRole[role];
+    return limit / 1024 / 1024;
+};
 
 const getSession: RequestHandler = async (req, res) => {
     res.success(null, { readableLimit: readableUploadLimit(req.session.user!.role) });

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<%- include("head") %>
+<meta name="viewport" content="width=device-width">
+<% if (engine === "firefox") { %>
+<title><%= name %></title>
+<% } %>
+<style>
+    <% if (engine === "firefox") { %>
+    :root { height: 100%; background-color: black; }
+    <% } else { %>
+    body { background-color: black; }
+    <% } %>
+    video { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; user-select: none; }
+    video:focus { outline-style: none; }
+    <% if (engine === "firefox" && family === "audio") { %>
+    video { height: 40px; width: 66%; }
+    <% } %>
+</style>
+</head>
+<body>
+<video controls autoplay name="media"></video>
+<script>
+    const fileUrl = <%- JSON.stringify(fileUrl) %>
+    const video = document.querySelector("video")
+    if (video.canPlayType(<%- JSON.stringify(mimeType) %>)) {
+        video.src = fileUrl
+        video.focus()
+    } else {
+        location.replace(fileUrl)
+    }
+</script>
+</body>
+</html>
