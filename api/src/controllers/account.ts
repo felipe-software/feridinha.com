@@ -1,6 +1,6 @@
 import logger from "@/config/logger";
 import { deleteAccount } from "@/services/account/deleteAccount";
-import { deletePendingFiles } from "@/services/account/files";
+import posthog from "@/services/posthog";
 import type { RequestHandler } from "express";
 
 const deleteMyAccount: RequestHandler = async (req, res) => {
@@ -9,13 +9,10 @@ const deleteMyAccount: RequestHandler = async (req, res) => {
     }
 
     const userId = req.session.user!.id;
-    await deleteAccount(userId);
+    const files = await deleteAccount(userId);
+    posthog.capture(userId, "account_deleted", { file_count: files.length, files });
     logger.info({ msg: "Conta excluída", userId });
     res.success(req.t("account.deleted"), null, "account_deleted");
-
-    deletePendingFiles().catch((error) => {
-        logger.error({ msg: "Erro ao deletar arquivos de contas excluídas", error });
-    });
 };
 
 const accountController = { deleteMyAccount };

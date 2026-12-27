@@ -5,27 +5,18 @@ import { Prisma } from "@prisma/client";
 const TRANSACTION_TIMEOUT_MS = 30_000;
 const CDN_PREFIX = `${myEnv.S3_RESULT_URL}/`;
 
-const queueFiles = async (tx: Prisma.TransactionClient, userId: string) => {
-    await tx.$executeRaw(
-        Prisma.sql`
-            INSERT INTO "PendingFileDeletion" ("name")
-            SELECT "name" FROM "Upload" WHERE "userId" = ${userId} AND "deletedAt" IS NULL
-            ON CONFLICT DO NOTHING
-        `,
-    );
+const findFiles = async (tx: Prisma.TransactionClient, userId: string) => {
+    const uploads = await tx.upload.findMany({ where: { userId, deletedAt: null }, select: { name: true } });
     const posts = await tx.muralPost.findMany({
         where: { userId, processedContent: { startsWith: CDN_PREFIX } },
         select: { processedContent: true },
     });
-    await tx.pendingFileDeletion.createMany({
-        data: posts.map(({ processedContent }) => ({ name: processedContent!.slice(CDN_PREFIX.length) })),
-        skipDuplicates: true,
-    });
+    const uploadNames = uploads.map(({ name }) => name);
+    const muralNames = posts.map(({ processedContent }) => processedContent!.slice(CDN_PREFIX.length));
+    return [...new Set([...uploadNames, ...muralNames])];
 };
 
-const deleteUploads = async (tx: Prisma.TransactionClient, userId: string) => {
-    await tx.upload.updateMany({ where: { userId, deletedAt: null }, data: { deletedAt: new Date() } });
-    // The rows stay so that nobody gets the name of a deleted file.
+const anonymizeUploads = async (tx: Prisma.TransactionClient, userId: string) => {
     await tx.upload.updateMany({
         where: { userId },
         data: { userId: null, albumId: null, description: null, userAgent: null, originRawUrl: null },
@@ -67,13 +58,14 @@ export const deleteAccount = (userId: string) =>
     database.$transaction(
         async (tx) => {
             await tx.$queryRaw(Prisma.sql`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`);
-            await queueFiles(tx, userId);
-            await deleteUploads(tx, userId);
+            const files = await findFiles(tx, userId);
+            await anonymizeUploads(tx, userId);
             await deleteMuralActivity(tx, userId);
             await removeFromLists(tx, userId);
             await tx.apiKey.deleteMany({ where: { userId } });
             await tx.review.deleteMany({ where: { userId } });
             await tx.user.deleteMany({ where: { id: userId } });
+            return files;
         },
         { timeout: TRANSACTION_TIMEOUT_MS },
     );

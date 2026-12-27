@@ -57,7 +57,7 @@ export const pt: typeof en = {
     logOut: "Sair",
     deleteAccount: "Excluir conta",
     deleteAccountTitle: "Excluir sua conta?",
-    deleteAccountWarning: "Seus uploads, álbuns e tudo da sua conta são apagados, e os links param de funcionar. Isso não pode ser desfeito.",
+    deleteAccountWarning: "Sua conta, seus álbuns e seu histórico de uploads são apagados na hora. Nós tiramos os arquivos do ar depois, então os links ainda podem funcionar por um tempo. Isso não pode ser desfeito.",
     deleteAccountError: "Não deu para excluir sua conta, tente de novo",
     back: "Voltar",
     today: "Hoje",

@@ -56,7 +56,7 @@ export const en = {
     logOut: "Sign out",
     deleteAccount: "Delete account",
     deleteAccountTitle: "Delete your account?",
-    deleteAccountWarning: "Your uploads, albums and everything else in your account are deleted, and their links stop working. This can't be undone.",
+    deleteAccountWarning: "Your account, albums and upload history are deleted right away. We take your files down afterwards, so their links can keep working for a while. This can't be undone.",
     deleteAccountError: "Couldn't delete your account, try again",
     back: "Back",
     today: "Today",

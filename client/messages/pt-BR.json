@@ -210,16 +210,16 @@
   },
   "DeleteAccount": {
     "title": "Excluir sua conta do Feridinha",
-    "description": "Vale para o site e para o app. A exclusão é imediata e não pode ser desfeita. Isto é apagado:",
+    "description": "Vale para o site e para o app. Sua conta é excluída na hora e isso não pode ser desfeito. Isto é apagado:",
     "items": {
-      "uploads": "Todos os seus uploads. Os links deles param de funcionar.",
+      "uploads": "Seu histórico de uploads. Nós tiramos os arquivos do ar depois, então os links ainda podem funcionar por um tempo.",
       "albums": "Seus álbuns",
       "mural": "Seus posts e votos no mural e sua avaliação do site",
       "account": "Seu perfil, contas conectadas, conquistas e chaves de API"
     },
     "signedInAs": "Você entrou como {name}.",
     "delete": "Excluir minha conta",
-    "confirm": "Excluir sua conta e todos os seus uploads? Isso não pode ser desfeito.",
+    "confirm": "Excluir sua conta? Isso não pode ser desfeito.",
     "signInHint": "Entre na conta que você quer excluir.",
     "signIn": "Fazer login",
     "help": "Não consegue entrar? Peça a exclusão pelo email <email>tos@feridinha.com</email>.",

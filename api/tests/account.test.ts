@@ -1,25 +1,17 @@
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 import env from "@/config/env";
-import { deletePendingFiles } from "@/services/account/files";
 import database from "@/services/database";
-import { s3Service } from "@/services/s3";
+import posthog from "@/services/posthog";
 import { createTestMuralPost, createTestUpload, createTestUser, deleteTestUser, type TestUser } from "./helpers";
 import { baseURL } from "./setup";
 
 const uploadNames: string[] = [];
 const survivorIds: string[] = [];
-const originalUploadFile = s3Service.uploadFile;
-let replacedFiles: string[] = [];
+const originalCapture = posthog.capture;
+let capturedEvents: Array<{ distinctId: string; event: string; properties?: Record<string, unknown> }> = [];
 
 const deleteAccount = (headers: Record<string, string> = {}) =>
     fetch(`${baseURL}/account`, { method: "DELETE", headers });
-
-const waitForFiles = async () => {
-    for (let attempt = 0; attempt < 50; attempt += 1) {
-        if (!(await database.pendingFileDeletion.count())) return;
-        await Bun.sleep(20);
-    }
-};
 
 const createUpload = async (user: TestUser) => {
     const upload = await createTestUpload(user.id);
@@ -28,15 +20,14 @@ const createUpload = async (user: TestUser) => {
 };
 
 beforeEach(() => {
-    replacedFiles = [];
-    s3Service.uploadFile = async ({ to }) => {
-        replacedFiles.push(to);
-        return true;
+    capturedEvents = [];
+    posthog.capture = (distinctId, event, properties) => {
+        capturedEvents.push({ distinctId, event, properties });
     };
 });
 
 afterAll(async () => {
-    s3Service.uploadFile = originalUploadFile;
+    posthog.capture = originalCapture;
     await database.upload.deleteMany({ where: { name: { in: uploadNames } } });
     for (const id of survivorIds) await deleteTestUser(id);
 });
@@ -53,6 +44,7 @@ describe("DELETE /account", () => {
         const response = await deleteAccount({ token: secret });
         expect(response.status).toBe(403);
         expect(((await response.json()) as { code: string }).code).toBe("session_required");
+        expect(capturedEvents).toEqual([]);
         expect(await database.user.count({ where: { id: user.id } })).toBe(1);
     });
 
@@ -92,16 +84,21 @@ describe("DELETE /account", () => {
         const response = await deleteAccount({ Authorization: `Bearer ${user.token}` });
         expect(response.status).toBe(200);
         expect(((await response.json()) as { code: string }).code).toBe("account_deleted");
-        await waitForFiles();
 
         expect(await database.user.findUnique({ where: { id: user.id } })).toBeNull();
         expect(await database.album.count({ where: { userId: user.id } })).toBe(0);
         expect(await database.muralPost.count({ where: { userId: user.id } })).toBe(0);
         expect(await database.upload.findUnique({ where: { name: upload.name } })).toMatchObject({
             userId: null,
-            deletedAt: expect.any(Date),
+            deletedAt: null,
         });
-        expect(replacedFiles.sort()).toEqual([upload.name, muralFile].sort());
+        expect(capturedEvents).toEqual([
+            {
+                distinctId: user.id,
+                event: "account_deleted",
+                properties: { file_count: 2, files: [upload.name, muralFile] },
+            },
+        ]);
 
         expect(await database.upload.findUnique({ where: { name: otherUpload.name } })).toMatchObject({
             userId: other.id,
@@ -114,18 +111,5 @@ describe("DELETE /account", () => {
         });
         expect((await database.muralPost.findUnique({ where: { id: downvoted.id } }))?.upvotes).toBe(6);
         expect((await deleteAccount({ Authorization: `Bearer ${user.token}` })).status).toBe(401);
-    });
-
-    test("o arquivo que falhou continua na fila e é apagado depois", async () => {
-        await database.pendingFileDeletion.create({ data: { name: "failed.png" } });
-        const replaceFile = s3Service.uploadFile;
-        s3Service.uploadFile = async () => Promise.reject(new Error("s3 failed"));
-        await deletePendingFiles();
-        expect(await database.pendingFileDeletion.count()).toBe(1);
-
-        s3Service.uploadFile = replaceFile;
-        await deletePendingFiles();
-        expect(replacedFiles).toEqual(["failed.png"]);
-        expect(await database.pendingFileDeletion.count()).toBe(0);
     });
 });
