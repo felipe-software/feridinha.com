@@ -45,7 +45,6 @@ export const pt: typeof en = {
     onboardingButton: "Aperte em compartilhar",
     onboardingDragRow: "Arraste até o fim",
     onboardingMore: "Toque nos três pontinhos",
-    onboardingPullUp: "Arraste a lista para cima",
     onboardingFindApp: "Ache o Feridinha",
     onboardingPractice: "Sua vez",
     onboardingChoose: "Escolha o Feridinha",

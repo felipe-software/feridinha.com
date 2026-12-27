@@ -44,7 +44,6 @@ export const en = {
     onboardingButton: "Tap share",
     onboardingDragRow: "Swipe to the end",
     onboardingMore: "Tap the three dots",
-    onboardingPullUp: "Swipe the list up",
     onboardingFindApp: "Find Feridinha",
     onboardingPractice: "Your turn",
     onboardingChoose: "Choose Feridinha",

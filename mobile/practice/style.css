@@ -73,22 +73,6 @@ h1 {
     background: #111218;
 }
 
-.list {
-    flex-direction: column;
-    gap: 44px;
-}
-
-.list svg {
-    width: 150px;
-}
-
-.list i {
-    width: 190px;
-    height: 32px;
-    border-radius: 16px;
-    background: #111218;
-}
-
 .hand {
     position: absolute;
     top: 292px;
