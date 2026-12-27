@@ -26,6 +26,10 @@
             "expo-localization",
             "./plugins/withShareSheet",
             ["expo-media-library", { "granularPermissions": [] }],
+            [
+                "expo-image-picker",
+                { "photosPermission": false, "cameraPermission": false, "microphonePermission": false }
+            ],
             "expo-secure-store",
             [
                 "expo-font",

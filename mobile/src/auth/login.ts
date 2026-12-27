@@ -1,6 +1,7 @@
 import { CryptoDigestAlgorithm, digestStringAsync, randomUUID } from "expo-crypto"
 import { saveToken } from "@/auth/session"
 import { API_URL } from "@/config"
+import { startSession } from "@/history/store"
 import shareSheet from "@/native/shareSheet"
 
 export type LoginProvider = "twitch" | "google" | "discord"
@@ -30,5 +31,6 @@ export const logIn = async (provider: LoginProvider) => {
     const ticket = params.get("ticket")
     if (!ticket) throw new Error("The login has no ticket")
     await saveToken(await requestToken(ticket, verifier))
+    startSession()
     return true
 }

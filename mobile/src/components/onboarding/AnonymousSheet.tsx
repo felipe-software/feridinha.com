@@ -1,38 +1,17 @@
-import { useState } from "react"
-import { Text, useWindowDimensions, View } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
-import BottomSheet from "@/components/BottomSheet"
+import { Text, View } from "react-native"
+import ContentSheet from "@/components/ContentSheet"
 import OnboardingButton from "@/components/onboarding/OnboardingButton"
-import { useArea } from "@/hooks/useArea"
 import { messages } from "@/i18n"
 
-const BOTTOM_SPACE = 24
 const MAX_FONT_SCALE = 1.3
 const WARNINGS = [messages.anonymousLimit, messages.anonymousHistory, messages.anonymousTransfer]
 
 type Props = { onAccept: () => void; onClosed: () => void }
 
-const AnonymousSheet = ({ onAccept, onClosed }: Props) => {
-    const { top, bottom } = useSafeAreaInsets()
-    const { height } = useWindowDimensions()
-    const [content, onContentLayout] = useArea()
-    const [isOpen, setIsOpen] = useState(true)
-    const close = () => setIsOpen(false)
-
-    return (
-        <BottomSheet
-            isOpen={isOpen}
-            height={content?.height ?? 0}
-            maxHeight={height - top}
-            onCloseRequest={close}
-            onClosed={onClosed}
-        >
-            <View
-                accessibilityViewIsModal
-                onLayout={onContentLayout}
-                className="gap-5.5 px-6 pt-11"
-                style={{ paddingBottom: bottom + BOTTOM_SPACE }}
-            >
+const AnonymousSheet = ({ onAccept, onClosed }: Props) => (
+    <ContentSheet onClosed={onClosed}>
+        {(close) => (
+            <>
                 <Text
                     accessibilityRole="header"
                     maxFontSizeMultiplier={MAX_FONT_SCALE}
@@ -58,9 +37,9 @@ const AnonymousSheet = ({ onAccept, onClosed }: Props) => {
                     <OnboardingButton tone="purple" label={messages.login} onPress={close} />
                     <OnboardingButton tone="quiet" label={messages.continueAnonymously} onPress={onAccept} />
                 </View>
-            </View>
-        </BottomSheet>
-    )
-}
+            </>
+        )}
+    </ContentSheet>
+)
 
 export default AnonymousSheet

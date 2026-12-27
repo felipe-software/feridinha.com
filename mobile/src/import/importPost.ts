@@ -1,10 +1,11 @@
-import { clearToken, getToken } from "@/auth/session"
+import { getToken } from "@/auth/session"
 import { API_URL } from "@/config"
+import { addUpload, endSession } from "@/history/store"
 import { resolvePostLink } from "@/import/postLink"
 import { languageTag, messages } from "@/i18n"
 import { isPracticeText, PRACTICE_FILE } from "@/onboarding/practiceFile"
 
-const TOO_LARGE_CODE = "max_file_size_reached"
+export const TOO_LARGE_CODE = "max_file_size_reached"
 
 export type ImportedFile = {
     url: string
@@ -20,7 +21,7 @@ type UploadResponse =
 export class ImportError extends Error {}
 export class PermanentError extends ImportError {}
 export class LoginNeededError extends Error {
-    constructor(readonly link: string) {
+    constructor(readonly link?: string) {
         super()
     }
 }
@@ -47,7 +48,7 @@ const upload = async (link: string) => {
     const isSessionOver = token && response.status === 401
     if (!isSessionOver) return { response, isLoggedIn: !!token }
 
-    await clearToken()
+    await endSession()
     return { response: await connect(requestUpload(link, null)), isLoggedIn: false }
 }
 
@@ -66,5 +67,7 @@ export const importPost = async (sharedText: string): Promise<ImportedFile> => {
         throw isTooLarge ? new PermanentError(message) : new ImportError(message)
     }
 
-    return { url: body.message, name: body.filename, mimeType: body.mimeType, size: body.size }
+    const file = { url: body.message, name: body.filename, mimeType: body.mimeType, size: body.size }
+    if (isLoggedIn) addUpload(file)
+    return file
 }

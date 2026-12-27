@@ -6,7 +6,7 @@ import { setStringAsync } from "expo-clipboard"
 import { shareAsync } from "expo-sharing"
 import RailButton from "@/components/RailButton"
 import { messages } from "@/i18n"
-import type { SavedFile } from "@/import/useImport"
+import type { SavedFile } from "@/import/useSavedFile"
 import shareSheet from "@/native/shareSheet"
 import { colors } from "@/theme"
 

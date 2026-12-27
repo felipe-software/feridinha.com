@@ -7,8 +7,11 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.Exceptions
+import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class ShareSheetModule : Module() {
   private val activity
@@ -40,6 +43,12 @@ class ShareSheetModule : Module() {
 
     Function("copyFile") { uri: String ->
       CopiedFileProvider.copy(activity, uri)
+    }
+
+    AsyncFunction("readVideoFrame") Coroutine { source: String, name: String ->
+      withContext(Dispatchers.IO) {
+        VideoFrame.read(appContext.reactContext ?: throw Exceptions.ReactContextLost(), source, name)
+      }
     }
 
     AsyncFunction("openLogin") { url: String, promise: Promise ->

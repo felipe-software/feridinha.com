@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react"
 import { View } from "react-native"
 import ImagePreview from "@/components/ImagePreview"
 import VideoPreview from "@/components/VideoPreview"
-import type { SavedFile } from "@/import/useImport"
+import type { SavedFile } from "@/import/useSavedFile"
 
 const READY_TIMEOUT = 1500
 const SHADE_ROOM = 48
