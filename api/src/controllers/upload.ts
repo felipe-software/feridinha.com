@@ -178,7 +178,7 @@ const handleUpload: RequestHandler = async (req, res) => {
             if (!written) return res.error(req.t("upload.processedUploadError"));
         }
 
-        const isMetadataStripped = await uploadUtils.stripMetadata(filePath);
+        const isMetadataStripped = await uploadUtils.stripMetadata(filePath, uploadName.filename);
         await s3Service.uploadFile({ from: filePath, to: uploadName.filename });
         cacheService.freeCache(streamUUID);
 

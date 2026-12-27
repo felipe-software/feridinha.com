@@ -105,7 +105,7 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
             return res.status(500).error(req.t("upload.processedUploadError"), "processed_upload_error");
         }
 
-        const [metadataError] = await tryP(uploadUtils.stripMetadata(tempPath));
+        const [metadataError] = await tryP(uploadUtils.stripMetadata(tempPath, uploadName.filename));
         if (metadataError) {
             captureError("metadata", metadataError);
             return res.status(500).error(req.t("upload.processedUploadError"), "processed_upload_error");

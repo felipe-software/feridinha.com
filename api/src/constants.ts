@@ -1,40 +1,56 @@
 import { UserRole } from "@prisma/client";
 
-const generalExtensions = [
-    ".png",
-    ".jpg",
-    ".jpeg",
-    ".gif",
-    ".mp3",
-    ".mp4",
-    ".mkv",
-    ".ogg",
-    ".webp",
-    ".mov",
-    ".wav",
-    ".avif"
-]
+const blacklistedExtensions = [".exe", ".jar", ".php"];
 
-const whitelistedExtensions = [
-    ".zip",
-    ".rar",
-    ".wav",
-    ".7z",
-    ".psd",
-    ".xcf",
+const metadataExtensions = [
+    ".3g2",
+    ".3gp",
+    ".3gpp",
     ".ai",
-    ".bmp",
-    ".jar",
-    ".xz",
-    ".svg",
+    ".ait",
+    ".apng",
+    ".avif",
+    ".dng",
+    ".dvb",
+    ".eps",
+    ".f4v",
     ".gif",
+    ".heic",
+    ".heif",
+    ".jfif",
+    ".jng",
+    ".jp2",
+    ".jpe",
+    ".jpeg",
+    ".jpf",
+    ".jpg",
+    ".jph",
+    ".jpm",
+    ".jpx",
+    ".jxl",
+    ".jxr",
+    ".lrf",
+    ".m4a",
+    ".m4b",
+    ".m4p",
+    ".m4v",
+    ".mng",
     ".mov",
-    ".webm",
+    ".mp4",
+    ".pbm",
     ".pdf",
-    ".json",
-    ".txt",
-    ".csv"
-].concat(generalExtensions)
+    ".pgm",
+    ".png",
+    ".ppm",
+    ".ps",
+    ".psb",
+    ".psd",
+    ".qt",
+    ".tif",
+    ".tiff",
+    ".wdp",
+    ".webp",
+];
 
 const founders = [
     "opeepo",
@@ -64,7 +80,8 @@ const fileLimitPerRole: Record<UserRole, number> = {
 };
 
 const constants = {
-    whitelistedExtensions,
+    blacklistedExtensions,
+    metadataExtensions,
     users: {
         bughunters,
         suggesters,
