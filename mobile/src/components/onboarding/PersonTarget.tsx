@@ -2,7 +2,7 @@ import { View } from "nitro-ui-renderer"
 import type { ImageLoader } from "nitro-ui-renderer/hybrids"
 import ShareTarget from "@/components/onboarding/ShareTarget"
 import Icon from "@/components/ui/Icon"
-import personIcon from "@/icons/person.svg"
+import personIcon from "@/icons/solar/user-bold.svg"
 import { colors } from "@/theme/colors"
 
 const BADGE_SIZE = 26

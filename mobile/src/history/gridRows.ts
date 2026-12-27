@@ -1,5 +1,6 @@
 import type { ListItem } from "nitro-ui-renderer"
 import { getDay, getToday } from "@/history/dayLabel"
+import { filterUploads, type Filter } from "@/history/filters"
 import type { Album, Upload } from "@/history/types"
 
 const COLUMNS = 3
@@ -9,6 +10,8 @@ export type GridCell = { type: "upload"; upload: Upload } | { type: "sending"; i
 
 export type GridRows = {
     shelf: Album[]
+    filters: null
+    noMatch: null
     day: { day: number; today: number }
     cells: { cells: GridCell[]; size: number }
 }
@@ -54,13 +57,33 @@ const toItems = (sections: Section[], size: number) => {
     return items
 }
 
-export const getAlbumItems = (uploads: Upload[], size: number) =>
-    toItems([{ key: "album", cells: uploads.map(toUploadCell) }], size)
+export const getPlainItems = (uploads: Upload[], size: number) =>
+    toItems([{ key: "plain", cells: uploads.map(toUploadCell) }], size)
 
-export const getHomeItems = (uploads: Upload[], sendingIds: string[], albums: Album[], size: number) => {
-    const items = toItems(getSections(uploads, sendingIds), size)
+export const FILTER_ROW = { type: "filters", key: "filters" } as const
+
+type Home = {
+    uploads: Upload[]
+    sendingIds: string[]
+    albums: Album[]
+    filter: Filter
+    size: number
+    filterHeight: number
+    noMatchHeight: number
+}
+
+const getFilteredItems = ({ uploads, filter, size, noMatchHeight }: Home): GridItem[] => {
+    const matches = filterUploads(uploads, filter)
+    if (matches.length) return getPlainItems(matches, size)
+    return [{ type: "noMatch", key: "no-match", height: noMatchHeight, data: null }]
+}
+
+export const getHomeItems = (home: Home) => {
+    const { uploads, sendingIds, albums, filter, size, filterHeight } = home
     const shelf: GridItem[] = albums.length ? [{ type: "shelf", key: "albums", data: albums }] : []
-    return [...shelf, ...items]
+    const filters: GridItem = { ...FILTER_ROW, height: filterHeight, data: null }
+    const files = filter === "all" ? toItems(getSections(uploads, sendingIds), size) : getFilteredItems(home)
+    return [...shelf, filters, ...files]
 }
 
 const areSameCells = (before: GridRows["cells"], after: GridRows["cells"]) =>

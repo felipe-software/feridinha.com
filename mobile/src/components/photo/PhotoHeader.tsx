@@ -1,9 +1,9 @@
 import { View } from "nitro-ui-renderer"
 import GlyphButton from "@/components/ui/GlyphButton"
 import { messages } from "@/i18n"
-import backIcon from "@/icons/back.svg"
-import infoIcon from "@/icons/info.svg"
-import trashIcon from "@/icons/trash.svg"
+import backIcon from "@/icons/solar/arrow-left-linear.svg"
+import infoIcon from "@/icons/solar/info-circle-linear.svg"
+import trashIcon from "@/icons/solar/trash-bin-minimalistic-linear.svg"
 import { colors } from "@/theme/colors"
 
 type Props = {
