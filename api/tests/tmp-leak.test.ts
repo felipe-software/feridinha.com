@@ -4,16 +4,15 @@ import path from "node:path";
 import { baseURL } from "./setup";
 import tmpUtils from "@/utils/tmp";
 
-const UPLOADS_PER_FILE = 50;
 const UPLOAD_TMP_DIR = tmpUtils.paths.upload;
 
 const files = [
-    { name: "inside-limit.jpg", file: Bun.file(path.resolve(__dirname, "./assets/inside-limit.jpg")) },
-    { name: "outside-limit.png", file: Bun.file(path.resolve(__dirname, "./assets/outside-limit.png")) },
-    { name: "magrelo.mp4", file: Bun.file(path.resolve(__dirname, "./assets/magrelo.mp4")) },
+    { name: "inside-limit.jpg", file: Bun.file(path.resolve(__dirname, "./assets/inside-limit.jpg")), uploads: 50 },
+    { name: "outside-limit.png", file: Bun.file(path.resolve(__dirname, "./assets/outside-limit.png")), uploads: 5 },
+    { name: "magrelo.mp4", file: Bun.file(path.resolve(__dirname, "./assets/magrelo.mp4")), uploads: 50 },
 ];
 
-const TOTAL_UPLOADS = files.length * UPLOADS_PER_FILE;
+const TOTAL_UPLOADS = files.reduce((total, { uploads }) => total + uploads, 0);
 
 const countTempFiles = () => {
     try {
@@ -38,16 +37,16 @@ describe("Temp file leak test", () => {
         console.log(`Arquivos em ${UPLOAD_TMP_DIR} ANTES: ${tempFilesBefore}`);
         console.log(listTempFiles());
 
-        console.log(`\nIniciando ${TOTAL_UPLOADS} uploads (${UPLOADS_PER_FILE} de cada arquivo)...\n`);
+        console.log(`\nIniciando ${TOTAL_UPLOADS} uploads...\n`);
 
         let successCount = 0;
         let errorCount = 0;
         let uploadIndex = 0;
 
-        for (const { name, file } of files) {
-            console.log(`\nFazendo upload ${UPLOADS_PER_FILE}x ${name}...`);
+        for (const { name, file, uploads } of files) {
+            console.log(`\nFazendo upload ${uploads}x ${name}...`);
             
-            for (let i = 0; i < UPLOADS_PER_FILE; i++) {
+            for (let i = 0; i < uploads; i++) {
                 uploadIndex++;
                 const form = new FormData();
                 form.append("file", file);
@@ -56,15 +55,15 @@ describe("Temp file leak test", () => {
                     const res = await fetch(`${baseURL}/upload`, { method: "POST", body: form });
                     if (res.ok) {
                         successCount++;
-                        process.stdout.write(`\r  [${name}] ${i + 1}/${UPLOADS_PER_FILE} - OK`);
+                        process.stdout.write(`\r  [${name}] ${i + 1}/${uploads} - OK`);
                     } else {
                         errorCount++;
-                        process.stdout.write(`\r  [${name}] ${i + 1}/${UPLOADS_PER_FILE} - FAIL ${res.status}`);
+                        process.stdout.write(`\r  [${name}] ${i + 1}/${uploads} - FAIL ${res.status}`);
                     }
                 } catch (err: unknown) {
                     errorCount++;
                     const message = err instanceof Error ? err.message : "Unknown error";
-                    process.stdout.write(`\r  [${name}] ${i + 1}/${UPLOADS_PER_FILE} - ERROR: ${message}`);
+                    process.stdout.write(`\r  [${name}] ${i + 1}/${uploads} - ERROR: ${message}`);
                 }
             }
         }
@@ -73,7 +72,7 @@ describe("Temp file leak test", () => {
         console.log("Aguardando cleanup dos uploads...");
 
         const maxWaitTime = 60000;
-        const pollInterval = 1000;
+        const pollInterval = 250;
         let waited = 0;
         let tempFilesAfter = countTempFiles();
 
@@ -93,6 +92,7 @@ describe("Temp file leak test", () => {
         console.log(`  - Uploads: ${TOTAL_UPLOADS} (${successCount} success, ${errorCount} errors)`);
         console.log(`  - Arquivos vazados: ${leaked}`);
 
+        expect(successCount).toBe(TOTAL_UPLOADS);
         expect(leaked).toBe(0);
     }, 120000);
 });

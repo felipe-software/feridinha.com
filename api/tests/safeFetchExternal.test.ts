@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { EXTERNAL_HOST_POLICY } from "@/services/external-post/constants";
 import {
     allowedHostsForHop,
     hostMatchesRule,
@@ -9,7 +10,6 @@ import {
     validateExternalDestination,
 } from "@/services/external-post/safeFetchExternal";
 import {
-    downloadExternalMedia,
     extFromContentType,
     filenameFromContentDisposition,
     resolveExternalMediaType,
@@ -116,6 +116,23 @@ describe("safeFetchExternal", () => {
         await expect(readBodyWithLimit(empty, 10, new AbortController())).rejects.toEqual(
             expect.objectContaining({ code: "empty_body" }),
         );
+    });
+
+    test("não segue redirect para o Instagram, mas aceita a CDN e os proxies", async () => {
+        const server = Bun.serve({ port: 0, fetch: () => Response.redirect("https://www.instagram.com/p/ABC/", 302) });
+        try {
+            await expect(
+                safeFetchExternal(`http://localhost:${server.port}/redirect`, {
+                    hostPolicy: EXTERNAL_HOST_POLICY,
+                    maxBytes: 100,
+                    allowTestLocalhost: true,
+                }),
+            ).rejects.toEqual(expect.objectContaining({ code: "host_blocked" }));
+        } finally {
+            server.stop();
+        }
+        expect(hostMatchesRule("scontent.cdninstagram.com", "instagram.com")).toBe(false);
+        expect(hostMatchesRule("www.oginstagram.com", "instagram.com")).toBe(false);
     });
 
     test("revalida redirects e bloqueia destino privado", async () => {
@@ -238,226 +255,12 @@ describe("safeFetchExternal", () => {
         expect(() => resolveExternalMediaType("application/octet-stream")).toThrow("Unsupported external content type");
     });
 
-    test("regressão Instagram aceita vxinstagram e MP4 servido por CDN de redirect", async () => {
-        const media = await downloadExternalMedia(
-            { contentUrl: "https://vxinstagram.com/offload/VIDEO000001/0.mp4", contentType: "VIDEO" },
-            "instagram",
-            15 * 1024 * 1024,
-            (async (_url: string, options: { hostPolicy: unknown; maxBytes: number }) => {
-                expect(options.hostPolicy).toEqual({
-                    mode: "initial-only",
-                    hosts: [
-                        "zzinstagram.com",
-                        "vxinstagram.com",
-                        "oginstagram.com",
-                        "eeinstagram.com",
-                        "uuinstagram.com",
-                        "hhinstagram.com",
-                    ],
-                });
-                expect(options.maxBytes).toBe(15 * 1024 * 1024);
-                return {
-                    body: Buffer.alloc(9_508_023),
-                    contentType: "application/octet-stream",
-                    contentDisposition: "attachment; filename=arquivo.mp4",
-                    finalUrl: new URL("https://d.rapidcdn.app/v2?token=test"),
-                };
-            }) as never,
-        );
-
-        expect(media).toMatchObject({ extension: "mp4", contentType: "video/mp4", size: 9_508_023 });
-    });
-
-    test("regressão Instagram aceita oginstagram como host inicial de mídia", async () => {
-        const media = await downloadExternalMedia(
-            { contentUrl: "https://oginstagram.com/offload/VIDEO000002/1", contentType: "VIDEO" },
-            "instagram",
-            15 * 1024 * 1024,
-            (async (_url: string, options: { hostPolicy: unknown; maxBytes: number }) => {
-                expect(options.hostPolicy).toEqual({
-                    mode: "initial-only",
-                    hosts: [
-                        "zzinstagram.com",
-                        "vxinstagram.com",
-                        "oginstagram.com",
-                        "eeinstagram.com",
-                        "uuinstagram.com",
-                        "hhinstagram.com",
-                    ],
-                });
-                expect(options.maxBytes).toBe(15 * 1024 * 1024);
-                return {
-                    body: Buffer.alloc(11_919_235),
-                    contentType: "video/mp4",
-                    contentDisposition: null,
-                    finalUrl: new URL("https://scontent.cdninstagram.com/video.mp4"),
-                };
-            }) as never,
-        );
-
-        expect(media).toMatchObject({ extension: "mp4", contentType: "video/mp4", size: 11_919_235 });
-    });
-
-    test.each(["eeinstagram.com", "uuinstagram.com"])(
-        "regressão Instagram aceita %s como host inicial de mídia",
-        async (hostname) => {
-            const media = await downloadExternalMedia(
-                { contentUrl: `https://${hostname}/offload/VIDEO-00003/0.mp4`, contentType: "VIDEO" },
-                "instagram",
-                15 * 1024 * 1024,
-                (async (
-                    url: string,
-                    options: { hostPolicy: { mode: string; hosts: string[] }; maxBytes: number },
-                ) => {
-                    expect(new URL(url).hostname).toBe(hostname);
-                    expect(options.hostPolicy.hosts).toContain(hostname);
-                    expect(options.maxBytes).toBe(15 * 1024 * 1024);
-                    return {
-                        body: Buffer.from("video"),
-                        contentType: "video/mp4",
-                        contentDisposition: null,
-                        finalUrl: new URL(url),
-                    };
-                }) as never,
-            );
-
-            expect(media).toMatchObject({ extension: "mp4", contentType: "video/mp4", size: 5 });
-        },
-    );
-
-    test("regressão Instagram busca o MP4 no fallback quando o proxy devolve a capa do vídeo", async () => {
-        const requestedUrls: string[] = [];
-        const media = await downloadExternalMedia(
-            { contentUrl: "https://www.uuinstagram.com/videos/VIDEO000004/1", contentType: "VIDEO" },
-            "instagram",
-            15 * 1024 * 1024,
-            (async (url: string) => {
-                requestedUrls.push(url);
-                const isFallback = new URL(url).hostname === "hhinstagram.com";
-                return {
-                    body: Buffer.from(isFallback ? "video" : "thumbnail"),
-                    contentType: isFallback ? "video/mp4" : "image/jpeg",
-                    contentDisposition: null,
-                    finalUrl: new URL(url),
-                };
-            }) as never,
-        );
-
-        expect(requestedUrls).toEqual([
-            "https://www.uuinstagram.com/videos/VIDEO000004/1",
-            "https://hhinstagram.com/proxy/video/VIDEO000004",
-        ]);
-        expect(media).toMatchObject({ extension: "mp4", contentType: "video/mp4", size: 5 });
-    });
-
-    test("regressão Instagram usa o segundo fallback quando o primeiro não tem o Story", async () => {
-        const videoUrl = "https://www.oginstagram.com/offload/VIDEO_00005/1?sig=test";
-        const responses: Record<string, { body: string; contentType: string }> = {
-            "https://www.uuinstagram.com/videos/VIDEO_00005/1": { body: "thumbnail", contentType: "image/jpeg" },
-            "https://www.oginstagram.com/p/VIDEO_00005/": {
-                body: `<meta property="og:video" content="${videoUrl}">`,
-                contentType: "text/html",
-            },
-            [videoUrl]: { body: "video", contentType: "video/mp4" },
-        };
-        const media = await downloadExternalMedia(
-            { contentUrl: "https://www.uuinstagram.com/videos/VIDEO_00005/1", contentType: "VIDEO" },
-            "instagram",
-            15 * 1024 * 1024,
-            (async (url: string) => {
-                const response = responses[url];
-                if (!response) throw new SafeFetchError("upstream_fetch_failed");
-                return {
-                    body: Buffer.from(response.body),
-                    contentType: response.contentType,
-                    contentDisposition: null,
-                    finalUrl: new URL(url),
-                };
-            }) as never,
-        );
-
-        expect(media).toMatchObject({ extension: "mp4", contentType: "video/mp4", size: 5 });
-    });
-
-    test("regressão Instagram importa a imagem do carrossel que o proxy marca como vídeo", async () => {
-        const imageUrl = "https://www.oginstagram.com/offload/VIDEO-00006/1?thumbnail=1";
-        const responses: Record<string, { body: string; contentType: string }> = {
-            "https://www.uuinstagram.com/videos/VIDEO-00006/1": { body: "image", contentType: "image/jpeg" },
-            "https://www.oginstagram.com/p/VIDEO-00006/": {
-                body: `<meta property="og:image" content="${imageUrl}">`,
-                contentType: "text/html",
-            },
-        };
-        const media = await downloadExternalMedia(
-            { contentUrl: "https://www.uuinstagram.com/videos/VIDEO-00006/1", contentType: "VIDEO" },
-            "instagram",
-            15 * 1024 * 1024,
-            (async (url: string) => {
-                const response = responses[url];
-                if (!response) throw new SafeFetchError("upstream_fetch_failed");
-                return {
-                    body: Buffer.from(response.body),
-                    contentType: response.contentType,
-                    contentDisposition: null,
-                    finalUrl: new URL(url),
-                };
-            }) as never,
-        );
-
-        expect(media).toMatchObject({ extension: "jpg", contentType: "image/jpeg", size: 5 });
-    });
-
-    test("Instagram mantém o erro de tamanho vindo do fallback", async () => {
-        await expect(
-            downloadExternalMedia(
-                { contentUrl: "https://www.uuinstagram.com/videos/VIDEO_00005/1", contentType: "VIDEO" },
-                "instagram",
-                15 * 1024 * 1024,
-                (async (url: string) => {
-                    if (new URL(url).hostname === "hhinstagram.com") throw new SafeFetchError("body_too_large");
-                    return {
-                        body: Buffer.from("thumbnail"),
-                        contentType: "image/jpeg",
-                        contentDisposition: null,
-                        finalUrl: new URL(url),
-                    };
-                }) as never,
-            ),
-        ).rejects.toThrow("body_too_large");
-    });
-
-    test.each(["/videos/VIDEO000004/1", "/videos/VIDEO000004/2"])(
-        "Instagram rejeita a capa no lugar do vídeo em %s quando não há MP4",
-        async (path) => {
-            await expect(
-                downloadExternalMedia(
-                    { contentUrl: `https://www.uuinstagram.com${path}`, contentType: "VIDEO" },
-                    "instagram",
-                    15 * 1024 * 1024,
-                    (async (url: string) => ({
-                        body: Buffer.from("thumbnail"),
-                        contentType: "image/jpeg",
-                        contentDisposition: null,
-                        finalUrl: new URL(url),
-                    })) as never,
-                ),
-            ).rejects.toThrow("video_unavailable");
-        },
-    );
-
     test("uploader externo escreve, envia ao S3 e limpa o temporário", async () => {
         const calls: string[] = [];
         const result = await uploadExternalPost(
-            { contentUrl: "https://media.example/video", contentType: "VIDEO" },
+            { body: Buffer.from("video"), contentType: "video/webm", extension: "webm", size: 5 },
             "post-id",
-            "reddit",
             {
-                fetcher: (async () => ({
-                    body: Buffer.from("video"),
-                    contentType: "video/webm; charset=binary",
-                    contentDisposition: null,
-                    finalUrl: new URL("https://media.example/video"),
-                })) as never,
                 writeFile: (async (body: Buffer, target: string) => {
                     expect(body.toString()).toBe("video");
                     calls.push(`write:${target}`);
@@ -483,16 +286,9 @@ describe("safeFetchExternal", () => {
         let deleted = false;
         await expect(
             uploadExternalPost(
-                { contentUrl: "https://media.example/image", contentType: "IMAGE" },
+                { body: Buffer.from("image"), contentType: "image/png", extension: "png", size: 5 },
                 "failed-post",
-                "instagram",
                 {
-                    fetcher: (async () => ({
-                        body: Buffer.from("image"),
-                        contentType: "image/png",
-                        contentDisposition: null,
-                        finalUrl: new URL("https://media.example/image"),
-                    })) as never,
                     writeFile: (async () => true) as never,
                     uploadFile: (async () => Promise.reject(new Error("s3 failed"))) as never,
                     deleteFile: (async () => {

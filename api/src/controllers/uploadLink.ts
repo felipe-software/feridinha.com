@@ -3,10 +3,9 @@ import env from "@/config/env";
 import logger from "@/config/logger";
 import constants from "@/constants";
 import { saveUserUploadAndAchievements } from "@/controllers/upload";
-import { externalPostParser } from "@/services/external-post/parser";
-import { externalPostResolver } from "@/services/external-post/resolver";
+import { ExternalImportError, externalPostImporter } from "@/services/external-post/importer";
+import { detectPlatform } from "@/services/external-post/resolver";
 import { SafeFetchError } from "@/services/external-post/safeFetchExternal";
-import { externalPostUploader } from "@/services/external-post/uploader";
 import posthog from "@/services/posthog";
 import { s3Service } from "@/services/s3";
 import fileUtils from "@/utils/file";
@@ -22,8 +21,8 @@ import type { z } from "zod";
 type LinkUploadStage = "resolve" | "parse" | "download" | "metadata" | "s3" | "database";
 
 const handleLinkUpload: RequestHandler = async (req, res) => {
-    const { link } = req.body as z.infer<typeof uploadLinkSchema>;
-    const platform = externalPostResolver.detectPlatform(link);
+    const { link, client } = req.body as z.infer<typeof uploadLinkSchema>;
+    const platform = detectPlatform(link);
     const userRole = req.session?.user?.role ?? UserRole.ANONYMOUS;
     const userLimit = constants.upload.fileLimitPerRole[userRole];
     const userId = req.session?.user?.id ?? "anonymous";
@@ -37,6 +36,7 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
         logger.error({ msg: "Falha ao importar link externo", stage, platform, link, error });
         posthog.capture(userId, "upload_error", {
             upload_source: "social_link",
+            client,
             platform,
             error_stage: stage,
             error_code: error instanceof SafeFetchError ? error.code : "unknown",
@@ -44,8 +44,11 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
     };
 
     if (!platform) {
+        logger.warn({ msg: "Link externo não suportado", link });
         posthog.capture(userId, "upload_error", {
             upload_source: "social_link",
+            client,
+            link,
             error_stage: "resolve",
             error_code: "link_platform_unknown",
         });
@@ -53,41 +56,29 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
     }
 
     const processUpload = async () => {
-        currentStage = "resolve";
-        const [resolveError, html] = await tryP(externalPostResolver.resolveHtml(link));
-        if (resolveError) {
-            captureError("resolve", resolveError);
-            return res.status(502).error(req.t("upload.externalLinkFetchFailed"), "external_link_fetch_failed");
-        }
-
-        currentStage = "parse";
-        const [parseError, parsed] = await tryP(externalPostParser.parse(platform, html));
-        if (parseError || !parsed) {
-            captureError("parse", parseError ?? new Error("External post parser returned no media"));
-            return res.status(422).error(req.t("upload.externalLinkParseFailed"), "external_link_parse_failed");
-        }
-
-        currentStage = "download";
-        const [downloadError, media] = await tryP(
-            externalPostUploader.downloadExternalMedia(parsed, platform, userLimit),
-        );
-        if (downloadError) {
-            captureError("download", downloadError);
-            if (downloadError instanceof SafeFetchError && downloadError.code === "body_too_large") {
+        const [importError, imported] = await tryP(externalPostImporter.importPost(link, platform, userLimit));
+        if (importError) {
+            const { stage, cause, isTooLarge } = importError as ExternalImportError;
+            captureError(stage, cause);
+            if (stage === "parse") {
+                return res.status(422).error(req.t("upload.externalLinkParseFailed"), "external_link_parse_failed");
+            }
+            if (isTooLarge) {
                 return res
                     .status(413)
                     .error(
-                        req.t("upload.maxFileSizeReached", { mb: userLimit / 1024 / 1024 }),
+                        req.t("upload.maxFileSizeReached", { limit: `${userLimit / 1024 / 1024}MB` }),
                         "max_file_size_reached",
                     );
             }
-            if (downloadError.message === "Unsupported external content type") {
+            if (cause.message === "Unsupported external content type") {
                 return res
                     .status(415)
                     .error(req.t("upload.externalContentTypeUnsupported"), "external_content_type_unsupported");
             }
             return res.status(502).error(req.t("upload.externalLinkFetchFailed"), "external_link_fetch_failed");
         }
+        const { media, sourceHost } = imported;
 
         currentStage = "metadata";
         const [uploadNameError, uploadName] = await tryP(
@@ -153,7 +144,9 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
         const time = performance.now() - startedAt;
         posthog.capture(userId, "upload_success", {
             upload_source: "social_link",
+            client,
             platform,
+            source_host: sourceHost,
             file_size: media.size,
             file_extension: `.${media.extension}`,
             processing_time_ms: time,

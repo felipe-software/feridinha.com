@@ -4,8 +4,7 @@ import { ReactNode, memo } from "react"
 import Loading from "@/components/Loading"
 
 interface StyledProps {
-    variant:
-        "black" | "blur" | "green" | "purple" | "red" | "transparent" | "grey" | "cyan" | "white" | "deselect" | "gold"
+    variant: "black" | "blur" | "green" | "purple" | "red" | "transparent" | "grey" | "cyan" | "white" | "deselect" | "gold"
     size?: "slim" | "semi-slim"
     isLoading?: boolean
 }
@@ -47,6 +46,11 @@ const Container = styled.button`
         text-shadow: 0px 0px 1px #00000036;
     }
 
+    &.gold {
+        background-color: var(--gold);
+        color: var(--gold-ink);
+    }
+
     &.deselect {
         background-color: #44475a;
         color: var(--foreground);
@@ -64,11 +68,6 @@ const Container = styled.button`
     &.white {
         background: #fff;
         color: #000;
-    }
-
-    &.gold {
-        background: var(--gold-light);
-        color: var(--gold-ink);
     }
 
     &.transparent {

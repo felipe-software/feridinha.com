@@ -112,7 +112,7 @@ describe("upload controller helpers", () => {
         expect(translateUploadError(req, "wrong_form_field")).toContain("upload.wrongFormField");
         expect(translateUploadError(req, "extension_not_allowed")).toContain("upload.extensionNotAllowed");
         expect(translateUploadError(req, "bad_request")).toContain("upload.badRequest");
-        expect(translateUploadError(req, "max_file_size_reached", undefined, 15)).toContain('"mb":15');
+        expect(translateUploadError(req, "max_file_size_reached", undefined, 15)).toContain('"limit":"15MB"');
         expect(translateUploadError(req, "unknown", "fallback")).toBe("fallback");
         expect(translateUploadError(req, "unknown")).toContain("common.internalError");
     });

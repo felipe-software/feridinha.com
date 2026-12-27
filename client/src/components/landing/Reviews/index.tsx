@@ -2,21 +2,22 @@ import { Button } from "@/components/Button"
 import Loading from "@/components/Loading"
 import { useModalStore } from "@/hooks/useModalStore"
 import CreateReviewPage from "@/app/[locale]/create-review/page"
-import apiService, { MyReview, Review } from "@/services/api"
+import { useHomeReviews } from "@/hooks/useHomeReviews"
+import type { HomeReviews } from "@/services/api"
 import { useFormatter, useTranslations } from "next-intl"
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { LuBan, LuCheckCheck, LuHourglass, LuPencil } from "react-icons/lu"
 import { toast } from "react-toastify"
 import { Box, CarouselBase, Container } from "./styles"
 import Image from "next/image"
 
-export default function Reviews() {
+export default function Reviews({ initialReviews }: { initialReviews?: HomeReviews }) {
     const modalStore = useModalStore()
     const t = useTranslations("Reviews")
     const format = useFormatter()
-    const [isLoading, setIsLoading] = useState(true)
-    const [reviews, setReviews] = useState<Review[] | null>(null)
-    const [myReview, setMyReview] = useState<MyReview | null>(null)
+    const { data, error, isPending: isLoading } = useHomeReviews(initialReviews)
+    const reviews = data?.public
+    const myReview = data?.yours
     const containerVariants = {
         hidden: {
             y: -60,
@@ -28,22 +29,9 @@ export default function Reviews() {
         },
     }
 
-    const fetchReviews = async () => {
-        setIsLoading(true)
-        const response = await apiService.fetchReviews()
-        if (response.success) {
-            setReviews(response.data!.public)
-            setMyReview(response.data!.yours)
-        } else {
-            toast.error(response.error)
-        }
-
-        setIsLoading(false)
-    }
-
     useEffect(() => {
-        fetchReviews()
-    }, [])
+        if (error) toast.error(error.message)
+    }, [error])
 
     const handleCreateReview = () => {
         modalStore.setPage({ jsx: <CreateReviewPage /> })

@@ -61,7 +61,7 @@
     "invalidDeleteCode": "Código de exclusão inválido"
   },
   "Landing": {
-    "heroTitle": "O único serviço de uploads feito para o resto de nós.",
+    "heroTitle": "O único serviço de uploads <f>f</f>eito para o resto de nós.",
     "featureAccount": "Criando uma conta você pode fazer uploads de até 100MB",
     "featureUptime": "Temos 99.99999999% de uptime anual em nossos servidores",
     "featureApi": "Crie chaves de API e use nossos serviços onde quiser!",
@@ -125,6 +125,14 @@
     "socialLinkTooltip": "Novidade: cole um link do TikTok, Instagram, Reddit ou X/Twitter. O Feridinha baixa a mídia e cria um link de upload para você.",
     "invalidSocialLink": "Cole uma URL válida para importar.",
     "importingSocialLink": "Importando mídia do link…",
+    "largeStorageFullTitle": "Falta espaço",
+    "largeStorageReadyTitle": "Agora cabe",
+    "largeStorageMissing": "Seus arquivos grandes ocupam {used} de {limit}. Apague pelo menos {missing} para enviar.",
+    "largeStorageReady": "Seus arquivos grandes ocupam {used} de {limit}. Já pode enviar.",
+    "largeStorageEmpty": "Você não tem nenhum arquivo grande para apagar. Uploads em andamento também ocupam espaço.",
+    "largeStorageContinue": "Fazer upload",
+    "deleteNetworkError": "Não foi possível deletar o arquivo. Tente novamente.",
+    "uploadNetworkError": "O envio falhou. Verifique sua conexão e tente novamente.",
     "socialLinkNetworkError": "Não foi possível importar esse link. Tente novamente."
   },
   "LargeLimit": {
@@ -171,6 +179,67 @@
     "imageLink": "Link da imagem",
     "deletionLink": "Link de deleção"
   },
+  "Extension": {
+    "title": "É só apertar o F",
+    "connectedAs": "Conectado como <b>{name}</b>.",
+    "guestNotice": "Entre para guardar os envios na sua conta, ou use sem conta.",
+    "missingTitle": "Extensão não encontrada",
+    "missingNotice": "Instale a extensão neste navegador e recarregue esta página.",
+    "reloadPage": "Recarregar página",
+    "playDemo": "Ver como o botão funciona",
+    "linkCopied": "Download concluído. Link copiado",
+    "settings": "Configurações",
+    "autoCopy": "Copiar link automaticamente",
+    "autoDownload": "Baixar o arquivo automaticamente",
+    "autoOpen": "Abrir o link após o upload"
+  },
+  "DailyHighlight": {
+    "days": "Dia do destaque",
+    "today": "Hoje",
+    "yesterday": "Ontem",
+    "todayTitle": "Destaque da comunidade",
+    "yesterdayTitle": "Destaque de ontem",
+    "sentBy": "Enviado por {name}",
+    "sentByCommunity": "Enviado pela comunidade",
+    "manualSelection": "A seleção é feita manualmente.",
+    "howItWorks": "Como funciona",
+    "upload": "Fazer upload",
+    "uploadStep": "Faça um upload",
+    "uploadStepText": "Pode ser um arquivo seu ou um link.",
+    "sendStep": "Envie pro destaque",
+    "sendStepText": "Toque na estrela quando o upload terminar.",
+    "pickStep": "O melhor do dia é escolhido",
+    "credit": "Seu nome ou @",
+    "optional": "opcional",
+    "hideName": "Não enviar meu nome",
+    "offer": "Compartilhe {type, select, video {esse vídeo} other {essa imagem}} com a comunidade",
+    "send": "Enviar",
+    "sendError": "Não deu pra enviar. Tente de novo.",
+    "sent": "Recebido. Agora só ficar de olho",
+    "close": "Fechar",
+    "sendTitle": "Enviar pro destaque",
+    "sendText": "O melhor do dia é escolhido e aparece assim na página inicial:"
+  },
+  "ExtensionDemo": {
+    "install": "Instalar extensão",
+    "installOn": "Instalar no {browser}",
+    "twitter": {
+      "author": "Tartarugas",
+      "handle": "@tartarugas",
+      "caption": "Hora da escovinha"
+    },
+    "instagram": {
+      "author": "patinhos"
+    },
+    "tiktok": {
+      "author": "@patinhos",
+      "caption": "Indo buscar o pão"
+    },
+    "reddit": {
+      "author": "r/musica",
+      "caption": "Justice EXPLODE"
+    }
+  },
   "Reviews": {
     "sectionTitle": "Reviews",
     "writeReview": "Escrever review",
@@ -203,6 +272,33 @@
     "title": "Deletar arquivo permanentemente",
     "button": "Deletar",
     "description": "Ao apagar uma imagem, ela será removida do seu histórico e substituída por um"
+  },
+  "DeleteAccount": {
+    "title": "Excluir sua conta do Feridinha",
+    "description": "Vale para o site e para o app, e não pode ser desfeito.",
+    "immediate": "Imediato",
+    "later": "Em até 48h",
+    "items": {
+      "profile": "Nome e foto",
+      "review": "Avaliação do site",
+      "linkedAccounts": "Contas conectadas",
+      "sessions": "Sessões abertas",
+      "apiKeys": "Chaves de API",
+      "files": "Arquivos enviados",
+      "history": "Histórico de uploads",
+      "albums": "Álbuns"
+    },
+    "signedInAs": "Você entrou como {name}.",
+    "delete": "Excluir minha conta",
+    "confirm": "Confirmo que vou excluir minha conta <strong>{name}</strong> permanentemente.",
+    "confirmAction": "Confirmar",
+    "cancel": "Cancelar",
+    "signInHint": "Entre na conta que você quer excluir.",
+    "signIn": "Fazer login",
+    "help": "Não consegue entrar? Peça a exclusão pelo email <email>tos@feridinha.com</email>.",
+    "success": "Conta excluída",
+    "error": "Não deu para excluir sua conta, tente de novo",
+    "link": "Excluir conta"
   },
   "Mural": {
     "invalidTitle": "Título muito grande (<120)",
@@ -253,9 +349,40 @@
     ,"noPostsFound": "Nenhum post encontrado"
     ,"loadingMore": "Carregando mais..."
   },
+  "Gg": {
+    "description": "Envie arquivos de até 100gb. Hoje seu limite é {limit}.",
+    "inactive": "Você não tem GG",
+    "inactiveHint": "Com ele, a nota fica inteira e vale 100gb.",
+    "activeUntil": "GG até {date}",
+    "activeHint": "Não renova sozinho.",
+    "noteUntil": "até {date}",
+    "seePlans": "Ver planos",
+    "extend": "Adicionar tempo",
+    "extendDescription": "Seu GG vai até {date}. O novo tempo soma a ele.",
+    "choosePlan": "Escolha por quanto tempo",
+    "months": "{count, plural, =1 {1 mês} other {# meses}}",
+    "perMonth": "{price} por mês",
+    "tryOut": "Para experimentar",
+    "savings": "Economize {price}",
+    "noRenewal": "Você paga uma vez só. Se o GG acabar, seus arquivos ficam.",
+    "payWithPix": "Pagar {price} com Pix",
+    "paymentError": "Não foi possível gerar o Pix. Tente novamente.",
+    "payWithin": "Pague com Pix em até",
+    "pixCode": "Código do Pix",
+    "qrCodeAlt": "QR Code do Pix",
+    "copyError": "Não foi possível copiar o código.",
+    "expired": "O código expirou. Gere outro para pagar.",
+    "paid": "Pagamento confirmado."
+  },
   "Dashboard": {
     "loading": "Carregando",
-    "achievements": "Conquistas",
+    "tabs": {
+      "uploads": "Uploads",
+      "achievements": "Conquistas ({count})",
+      "account": "Conta"
+    },
+    "profileStats": "{count, plural, =1 {1 upload} other {# uploads}}, até <limit>{size}</limit> por arquivo",
+    "achievementLocked": "Bloqueada",
     "achievementsLocked": "Você ainda não liberou essa conquista",
     "yourUploads": "Seus uploads ({count})",
     "filters": "Filtros",
@@ -307,8 +434,6 @@
       "google": "Google",
       "discord": "Discord"
     },
-    "oauthConnected": "Conectado",
-    "oauthNotConnected": "Não conectado",
     "oauthConnect": "Conectar",
     "oauthDisconnect": "Desconectar",
     "oauthLastProviderHint": "Você precisa manter pelo menos um método de login",
@@ -341,6 +466,7 @@
   },
   "Album": {
     "previewUnavailable": "Preview não disponível. Acesse o link acima.",
+    "previewLargeFile": "Arquivo grande, sem preview.",
     "previewUnavailableInline": "Preview não disponível.",
     "openLink": "Acesse o link.",
     "openLinkAbove": "Acesse o link acima.",

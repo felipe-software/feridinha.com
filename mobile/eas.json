@@ -1,0 +1,28 @@
+{
+    "cli": {
+        "appVersionSource": "remote"
+    },
+    "build": {
+        "production": {
+            "bun": "1.5.0",
+            "autoIncrement": true,
+            "android": {
+                "image": "ubuntu-26.04-jdk-17-ndk-r27b-sdk-57"
+            }
+        },
+        "preview": {
+            "extends": "production",
+            "autoIncrement": false,
+            "android": {
+                "buildType": "apk"
+            }
+        }
+    },
+    "submit": {
+        "production": {
+            "android": {
+                "track": "internal"
+            }
+        }
+    }
+}

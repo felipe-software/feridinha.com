@@ -1,0 +1,10 @@
+{
+    "description": { "message": "Send from X, Instagram, TikTok and Reddit to Feridinha.com and copy the link." },
+    "idle": { "message": "Save to Feridinha" },
+    "loading": { "message": "Saving to Feridinha" },
+    "done": { "message": "Download complete. Link copied" },
+    "doneWithoutCopy": { "message": "Download complete" },
+    "error": { "message": "Could not save to Feridinha" },
+    "downloadError": { "message": "Saved to Feridinha, but the download failed" },
+    "sessionExpired": { "message": "Your session expired. Log in again at feridinha.com" }
+}

@@ -4,9 +4,8 @@ import { subpageTransition } from "@/components/PageTransition"
 import Tooltip from "@/components/Tooltip"
 import queryClient from "@/config/queryClient"
 import useApiKeys from "@/hooks/useApiKeys"
-import useApiKeysStore, { ApiKey } from "@/hooks/useApiKeysStore"
 import { BaseBox } from "@/components/dashboard/styles"
-import apiService from "@/services/api"
+import apiService, { type ApiKey } from "@/services/api"
 import { AnimatePresence, motion } from "motion/react"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
@@ -16,7 +15,6 @@ import useMeasure from "react-use-measure"
 import styled from "styled-components"
 
 const IntegrationsBox = styled(BaseBox)`
-    margin-top: 1rem;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -26,15 +24,14 @@ const IntegrationsBox = styled(BaseBox)`
     /* max-width: 25rem; */
     min-height: fit-content;
     /* height: 16rem; */
-    align-items: center;
+    align-items: flex-start;
     width: 100%;
 
     overflow: visible;
     .title {
         width: 100%;
         font-size: 1.2rem;
-        font-weight: 500;
-        letter-spacing: 0.02rem;
+        font-weight: 700;
     }
     .keys-container {
         display: flex;
@@ -112,12 +109,12 @@ const SubPageContainer = styled(motion.div)`
     width: 100%;
     height: 12rem;
     inset: 0;
-    background-color: #111218;
+    background-color: var(--base);
     z-index: 2;
     border-radius: none;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
 
     button.close {
@@ -184,8 +181,7 @@ const SubPageCreateApiKey = ({
         const response = await apiService.createApiKey(value)
         setIsLoading(false)
         if (response.success) {
-            queryClient.invalidateQueries({ queryKey: ['api-keys'] })
-            useApiKeysStore.getState().add(response.data!)
+            await queryClient.invalidateQueries({ queryKey: ['api-keys'] })
             toast.success(response.message)
             return close()
         }
@@ -245,7 +241,6 @@ const SubPageInspectApiKey = ({
     setHeight: (d: number) => void
 }) => {
     const [isLoading, setIsLoading] = useState(false)
-    const apiKeys = useApiKeysStore()
     const [ref, size] = useMeasure()
     const t = useTranslations("Dashboard")
 
@@ -254,8 +249,7 @@ const SubPageInspectApiKey = ({
         const response = await apiService.deleteApiKey(apiKey.id)
         setIsLoading(false)
         if (response.success) {
-            queryClient.invalidateQueries({ queryKey: ['api-keys'] }) 
-            apiKeys.removeById(apiKey.id)
+            await queryClient.invalidateQueries({ queryKey: ['api-keys'] })
             toast.success(response.message)
             return close()
         }
@@ -302,9 +296,8 @@ const SubPageInspectApiKey = ({
     )
 }
 
-const Integrations = () => {
-    const { isLoading } = useApiKeys()
-    const apiKeysStore = useApiKeysStore()
+const Integrations = ({ initialApiKeys }: { initialApiKeys?: ApiKey[] }) => {
+    const { data: apiKeys = [], isLoading } = useApiKeys(initialApiKeys)
     const [isCreationPageOpen, setIsCreationPageOpen] = useState(false)
     const [inspectPageData, setIsInspectPageData] = useState<ApiKey | null>(
         null
@@ -328,12 +321,12 @@ const Integrations = () => {
                 className="keys-container"
                 style={{
                     marginBottom:
-                        apiKeysStore.apiKeys.length > 0 || isLoading
+                        apiKeys.length > 0 || isLoading
                             ? "auto"
                             : "0",
                 }}
             >
-                {apiKeysStore.apiKeys.map((apiKey) => {
+                {apiKeys.map((apiKey) => {
                     return (
                         <div
                             className="key-item"
@@ -364,8 +357,8 @@ const Integrations = () => {
                         </div>
                     )
                 })}
-                {Boolean(!isLoading && apiKeysStore.apiKeys.length === 0) && (
-                    <p style={{ margin: "auto", paddingBottom: ".5rem", color: "var(--dracula-gray)" }}>
+                {Boolean(!isLoading && apiKeys.length === 0) && (
+                    <p style={{ color: "var(--foreground-muted)", lineHeight: 1.4 }}>
                         {t.rich("noApiKeys", {
                             link: (chunks) => (
                                 <Link

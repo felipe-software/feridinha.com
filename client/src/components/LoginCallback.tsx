@@ -8,7 +8,7 @@ import { useEffect, useState } from "react"
 import { clearAuthSession } from "@/services/api/authSession"
 import { toast } from "react-toastify"
 import { useTranslations } from "next-intl"
-import { getOAuthFragmentValue } from "@/lib/oauth"
+import { getOAuthFragmentValue, LOGIN_RETURN_PATH_KEY } from "@/lib/oauth"
 import { useUserDataQuery } from "@/hooks/queries/useUserDataQuery"
 
 const LoginCallback = () => {
@@ -50,7 +50,7 @@ const LoginCallback = () => {
             }
         }
 
-        void checkAndSetupSession()
+        checkAndSetupSession()
     }, [setToken, t])
 
     useEffect(() => {
@@ -59,13 +59,13 @@ const LoginCallback = () => {
         if (sessionQuery.data) {
             setCallbackToken(null)
             setUserData(sessionQuery.data)
-            router.replace("/dashboard")
+            router.replace(sessionStorage.getItem(LOGIN_RETURN_PATH_KEY) ?? "/dashboard")
             return
         }
         if (!sessionQuery.error) return
 
         setCallbackToken(null)
-        void clearAuthSession().then(() => router.replace("/"))
+        clearAuthSession().then(() => router.replace("/"))
     }, [
         callbackToken,
         router,

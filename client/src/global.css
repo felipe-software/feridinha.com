@@ -21,13 +21,18 @@
     --foreground: #f8f8f8;
     --pink-gradient: #ff80bf;
     --purple-gradient: #9580ff;
-    --gold: #f6b51d;
-    --gold-light: #ffd34f;
-    --gold-ink: #2a1800;
-    --gold-gradient: linear-gradient(118deg, #fff0ad 0%, #ffd34f 24%, #f4b01a 56%, #d08a06 84%, #f0b52e 100%);
     --base-dark-transparent: rgb(17, 18, 24, 0.95);
     --base-dark: rgb(17, 18, 24);
+    --base-dark-overlay: rgb(17, 18, 24, 0.65);
     --base: rgb(24, 25, 34);
+    --foreground-muted: #a9acbf;
+    --shadow: rgb(0, 0, 0, 0.55);
+    --gold: #ffc52e;
+    --gold-light: #ffd96b;
+    --gold-ink: #2a1800;
+    --gold-surface: #2d2513;
+    --gold-gradient: linear-gradient(118deg, #fff0ad 0%, #ffd34f 24%, #f4b01a 56%, #d08a06 84%, #f0b52e 100%);
+    --qr-paper: #ffffff;
     --navbar-height: 80px;
 
     --dracula-red: #ff5555;
@@ -43,8 +48,15 @@
     --oauth-twitch: #9146ff;
     --oauth-google: #f8f8f8;
     --oauth-discord: #5865f2;
+    --extension-purple: #b13aec;
     --nav-highlight: rgb(189, 147, 249);
     --global-font-size: 16px;
+}
+
+@property --slogan-hole {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
 }
 
 @theme {
@@ -238,20 +250,6 @@ button.reset {
         )
         padding-box text;
     -webkit-text-fill-color: transparent;
-}
-
-.pretty-text-animated {
-    background: linear-gradient(
-        90deg,
-        rgb(255, 128, 191) 0%,
-        rgb(149, 131, 255) 50%,
-        rgb(255, 148, 201) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-size: 200% auto;
-    animation: gradient 10s linear infinite reverse;
 }
 
 @keyframes gradient {

@@ -1,0 +1,7 @@
+{
+    "environment": "bare",
+    "cxxNamespace": ["app", "login"],
+    "apple": { "moduleName": "Login" },
+    "android": { "namespace": ["app", "login"], "cxxLibName": "Login" },
+    "ignorePaths": ["**/node_modules"]
+}

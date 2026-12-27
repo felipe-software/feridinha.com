@@ -25,6 +25,20 @@ const rateLimit = {
         message: rateLimitMessage,
     }),
 
+    largeUpload: expressRateLimit({
+        windowMs: 1 * 60 * 1000,
+        max: forcedRateLimit ?? 5,
+        ...headers,
+        message: rateLimitMessage,
+    }),
+
+    ggPayment: expressRateLimit({
+        windowMs: 1 * 60 * 1000,
+        max: forcedRateLimit ?? 10,
+        ...headers,
+        message: rateLimitMessage,
+    }),
+
     delete: expressRateLimit({
         windowMs: 1 * 60 * 1000,
         max: forcedRateLimit ?? 15,
@@ -62,6 +76,12 @@ const rateLimit = {
     mural: expressRateLimit({
         windowMs: 1 * 60 * 1000,
         max: forcedRateLimit ?? 60,
+        ...headers,
+        message: rateLimitMessage,
+    }),
+    highlight: expressRateLimit({
+        windowMs: 1 * 60 * 1000,
+        max: forcedRateLimit ?? 20,
         ...headers,
         message: rateLimitMessage,
     }),

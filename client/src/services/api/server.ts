@@ -1,0 +1,64 @@
+import { SESSION_COOKIE } from "@/config/cookies"
+import type { UserData } from "@/hooks/useUserDataStore"
+import type { Album, ApiKey, ApiResponse, GgPlan, HomeReviews } from "@/services/api"
+import { cookies, headers } from "next/headers"
+import { userAgent } from "next/server"
+
+const API_URL = process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL
+const REQUEST_TIMEOUT_MS = 2_000
+
+const fetchFromApi = async <T>(path: string): Promise<T | undefined> => {
+    const token = (await cookies()).get(SESSION_COOKIE)?.value
+    const forwardedFor = (await headers()).get("x-forwarded-for")
+
+    try {
+        const response = await fetch(`${API_URL}${path}`, {
+            cache: "no-store",
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+            headers: {
+                ...(token && { Authorization: token }),
+                ...(forwardedFor && { "x-forwarded-for": forwardedFor }),
+            },
+        })
+        const body = (await response.json()) as ApiResponse<T>
+        return body.success ? body.data : undefined
+    } catch (error) {
+        console.error(`Server request to ${path} failed`, error)
+        return undefined
+    }
+}
+
+const isDocumentRequest = async () => (await headers()).get("sec-fetch-dest") !== "empty"
+
+const fetchDocumentData = async <T>(path: string): Promise<T | undefined> => {
+    if (!(await isDocumentRequest())) return undefined
+    return fetchFromApi<T>(path)
+}
+
+export const hasSessionCookie = async () => (await cookies()).has(SESSION_COOKIE)
+
+const fetchPrivateDocumentData = async <T>(path: string): Promise<T | undefined> => {
+    if (!(await hasSessionCookie())) return undefined
+    return fetchDocumentData<T>(path)
+}
+
+export const getInitialUploadLimit = async () => {
+    const session = await fetchPrivateDocumentData<{ readableLimit: number }>("/login/session")
+    return session?.readableLimit
+}
+
+export const getInitialHomeReviews = () => fetchDocumentData<HomeReviews>("/feedback/home-reviews")
+
+export const getInitialUserData = () => fetchPrivateDocumentData<UserData>("/login/validate")
+
+export const getInitialApiKeys = () => fetchPrivateDocumentData<ApiKey[]>("/api-key/list")
+
+export const getInitialGgPlans = () => fetchPrivateDocumentData<GgPlan[]>("/gg/plans")
+
+export const getInitialMyAlbums = () => fetchPrivateDocumentData<Album[]>("/album/list-my")
+
+export const getInitialAlbum = async (albumId: string) => {
+    const { isBot } = userAgent({ headers: await headers() })
+    if (isBot) return undefined
+    return fetchDocumentData<Album>(`/album/${encodeURIComponent(albumId)}`)
+}

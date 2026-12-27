@@ -1,0 +1,7 @@
+{
+    "environment": "bare",
+    "cxxNamespace": ["app", "transfers"],
+    "apple": { "moduleName": "Transfers" },
+    "android": { "namespace": ["app", "transfers"], "cxxLibName": "Transfers" },
+    "ignorePaths": ["**/node_modules"]
+}

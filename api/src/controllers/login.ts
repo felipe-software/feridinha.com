@@ -3,9 +3,11 @@ import achievements, { achievementsOrder } from "@/handlers/achievements";
 import session from "@/handlers/session";
 import { AUTHENTICATED_USER_INCLUDE } from "@/models/userModel";
 import database from "@/services/database";
+import { findOrCreateDemoUser, isAccessCodeValid } from "@/services/accessCode";
 import { findOrCreateOAuthUser } from "@/services/oauth/accounts";
 import { mergeOAuthUsers, OAuthMergeError } from "@/services/oauth/merge";
 import {
+    getNativeLoginOptions,
     getOAuthProvider,
     isOAuthProviderEnabled,
     OAUTH_PROVIDER_SLUGS,
@@ -15,6 +17,8 @@ import {
     type OAuthProviderSlug,
 } from "@/services/oauth";
 import {
+    appChallengeSchema,
+    appLoginStore,
     createOAuthState,
     linkCompletionStore,
     linkInitStore,
@@ -23,11 +27,20 @@ import {
     oauthStatesMatch,
     oauthStateStore,
 } from "@/services/oauth/state";
+import { getLargeLimits } from "@/services/gg";
+import { isLargeStorageEnabled } from "@/services/s3";
 import { readCookie } from "@/utils/cookies";
 import { ExternalServiceError } from "@/utils/httpErrors";
+import type {
+    completeAppLoginSchema,
+    completeCodeLoginSchema,
+    completeNativeLoginSchema,
+} from "@/validations/login";
 import { Prisma } from "@prisma/client";
 import crypto from "crypto";
+import type { AuthenticatedUser } from "@/models/userModel";
 import type { Request, RequestHandler, Response } from "express";
+import type { z } from "zod";
 import constants from "@/constants";
 import posthog from "@/services/posthog";
 
@@ -35,6 +48,7 @@ export { createOAuthState, oauthStatesMatch };
 
 export const OAUTH_STATE_COOKIE = "fd_oauth_state";
 const TOKEN_COOKIE_MAX_AGE = 2 * 60 * 1000;
+const APP_LOGIN_URL = "com.feridinha.login://done";
 
 const oauthCookieOptions = (provider: OAuthProviderSlug) => ({
     httpOnly: true,
@@ -79,13 +93,22 @@ const clientRedirect = (pathname: string, fragmentKey: string, value: string) =>
 const redirectWithOAuthError = (res: Response, code: string) =>
     res.redirect(clientRedirect("/", "oauth-error", code));
 
+const redirectToApp = (res: Response, params: Record<string, string>) =>
+    res.redirect(`${APP_LOGIN_URL}?${new URLSearchParams(params)}`);
+
 const oauthRedirect: RequestHandler = async (req, res) => {
     const provider = resolveProvider(req, res);
     if (!provider) return;
 
+    const { success, data: appChallenge } = appChallengeSchema.optional().safeParse(req.query.challenge);
+    if (!success) {
+        return res.status(400).error(req.t("auth.oauthStateInvalid"), "oauth_state_invalid");
+    }
+
     const state = await oauthStateStore.create({
         provider: provider.adapter.provider,
         intent: "login",
+        appChallenge,
     });
     res.cookie(OAUTH_STATE_COOKIE, state, {
         ...oauthCookieOptions(provider.slug),
@@ -147,7 +170,7 @@ const createApplicationSession = async (userId: string) => {
     const sessionId = crypto.randomUUID();
     const token = await session.createJwt(sessionId);
     const user = await database.user.update({
-        where: { id: userId },
+        where: { id: userId, deletedAt: null },
         data: { sessions: { push: sessionId } },
         include: AUTHENTICATED_USER_INCLUDE,
     });
@@ -171,6 +194,7 @@ const oauthCallback: RequestHandler = async (req, res) => {
     }
 
     if (typeof req.query.error === "string") {
+        if (stateData.appChallenge) return redirectToApp(res, { error: "oauth_access_denied" });
         return redirectWithOAuthError(res, "oauth_access_denied");
     }
     if (typeof req.query.code !== "string" || !req.query.code) {
@@ -199,6 +223,18 @@ const oauthCallback: RequestHandler = async (req, res) => {
             provider.adapter.provider,
             profile,
         );
+        if (stateData.appChallenge) {
+            const ticket = await appLoginStore.create({
+                userId: oauthUser.id,
+                challenge: stateData.appChallenge,
+            });
+            posthog.capture(
+                oauthUser.id,
+                isNewUser ? "user_signed_up" : "user_logged_in",
+                { oauth_provider: provider.slug, client: "app" },
+            );
+            return redirectToApp(res, { ticket });
+        }
         const appSession = await createApplicationSession(oauthUser.id);
         req.session = { user: appSession.user };
         posthog.capture(
@@ -216,8 +252,58 @@ const oauthCallback: RequestHandler = async (req, res) => {
         });
         return res.redirect(new URL("/", env.CLIENT_URL).toString());
     } catch (error) {
+        if (stateData.appChallenge) return redirectToApp(res, { error: "oauth_upstream_error" });
         return sendProviderError(req, res, error);
     }
+};
+
+const completeAppLogin: RequestHandler = async (req, res) => {
+    const { ticket, verifier } = req.body as z.infer<typeof completeAppLoginSchema>;
+    const loginData = await appLoginStore.consume(ticket);
+    const challenge = crypto.createHash("sha256").update(verifier).digest("hex");
+    if (!loginData || !oauthStatesMatch(loginData.challenge, challenge)) {
+        return res.status(400).error(req.t("auth.oauthStateInvalid"), "oauth_state_invalid");
+    }
+
+    const { token } = await createApplicationSession(loginData.userId);
+    return res.success(null, { token }, "oauth_app_login_completed");
+};
+
+const getNativeLogin: RequestHandler = (_req, res) => {
+    res.success(null, getNativeLoginOptions());
+};
+
+const completeNativeLogin: RequestHandler = async (req, res) => {
+    const { provider: slug, credential, verifier } = req.body as z.infer<typeof completeNativeLoginSchema>;
+    const adapter = isOAuthProviderEnabled(slug) ? getOAuthProvider(slug) : null;
+    if (!adapter?.native) {
+        return res.status(503).error(req.t("auth.oauthProviderDisabled"), "oauth_provider_disabled");
+    }
+
+    try {
+        const profile = await adapter.native.fetchProfile(credential, verifier);
+        const { user, isNewUser } = await findOrCreateOAuthUser(adapter.provider, profile);
+        const { token } = await createApplicationSession(user.id);
+        posthog.capture(
+            user.id,
+            isNewUser ? "user_signed_up" : "user_logged_in",
+            { oauth_provider: slug, client: "app" },
+        );
+        return res.success(null, { token }, "oauth_app_login_completed");
+    } catch (error) {
+        return sendProviderError(req, res, error);
+    }
+};
+
+const completeCodeLogin: RequestHandler = async (req, res) => {
+    const { code } = req.body as z.infer<typeof completeCodeLoginSchema>;
+    if (!isAccessCodeValid(code)) {
+        return res.status(401).error(req.t("auth.accessCodeInvalid"), "access_code_invalid");
+    }
+
+    const user = await findOrCreateDemoUser();
+    const { token } = await createApplicationSession(user.id);
+    return res.success(null, { token }, "access_code_login_completed");
 };
 
 const createMergeConfirmation = async ({
@@ -589,6 +675,15 @@ const unlinkAccount: RequestHandler = async (req, res) => {
     return res.success(req.t("auth.oauthUnlinked"), { provider: provider.slug }, "oauth_account_unlinked");
 };
 
+const readableUploadLimit = (user: AuthenticatedUser) => {
+    const limit = isLargeStorageEnabled ? getLargeLimits(user).file : constants.upload.fileLimitPerRole[user.role];
+    return limit / 1024 / 1024;
+};
+
+const getSession: RequestHandler = async (req, res) => {
+    res.success(null, { readableLimit: readableUploadLimit(req.session.user!) });
+};
+
 const validateLogin: RequestHandler = async (req, res) => {
     const user = req.session.user!;
     await achievements.handleUpdate(user, { context: "login" });
@@ -605,7 +700,6 @@ const validateLogin: RequestHandler = async (req, res) => {
             return { ...achievement, secretUrl: null, description: null, order };
         })
         .toSorted((a, b) => a.order - b.order);
-    const readableLimit = constants.upload.fileLimitPerRole[user.role] / 1024 / 1024;
 
     return res.success(null, {
         id: user.id,
@@ -620,7 +714,8 @@ const validateLogin: RequestHandler = async (req, res) => {
         uploadCount: user.uploadCount,
         moderatedCommunities: user.moderatedCommunities,
         achievements: resultAchievements,
-        readableLimit,
+        readableLimit: readableUploadLimit(user),
+        ggUntil: user.ggUntil,
         authProviders: user.oauthAccounts.map((account) => ({
             provider: providerToSlug(account.provider),
             linkedAt: account.createdAt,
@@ -632,9 +727,14 @@ const validateLogin: RequestHandler = async (req, res) => {
 };
 
 const loginController = {
+    getSession,
     validateLogin,
     oauthCallback,
     oauthRedirect,
+    completeAppLogin,
+    getNativeLogin,
+    completeNativeLogin,
+    completeCodeLogin,
     startLink,
     linkRedirect,
     completeLink,

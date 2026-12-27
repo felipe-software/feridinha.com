@@ -14,6 +14,7 @@ export const resources = {
                 invalidToken: "Token inválido",
                 invalidApiKey: "Chave de API inválida",
                 multipleCredentials: "Envie apenas uma credencial",
+                sessionRequired: "Entre na sua conta para fazer isso; uma chave de API não basta",
                 oauthStateInvalid: "Estado OAuth inválido ou expirado",
                 oauthCodeInvalid: "Código OAuth inválido",
                 oauthProviderInvalid: "Provedor de login inválido",
@@ -35,6 +36,11 @@ export const resources = {
                 oauthLastProvider: "Não é possível remover o último método de login",
                 oauthLinked: "Conta vinculada com sucesso",
                 oauthUnlinked: "Conta desvinculada com sucesso",
+                accessCodeInvalid: "Código de acesso inválido",
+            },
+            account: {
+                deleted: "Conta excluída com sucesso",
+                sessionRequired: "Entre na sua conta para excluí-la; uma chave de API não basta",
             },
             upload: {
                 processedUploadError: "Ocorreu um erro ao processar seu upload",
@@ -51,7 +57,21 @@ export const resources = {
                 wrongFormField: "O campo do formulário deve ser 'file'",
                 extensionNotAllowed: "Extensão não permitida",
                 badRequest: "Requisição inválida",
-                maxFileSizeReached: "Esse arquivo é maior que {{mb}}MB"
+                maxFileSizeReached: "Esse arquivo é maior que {{limit}}",
+                largeUploadUnavailable: "Uploads grandes não estão disponíveis agora",
+                largeStorageQuotaReached:
+                    "Você já usou {{used}} dos seus {{limit}} para arquivos grandes, apague algum para liberar espaço",
+                largeUploadNotFound: "Upload não encontrado"
+            },
+            gg: {
+                unavailable: "O Feridinha GG não está disponível agora",
+                paymentFailed: "Não foi possível gerar o Pix, tente novamente",
+                paymentNotFound: "Pagamento não encontrado"
+            },
+            highlight: {
+                suggested: "Enviado pro destaque",
+                uploadNotFound: "Arquivo não encontrado",
+                mediaOnly: "Só imagens e vídeos podem ir pro destaque",
             },
             album: {
                 forbiddenFilesOwner: "Você não é dono destes arquivos",
@@ -119,6 +139,7 @@ export const resources = {
                 invalidToken: "Invalid token",
                 invalidApiKey: "Invalid API key",
                 multipleCredentials: "Send only one credential",
+                sessionRequired: "Sign in to do this; an API key is not enough",
                 oauthStateInvalid: "Invalid or expired OAuth state",
                 oauthCodeInvalid: "Invalid OAuth code",
                 oauthProviderInvalid: "Invalid login provider",
@@ -140,6 +161,11 @@ export const resources = {
                 oauthLastProvider: "The last login method cannot be removed",
                 oauthLinked: "Account linked successfully",
                 oauthUnlinked: "Account unlinked successfully",
+                accessCodeInvalid: "Invalid access code",
+            },
+            account: {
+                deleted: "Account deleted successfully",
+                sessionRequired: "Sign in to delete your account; an API key is not enough",
             },
             upload: {
                 processedUploadError: "An error occurred while processing your upload",
@@ -156,7 +182,21 @@ export const resources = {
                 wrongFormField: "The form field must be 'file'",
                 extensionNotAllowed: "File extension not allowed",
                 badRequest: "Bad request",
-                maxFileSizeReached: "This file is larger than {{mb}}MB"
+                maxFileSizeReached: "This file is larger than {{limit}}",
+                largeUploadUnavailable: "Large uploads are not available right now",
+                largeStorageQuotaReached:
+                    "You already used {{used}} of your {{limit}} for large files, delete one to free up space",
+                largeUploadNotFound: "Upload not found"
+            },
+            gg: {
+                unavailable: "Feridinha GG is not available right now",
+                paymentFailed: "Could not create the Pix payment, try again",
+                paymentNotFound: "Payment not found"
+            },
+            highlight: {
+                suggested: "Sent to the highlight",
+                uploadNotFound: "File not found",
+                mediaOnly: "Only images and videos can be sent to the highlight",
             },
             album: {
                 forbiddenFilesOwner: "You do not own these files",

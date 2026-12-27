@@ -99,6 +99,24 @@ describe("Login Routes", () => {
             expect(((await res.json()) as { code: string }).code).toBe("invalid_api_key");
         });
 
+        test.each([
+            ["POST", "/login/google/link"],
+            ["POST", "/login/accounts/link/complete"],
+            ["POST", "/login/accounts/merge/complete"],
+            ["PUT", "/login/accounts/primary"],
+            ["DELETE", "/login/accounts/twitch"],
+        ])("chave de API não altera contas vinculadas: %s %s", async (method, path) => {
+            const { secret } = await database.apiKey.create({
+                data: { name: "key", secret: crypto.randomUUID(), userId: testUser.id },
+            });
+            const res = await fetch(`${baseURL}${path}`, { method, headers: { token: secret } });
+            expect(res.status).toBe(403);
+            expect(((await res.json()) as { code: string }).code).toBe("session_required");
+
+            const validate = await fetch(`${baseURL}/login/validate`, { headers: { token: secret } });
+            expect(validate.status).toBe(200);
+        });
+
         test("token válido → 200", async () => {
             const res = await fetch(`${baseURL}/login/validate`, {
                 headers: { Authorization: testUser.token },

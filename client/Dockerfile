@@ -1,8 +1,9 @@
 FROM oven/bun:latest
 
-WORKDIR /app
+WORKDIR /app/client
 # RUN apt update -y && apt install git -y
 COPY ./client .
+COPY ./extension/utils ../extension/utils
 COPY .env .env
 RUN ls -la
 RUN bun install

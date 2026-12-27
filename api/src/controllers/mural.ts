@@ -11,8 +11,8 @@ import {
 import { RequestHandler } from "express";
 import { z } from "zod";
 import type { $ApiMuralListItem, $ApiMuralListResponse } from "api-types";
-import { externalPostResolver } from "@/services/external-post/resolver";
-import { externalPostParser } from "@/services/external-post/parser";
+import { detectPlatform } from "@/services/external-post/resolver";
+import { ExternalImportError, externalPostImporter } from "@/services/external-post/importer";
 import { externalPostUploader } from "@/services/external-post/uploader";
 import { GERAL_COMMUNITY_ID } from "@/services/muralCommunity";
 import { Prisma } from "@prisma/client";
@@ -24,25 +24,20 @@ const createPost: RequestHandler = async (req, res) => {
     const body = req.body as z.infer<typeof createPostSchema>;
     const user = req.session!.user!;
 
-    const linkPlatform = externalPostResolver.detectPlatform(body.link);
+    const linkPlatform = detectPlatform(body.link);
 
     if (!linkPlatform) {
         return res.error(req.t("upload.linkPlatformUnknown"));
     }
 
-    const [fetchErr, html] = await tryP(externalPostResolver.resolveHtml(body.link));
-    if (fetchErr) {
-        logger.error({ msg: "Erro ao buscar conteúdo externo", error: fetchErr, link: body.link });
-        posthog.capture(user.id, "mural_post_error", { platform: linkPlatform, error_stage: "fetch" });
-        return res.error(req.t("mural.fetchLinkError"));
+    const [importErr, imported] = await tryP(externalPostImporter.importPost(body.link, linkPlatform));
+    if (importErr) {
+        const { stage, cause } = importErr as ExternalImportError;
+        logger.error({ msg: "Erro ao importar conteúdo externo", stage, error: cause, link: body.link });
+        posthog.capture(user.id, "mural_post_error", { platform: linkPlatform, error_stage: stage });
+        return res.error(req.t(stage === "parse" ? "mural.parseLinkError" : "mural.fetchLinkError"));
     }
-
-    const [parseErr, content] = await tryP(externalPostParser.parse(linkPlatform, html));
-    if (parseErr || !content) {
-        logger.error({ msg: "Erro ao processar conteúdo externo", error: parseErr, link: body.link });
-        posthog.capture(user.id, "mural_post_error", { platform: linkPlatform, error_stage: "parse" });
-        return res.error(req.t("mural.parseLinkError"));
-    }
+    const { parsed: content, media } = imported;
 
     const communityId = req.muralCommunity!.id;
 
@@ -62,7 +57,7 @@ const createPost: RequestHandler = async (req, res) => {
         },
     });
 
-    const [uploadErr, cdnUrl] = await tryP(externalPostUploader.uploadExternalPost(content, post.id, linkPlatform));
+    const [uploadErr, cdnUrl] = await tryP(externalPostUploader.uploadExternalPost(media, post.id));
     if (uploadErr) {
         logger.error({ msg: "Erro ao fazer upload do conteúdo", error: uploadErr, postId: post.id });
     }

@@ -1,4 +1,3 @@
-import { ApiKey } from "@/hooks/useApiKeysStore"
 import useTokenStore from "@/hooks/useToken"
 import {
     LinkedAuthProvider,
@@ -8,6 +7,7 @@ import {
 } from "@/hooks/useUserDataStore"
 import { axiosClient } from "@/services/api/axiosClient"
 import { handleAuthSessionError } from "@/services/api/authSession"
+import { uploadLargeFile } from "@/services/api/uploadLargeFile"
 import { AxiosError, AxiosProgressEvent, AxiosResponse } from "axios"
 
 export type ApiResponse<T = undefined> =
@@ -22,6 +22,16 @@ export type ApiResponse<T = undefined> =
           message?: string
           code?: string
       }
+
+export interface ApiKey {
+    id: string
+    secret: string
+    name: string
+    tag?: string
+
+    lastUsedAt?: Date
+    createdAt: Date
+}
 
 export type OAuthLinkCompletion =
     | {
@@ -70,6 +80,49 @@ const uploadFile = async (file: File, onProgress: (progress: AxiosProgressEvent)
     })
 
     return rawResponse.data
+}
+
+export interface LargeStorage {
+    used: number
+    limit: number
+    files: Pick<Upload, "name" | "size" | "createdAt" | "deleteCode">[]
+}
+
+const fetchLargeStorage = async (): Promise<ApiResponse<LargeStorage>> => {
+    const response = await axiosClient.get("/upload/large/storage")
+
+    return response.data
+}
+
+export interface GgPlan {
+    id: "MONTHLY" | "QUARTERLY" | "YEARLY"
+    months: number
+    price: number
+}
+
+export interface GgPayment {
+    id: string
+    brCode: string
+    qrCodeImage: string
+    expiresIn: number
+}
+
+const fetchGgPlans = async (): Promise<ApiResponse<GgPlan[]>> => {
+    const response = await axiosClient.get("/gg/plans")
+
+    return response.data
+}
+
+const createGgPayment = async (plan: GgPlan["id"]): Promise<ApiResponse<GgPayment>> => {
+    const response = await axiosClient.post("/gg/payment", { plan })
+
+    return response.data
+}
+
+const fetchGgPayment = async (id: string): Promise<ApiResponse<{ isPaid: boolean }>> => {
+    const response = await axiosClient.get(`/gg/payment/${id}`)
+
+    return response.data
 }
 
 const uploadSocialLink = async (link: string): Promise<UploadResponse> => {
@@ -123,6 +176,11 @@ const unlinkOAuthAccount = async (
     return response.data
 }
 
+const deleteAccount = async (): Promise<ApiResponse<null>> => {
+    const response = await axiosClient.delete("/account")
+    return response.data
+}
+
 const fetchApiKeys = async (): Promise<ApiResponse<ApiKey[]>> => {
     const response = await axiosClient.get("/api-key/list")
 
@@ -143,6 +201,14 @@ const deleteApiKey = async (id: string): Promise<ApiResponse<null>> => {
 
 const deleteUpload = async (id: string): Promise<ApiResponse<Upload>> => {
     const response = await axiosClient.delete(`/upload/${id}`)
+
+    return response.data
+}
+
+export type HighlightSuggestionInput = { name: string; credit: string } | { name: string; isNameHidden: boolean }
+
+const suggestHighlight = async (params: HighlightSuggestionInput): Promise<ApiResponse<null>> => {
+    const response = await axiosClient.post("/highlight/suggest", params)
 
     return response.data
 }
@@ -233,7 +299,12 @@ export interface MyReview extends Review {
     hasBeenApproved: boolean
 }
 
-const fetchReviews = async (): Promise<ApiResponse<{ public: Review[]; yours: MyReview }>> => {
+export interface HomeReviews {
+    public: Review[]
+    yours: MyReview | null
+}
+
+const fetchReviews = async (): Promise<ApiResponse<HomeReviews>> => {
     const response = await axiosClient.get("/feedback/home-reviews")
     return response.data
 }
@@ -266,6 +337,11 @@ axiosClient.interceptors.response.use(
 
 const apiService = {
     uploadFile,
+    uploadLargeFile,
+    fetchLargeStorage,
+    fetchGgPlans,
+    createGgPayment,
+    fetchGgPayment,
     uploadSocialLink,
     fetchUserData,
     startOAuthLink,
@@ -273,10 +349,12 @@ const apiService = {
     completeOAuthMerge,
     setPrimaryOAuthAccount,
     unlinkOAuthAccount,
+    deleteAccount,
     fetchApiKeys,
     createApiKey,
     deleteApiKey,
     deleteUpload,
+    suggestHighlight,
     createReview,
     createAlbum,
     fetchAlbum,
