@@ -197,7 +197,7 @@
     "offer": "Share this {type, select, video {video} other {image}} with the community",
     "send": "Send",
     "sendError": "Could not send it. Try again.",
-    "sent": "Sent! Fingers crossed.",
+    "sent": "Got it. Now just keep an eye out",
     "close": "Close",
     "sendTitle": "Send to the highlight",
     "sendText": "The best one of the day is picked and shows up like this on the home page:"
