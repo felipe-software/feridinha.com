@@ -14,176 +14,80 @@ export const PageContainer = styled.div`
     gap: 1rem;
 
     min-height: calc(100vh - var(--navbar-height));
+`
 
-    & > .content-wrapper {
-        max-width: 100rem;
-        width: 100%;
+export const DashboardContainer = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: calc(100vh - var(--navbar-height));
+    background: var(--base);
+    color: var(--foreground);
+
+    .content {
         display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        align-items: flex-start;
-        gap: 1rem;
+        flex-direction: column;
+        gap: 0.75rem;
+        width: 100%;
+        max-width: 104rem;
+        margin-inline: auto;
+        padding: 0 2rem 2rem;
+    }
+
+    @media (max-width: 45rem) {
+        .content {
+            padding-inline: 1rem;
+        }
     }
 `
 
 export const BaseBox = styled(motion.div)``
 
-export const Column = styled.div`
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 1rem;
-    min-width: 70%;
-    flex: 4 1 0;
-    /* max-height: calc(100vh - var(--navbar-height) - 2rem); */
-`
-
-export const IdentityCard = styled(BaseBox)`
-    position: sticky;
-    top: 1rem;
-    background-color: #111218;
-    border-radius: 1rem;
-    padding: 1rem;
-
-    display: flex;
-    flex-direction: column;
-    padding: 1rem;
-    /* justify-content: space-evenly; */
-    gap: 1rem;
-    flex-grow: 1;
-    align-items: stretch;
-    width: 100%;
-    max-width: 20rem;
-    flex-wrap: wrap;
-
-    /* height: 40rem; */
-
-    .title {
-        font-size: 1.2rem;
-        font-weight: 600;
-    }
-
-    .profile-photo {
-        position: relative;
-        width: fit-content;
-        margin-bottom: 1rem;
-    }
-
-    .userPhoto {
-        display: block;
-        width: 10rem;
-        height: 10rem;
-        object-fit: cover;
-        border-radius: 10rem;
-    }
-    .userName {
-    }
-    .userRole {
-        width: fit-content;
-        padding: 0.15rem 0.25rem;
-        border-radius: 0.25rem;
-        color: white;
-        font-weight: 700;
-        letter-spacing: 0.03rem;
-        font-size: 0.75rem;
-        text-shadow: 0px 0px 1px #111218ad;
-        background: linear-gradient(
-            79.23deg,
-            rgb(255, 128, 191) -2.25%,
-            rgb(149, 128, 255)
-        );
-    }
-    .userStats {
-        display: inline-flex;
-        flex-wrap: wrap;
-        gap: 0.25rem 0;
-
-        align-items: center;
-        margin-bottom: 1rem;
-        span.group {
-            opacity: 0.75;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.25rem;
-
-            span {
-                font-size: 0.75rem;
-                letter-spacing: 0.02rem;
-                font-weight: 500;
-            }
-            svg {
-                width: 1rem;
-            }
-        }
-    }
-
-    @media (width > 1200px) {
-        max-height: calc(100dvh - 2rem);
-        flex-wrap: nowrap;
-        overflow-x: hidden;
-        overflow-y: auto;
-        scrollbar-gutter: stable;
-
-        > * {
-            flex-shrink: 0;
-        }
-
-        @supports selector(::-webkit-scrollbar) {
-            padding-right: calc(1rem - 8px);
-        }
-    }
-
-    @media (max-width: 1200px) {
-        & {
-            width: 100%;
-            max-width: 30rem;
-            /* flex-wrap: nowrap; */
-            flex-direction: row;
-            position: static;
-        }
-
-        > .column {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-evenly;
-
-            .userStats {
-                display: flex;
-                flex-direction: column;
-            }
-
-            .dot {
-                display: none;
-            }
-        }
-    }
-`
-
 export const ProfilePicker = styled.div`
     position: absolute;
-    right: 0.15rem;
-    bottom: 0.15rem;
-    z-index: 5;
+    inset: 0;
+    border-radius: inherit;
 
     .profile-trigger {
         display: grid;
         place-items: center;
-        width: 2.5rem;
-        height: 2.5rem;
-        border: 3px solid var(--base-dark);
-        border-radius: 50%;
-        background: var(--purple-gradient);
+        width: 100%;
+        height: 100%;
+        border: none;
+        border-radius: inherit;
+        background: var(--base-dark-overlay);
         color: var(--foreground);
-        box-shadow: 0 0.45rem 1.2rem rgba(0, 0, 0, 0.45);
+        opacity: 0;
         cursor: pointer;
-        transition: transform 0.15s ease, filter 0.15s ease;
+        transition: opacity 0.15s ease;
     }
 
     .profile-trigger:hover,
+    .profile-trigger:focus-visible,
     .profile-trigger[aria-expanded="true"] {
-        transform: scale(1.08);
-        filter: brightness(1.15);
+        opacity: 1;
+    }
+
+    .profile-trigger:focus-visible {
+        outline: 0.15rem solid var(--foreground);
+        outline-offset: 0.1rem;
+    }
+
+    @media (hover: none) {
+        .profile-trigger {
+            place-items: end;
+            padding: 0.5rem;
+            background: none;
+            opacity: 1;
+        }
+
+        .profile-trigger svg {
+            box-sizing: content-box;
+            padding: 0.375rem;
+            border-radius: var(--border-radius-m);
+            background: var(--base-dark);
+        }
     }
 `
 
@@ -290,30 +194,24 @@ export const ProfileMenu = styled.div`
 
 `
 
-export const AchievementsBox = styled(BaseBox)`
-    width: 100%;
+export const AchievementsList = styled.ul`
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 1.5rem;
+    padding-top: 0.5rem;
+    list-style: none;
+`
 
+export const AccountPanel = styled.div`
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 2.5rem 4rem;
+    max-width: 60rem;
+    padding-block: 0.5rem 1.5rem;
 
-    gap: 1rem 1rem;
-    /* align-items: center; */
-    span {
-        font-size: 1.2rem;
-        font-weight: 500;
-        letter-spacing: 0.02rem;
-    }
-    .row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        width: 100%;
-        justify-content: space-evenly;
-        max-width: 30rem;
-        /* justify-content: space-between; */
-        div {
-            width: calc(100% / 7);
-        }
+    > div {
+        flex: 1 1 20rem;
     }
 `
 

@@ -1,5 +1,6 @@
 import logger from "@/config/logger";
 import database from "@/services/database";
+import { mergeGgUntil } from "@/services/gg";
 import { OAuthProvider, Prisma, UserRole } from "@prisma/client";
 
 export type OAuthMergeErrorCode = "provider_conflict" | "stale";
@@ -158,6 +159,7 @@ const runMerge = async (
     await tx.highlightSuggestion.updateMany({ where: { userId: sourceUserId }, data: { userId: targetUserId } });
     await tx.album.updateMany({ where: { userId: sourceUserId }, data: { userId: targetUserId } });
     await tx.apiKey.updateMany({ where: { userId: sourceUserId }, data: { userId: targetUserId } });
+    await tx.ggPayment.updateMany({ where: { userId: sourceUserId }, data: { userId: targetUserId } });
     await tx.muralPost.updateMany({ where: { userId: sourceUserId }, data: { userId: targetUserId } });
     await tx.muralPost.updateMany({ where: { approvedById: sourceUserId }, data: { approvedById: targetUserId } });
     await tx.muralPostVote.updateMany({ where: { userId: sourceUserId }, data: { userId: targetUserId } });
@@ -220,6 +222,7 @@ const runMerge = async (
             uploadCount: target.uploadCount + source.uploadCount,
             createdAt: target.createdAt < source.createdAt ? target.createdAt : source.createdAt,
             role: highestRole(target.role, source.role),
+            ggUntil: mergeGgUntil(target.ggUntil, source.ggUntil),
         },
     });
     await tx.user.delete({ where: { id: sourceUserId } });

@@ -94,6 +94,37 @@ const fetchLargeStorage = async (): Promise<ApiResponse<LargeStorage>> => {
     return response.data
 }
 
+export interface GgPlan {
+    id: "MONTHLY" | "QUARTERLY" | "YEARLY"
+    months: number
+    price: number
+}
+
+export interface GgPayment {
+    id: string
+    brCode: string
+    qrCodeImage: string
+    expiresIn: number
+}
+
+const fetchGgPlans = async (): Promise<ApiResponse<GgPlan[]>> => {
+    const response = await axiosClient.get("/gg/plans")
+
+    return response.data
+}
+
+const createGgPayment = async (plan: GgPlan["id"]): Promise<ApiResponse<GgPayment>> => {
+    const response = await axiosClient.post("/gg/payment", { plan })
+
+    return response.data
+}
+
+const fetchGgPayment = async (id: string): Promise<ApiResponse<{ isPaid: boolean }>> => {
+    const response = await axiosClient.get(`/gg/payment/${id}`)
+
+    return response.data
+}
+
 const uploadSocialLink = async (link: string): Promise<UploadResponse> => {
     const rawResponse = await axiosClient.post("/upload/link", { link })
 
@@ -308,6 +339,9 @@ const apiService = {
     uploadFile,
     uploadLargeFile,
     fetchLargeStorage,
+    fetchGgPlans,
+    createGgPayment,
+    fetchGgPayment,
     uploadSocialLink,
     fetchUserData,
     startOAuthLink,

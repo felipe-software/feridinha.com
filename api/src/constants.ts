@@ -1,4 +1,4 @@
-import { UserRole } from "@prisma/client";
+import { GgPlan, UserRole } from "@prisma/client";
 
 const generalExtensions = [
     ".png",
@@ -63,8 +63,13 @@ const fileLimitPerRole: Record<UserRole, number> = {
     [UserRole.ANONYMOUS]: 15 * 1024 * 1024,
 };
 
-const largeFileLimit = 5 * 1024 * 1024 * 1024;
-const largeStoragePerUser = 50 * 1024 * 1024 * 1024;
+const ggStorage = 100 * 1024 * 1024 * 1024;
+
+const ggPlans: Record<GgPlan, { months: number; price: number }> = {
+    [GgPlan.MONTHLY]: { months: 1, price: 690 },
+    [GgPlan.QUARTERLY]: { months: 3, price: 1990 },
+    [GgPlan.YEARLY]: { months: 12, price: 5900 },
+};
 
 const constants = {
     whitelistedExtensions,
@@ -76,9 +81,11 @@ const constants = {
     },
     upload: {
         fileLimitPerRole,
-        largeFileLimit,
-        largeStoragePerUser,
-    }
+    },
+    gg: {
+        storage: ggStorage,
+        plans: ggPlans,
+    },
 };
 
 

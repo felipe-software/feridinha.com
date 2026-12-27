@@ -1,6 +1,6 @@
 import { SESSION_COOKIE } from "@/config/cookies"
 import type { UserData } from "@/hooks/useUserDataStore"
-import type { Album, ApiKey, ApiResponse, HomeReviews } from "@/services/api"
+import type { Album, ApiKey, ApiResponse, GgPlan, HomeReviews } from "@/services/api"
 import { cookies, headers } from "next/headers"
 import { userAgent } from "next/server"
 
@@ -52,6 +52,8 @@ export const getInitialHomeReviews = () => fetchDocumentData<HomeReviews>("/feed
 export const getInitialUserData = () => fetchPrivateDocumentData<UserData>("/login/validate")
 
 export const getInitialApiKeys = () => fetchPrivateDocumentData<ApiKey[]>("/api-key/list")
+
+export const getInitialGgPlans = () => fetchPrivateDocumentData<GgPlan[]>("/gg/plans")
 
 export const getInitialMyAlbums = () => fetchPrivateDocumentData<Album[]>("/album/list-my")
 

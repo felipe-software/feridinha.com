@@ -32,30 +32,20 @@ const Container = styled(BaseBox)`
     flex-direction: column;
     gap: 0.75rem;
 
+    .title {
+        font-size: 1.2rem;
+    }
+
     .account {
         display: flex;
         align-items: center;
-        gap: 0.65rem;
-        border-radius: 0.55rem;
-        background: #1f20296e;
-        padding: 0.6rem 0.7rem;
+        gap: 0.75rem;
+        min-height: 2.5rem;
     }
 
     .provider {
+        flex: 1;
         min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 0.1rem;
-        margin-right: auto;
-    }
-
-    .provider strong {
-        font-size: 0.9rem;
-    }
-
-    .status {
-        color: var(--dracula-gray);
-        font-size: 0.72rem;
     }
 
     button {
@@ -213,12 +203,7 @@ const LinkedAccountsBox = ({ linkedAccounts }: LinkedAccountsBoxProps) => {
                     return (
                         <div className="account" key={provider}>
                             <Icon size={20} aria-hidden="true" />
-                            <div className="provider">
-                                <strong>{t(`oauthProviders.${provider}`)}</strong>
-                                <span className="status">
-                                    {t(isLinked ? "oauthConnected" : "oauthNotConnected")}
-                                </span>
-                            </div>
+                            <span className="provider">{t(`oauthProviders.${provider}`)}</span>
                             <Button
                                 variant={isLinked ? "deselect" : "purple"}
                                 size="slim"

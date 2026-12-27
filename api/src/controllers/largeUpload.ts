@@ -1,9 +1,9 @@
 import cryptography from "@/config/cryptography";
 import env from "@/config/env";
 import logger from "@/config/logger";
-import constants from "@/constants";
 import { saveUserUploadAndAchievements } from "@/controllers/upload";
 import database from "@/services/database";
+import { getLargeLimits } from "@/services/gg";
 import {
     closeLargeUpload,
     forgetLargeUpload,
@@ -21,7 +21,10 @@ import type { Upload } from "@prisma/client";
 import type { Request, RequestHandler, Response } from "express";
 import path from "path";
 
-const toGigabytes = (bytes: number) => `${Number((bytes / 1024 ** 3).toFixed(1))}GB`;
+const formatSize = (bytes: number) => {
+    const megabytes = bytes / 1024 ** 2;
+    return megabytes < 1024 ? `${Number(megabytes.toFixed(1))}MB` : `${Number((megabytes / 1024).toFixed(1))}GB`;
+};
 
 const reject = (req: Request, res: Response, statusCode: number, error: string, code: string) => {
     posthog.capture(req.session.user!.id, "upload_error", { upload_source: "large_file", error_code: code });
@@ -34,22 +37,22 @@ const requireLargeStorage: RequestHandler = (req, res, next) => {
 };
 
 const getStorage: RequestHandler = async (req, res) =>
-    res.success(null, await getLargeStorage(req.session.user!.id));
+    res.success(null, await getLargeStorage(req.session.user!));
 
 const start: RequestHandler = async (req, res) => {
     const { filename, size } = req.body as { filename: string; size: number };
-    const limit = constants.upload.largeFileLimit;
+    const limit = getLargeLimits(req.session.user!).file;
     if (size > limit) {
-        const error = req.t("upload.maxFileSizeReached", { limit: toGigabytes(limit) });
+        const error = req.t("upload.maxFileSizeReached", { limit: formatSize(limit) });
         return reject(req, res, 413, error, "max_file_size_reached");
     }
     if (uploadUtils.filterUpload({ originalFilename: filename, fieldName: "file" })) {
         return reject(req, res, 415, req.t("upload.extensionNotAllowed"), "extension_not_allowed");
     }
 
-    const upload = await startLargeUpload(req.session.user!.id, filename, size);
+    const upload = await startLargeUpload(req.session.user!, filename, size);
     if (upload.status === "quota_reached") {
-        const usage = { used: toGigabytes(upload.used), limit: toGigabytes(upload.limit) };
+        const usage = { used: formatSize(upload.used), limit: formatSize(upload.limit) };
         return reject(req, res, 413, req.t("upload.largeStorageQuotaReached", usage), "large_storage_quota_reached");
     }
 

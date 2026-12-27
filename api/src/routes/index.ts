@@ -7,6 +7,7 @@ import accountRoute from "./account";
 import apiKeyRoute from "./api-key";
 import albumRoute from "./album";
 import muralRoute from "./mural";
+import ggRoute from "./gg";
 import highlightRoute from "./highlight";
 import { myEnv } from "@/config/env";
 
@@ -22,6 +23,7 @@ routes.use("/upload", uploadRoute);
 routes.use("/api-key", apiKeyRoute);
 routes.use("/feedback", feedbackRoute);
 routes.use("/album", albumRoute);
+routes.use("/gg", ggRoute);
 routes.use("/highlight", highlightRoute);
 if(myEnv.IS_MURAL_AVAILABLE) {
     routes.use("/mural", muralRoute);

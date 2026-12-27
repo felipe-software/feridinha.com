@@ -63,6 +63,11 @@ export const resources = {
                     "Você já usou {{used}} dos seus {{limit}} para arquivos grandes, apague algum para liberar espaço",
                 largeUploadNotFound: "Upload não encontrado"
             },
+            gg: {
+                unavailable: "O Feridinha GG não está disponível agora",
+                paymentFailed: "Não foi possível gerar o Pix, tente novamente",
+                paymentNotFound: "Pagamento não encontrado"
+            },
             highlight: {
                 suggested: "Enviado pro destaque",
                 uploadNotFound: "Arquivo não encontrado",
@@ -182,6 +187,11 @@ export const resources = {
                 largeStorageQuotaReached:
                     "You already used {{used}} of your {{limit}} for large files, delete one to free up space",
                 largeUploadNotFound: "Upload not found"
+            },
+            gg: {
+                unavailable: "Feridinha GG is not available right now",
+                paymentFailed: "Could not create the Pix payment, try again",
+                paymentNotFound: "Payment not found"
             },
             highlight: {
                 suggested: "Sent to the highlight",

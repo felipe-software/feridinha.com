@@ -27,6 +27,7 @@ import {
     oauthStatesMatch,
     oauthStateStore,
 } from "@/services/oauth/state";
+import { getLargeLimits } from "@/services/gg";
 import { isLargeStorageEnabled } from "@/services/s3";
 import { readCookie } from "@/utils/cookies";
 import { ExternalServiceError } from "@/utils/httpErrors";
@@ -674,13 +675,13 @@ const unlinkAccount: RequestHandler = async (req, res) => {
     return res.success(req.t("auth.oauthUnlinked"), { provider: provider.slug }, "oauth_account_unlinked");
 };
 
-const readableUploadLimit = (role: AuthenticatedUser["role"]) => {
-    const limit = isLargeStorageEnabled ? constants.upload.largeFileLimit : constants.upload.fileLimitPerRole[role];
+const readableUploadLimit = (user: AuthenticatedUser) => {
+    const limit = isLargeStorageEnabled ? getLargeLimits(user).file : constants.upload.fileLimitPerRole[user.role];
     return limit / 1024 / 1024;
 };
 
 const getSession: RequestHandler = async (req, res) => {
-    res.success(null, { readableLimit: readableUploadLimit(req.session.user!.role) });
+    res.success(null, { readableLimit: readableUploadLimit(req.session.user!) });
 };
 
 const validateLogin: RequestHandler = async (req, res) => {
@@ -713,7 +714,8 @@ const validateLogin: RequestHandler = async (req, res) => {
         uploadCount: user.uploadCount,
         moderatedCommunities: user.moderatedCommunities,
         achievements: resultAchievements,
-        readableLimit: readableUploadLimit(user.role),
+        readableLimit: readableUploadLimit(user),
+        ggUntil: user.ggUntil,
         authProviders: user.oauthAccounts.map((account) => ({
             provider: providerToSlug(account.provider),
             linkedAt: account.createdAt,
