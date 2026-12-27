@@ -50,8 +50,8 @@ describe("POST /login/app/code", () => {
         expect(await database.user.findUnique({ where: { id: DEMO_USER_ID } })).toBeNull();
     });
 
-    test("corpo sem código responde 400", async () => {
-        expect((await enter({})).status).toBe(400);
+    test("corpo sem código responde 422", async () => {
+        expect((await enter({})).status).toBe(422);
         expect((await enter({ code: "  " })).status).toBe(400);
     });
 });
