@@ -25,12 +25,18 @@ const requestAnswer = async (provider: LoginProvider, verifier: string) => {
     return native.isAvailable ? native.answer : openBrowserLogin(provider, verifier)
 }
 
+const openSession = async (answer: LoginAnswer) => {
+    saveToken(await requestToken(answer))
+    startSession()
+}
+
 export const logIn = async (provider: LoginProvider) => {
     const verifier = Device.randomUUID() + Device.randomUUID()
     const answer = await requestAnswer(provider, verifier)
     if (!answer) return false
 
-    saveToken(await requestToken(answer))
-    startSession()
+    await openSession(answer)
     return true
 }
+
+export const logInWithCode = (code: string) => openSession({ path: "/login/app/code", body: { code } })

@@ -35,6 +35,7 @@ export const resources = {
                 oauthLastProvider: "Não é possível remover o último método de login",
                 oauthLinked: "Conta vinculada com sucesso",
                 oauthUnlinked: "Conta desvinculada com sucesso",
+                accessCodeInvalid: "Código de acesso inválido",
             },
             upload: {
                 processedUploadError: "Ocorreu um erro ao processar seu upload",
@@ -140,6 +141,7 @@ export const resources = {
                 oauthLastProvider: "The last login method cannot be removed",
                 oauthLinked: "Account linked successfully",
                 oauthUnlinked: "Account unlinked successfully",
+                accessCodeInvalid: "Invalid access code",
             },
             upload: {
                 processedUploadError: "An error occurred while processing your upload",

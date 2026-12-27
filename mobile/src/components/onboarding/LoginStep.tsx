@@ -4,6 +4,7 @@ import { useSafeAreaInsets, View } from "nitro-ui-renderer"
 import { useState } from "react"
 import { requestLogin } from "@/auth/loginRequest"
 import { useLogin } from "@/auth/useLogin"
+import AccessCodeSheet from "@/components/onboarding/AccessCodeSheet"
 import AnonymousSheet from "@/components/onboarding/AnonymousSheet"
 import ClosingCircle from "@/components/onboarding/ClosingCircle"
 import GrowingTitle from "@/components/onboarding/GrowingTitle"
@@ -24,16 +25,18 @@ const LoginStep = ({ link }: { link?: string }) => {
     const { top } = useSafeAreaInsets()
     const { height } = useWindowSize()
     const [stage, stageRef] = useFrame()
-    const [isAnonymousSheetShown, setIsAnonymousSheetShown] = useState(false)
+    const [sheet, setSheet] = useState<"anonymous" | "code">()
 
     const leave = () => {
         finishLogin()
         requestLogin()
     }
-    const { pendingProvider, hasError, enter } = useLogin(() => {
+    const finish = () => {
         if (link) Device.openSheet(link)
         leave()
-    })
+    }
+    const closeSheet = () => setSheet(undefined)
+    const { pendingProvider, hasError, enter } = useLogin(finish)
     const title = hasError ? messages.loginError : messages.onboardingLogin
 
     return (
@@ -42,7 +45,12 @@ const LoginStep = ({ link }: { link?: string }) => {
             <View layout={{ flex: 1, paddingTop: top }}>
                 <StepLayout>
                     <View ref={stageRef} layout={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-                        {stage && <LoginLogo size={Math.min(MAX_LOGO_SIZE, stage.height)} />}
+                        {stage && (
+                            <LoginLogo
+                                size={Math.min(MAX_LOGO_SIZE, stage.height)}
+                                onLongPress={() => setSheet("code")}
+                            />
+                        )}
                     </View>
                     <GrowingTitle
                         key={title}
@@ -57,7 +65,7 @@ const LoginStep = ({ link }: { link?: string }) => {
                             label={messages.continueAnonymously}
                             isDisabled={!!pendingProvider}
                             ripple={colors.surface}
-                            onPress={() => setIsAnonymousSheetShown(true)}
+                            onPress={() => setSheet("anonymous")}
                             layout={{
                                 height: 48,
                                 alignSelf: "center",
@@ -92,9 +100,8 @@ const LoginStep = ({ link }: { link?: string }) => {
                     </View>
                 </StepLayout>
             </View>
-            {isAnonymousSheetShown && (
-                <AnonymousSheet onAccept={leave} onClosed={() => setIsAnonymousSheetShown(false)} />
-            )}
+            {sheet === "anonymous" && <AnonymousSheet onAccept={leave} onClosed={closeSheet} />}
+            {sheet === "code" && <AccessCodeSheet onLogin={finish} onClosed={closeSheet} />}
         </View>
     )
 }
