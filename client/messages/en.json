@@ -210,13 +210,20 @@
   },
   "DeleteAccount": {
     "title": "Delete your Feridinha account",
-    "description": "This covers the website and the app. Your account is deleted right away and this can't be undone. What happens:",
+    "description": "This covers the website and the app, and can't be undone.",
+    "immediate": "Right away",
+    "soon": "Soon after",
     "items": {
-      "account": "Your name, picture, connected accounts and API keys are deleted.",
-      "uploads": "We take your files down afterwards, so their links can keep working for a while.",
-      "mural": "Your mural posts and votes stay, under the name \"Deleted user\".",
-      "records": "We keep the history of your uploads, your albums and your review without your name."
+      "profile": "Name and picture",
+      "linkedAccounts": "Connected accounts",
+      "sessions": "Open sessions",
+      "apiKeys": "API keys",
+      "files": "Uploaded files",
+      "history": "Upload history",
+      "albums": "Albums",
+      "review": "Your review of the site"
     },
+    "linksNote": "Links to your files keep working until the files are deleted.",
     "signedInAs": "You are signed in as {name}.",
     "delete": "Delete my account",
     "confirm": "Delete your account? This can't be undone.",

@@ -11,7 +11,7 @@ export const PageContainer = styled(BasePageContainer)`
 
 export const Box = styled(BaseBox)`
     width: 100%;
-    max-width: 34rem;
+    max-width: 40rem;
     margin: auto;
     padding: 2rem;
 
@@ -23,12 +23,16 @@ export const Box = styled(BaseBox)`
     background-color: var(--base-dark);
     border-radius: var(--border-radius-l);
 
-    ul {
+    header {
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
-        padding-left: 1.25rem;
-        list-style: disc;
+    }
+
+    .groups {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
     }
 
     a {
@@ -44,14 +48,59 @@ export const Box = styled(BaseBox)`
         outline-offset: 0.2rem;
     }
 
+    .description,
+    .hint {
+        opacity: 0.75;
+    }
+
     .hint {
         font-size: 0.9rem;
-        opacity: 0.75;
     }
 
     .action {
         display: flex;
         flex-direction: column;
         gap: 0.75rem;
+    }
+`
+
+export const Group = styled.section<{ $accent: string }>`
+    flex: 1 1 15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.25rem;
+    background-color: var(--base);
+    border-radius: var(--border-radius-m);
+
+    h2,
+    li {
+        display: flex;
+        align-items: center;
+    }
+
+    h2 {
+        gap: 0.5rem;
+        color: ${({ $accent }) => $accent};
+        font-size: 1.1rem;
+    }
+
+    ul {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        list-style: none;
+    }
+
+    li {
+        gap: 0.75rem;
+    }
+
+    svg {
+        flex-shrink: 0;
+    }
+
+    li svg {
+        opacity: 0.6;
     }
 `

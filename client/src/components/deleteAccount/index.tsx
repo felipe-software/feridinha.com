@@ -1,6 +1,7 @@
 "use client"
 
 import { Button } from "@/components/Button"
+import DeletionGroup from "@/components/deleteAccount/DeletionGroup"
 import { Box, PageContainer } from "@/components/deleteAccount/styles"
 import { LoginModal } from "@/components/LoginButton"
 import { useDeleteAccountMutation } from "@/hooks/mutations/useDeleteAccountMutation"
@@ -13,9 +14,34 @@ import { LOGIN_RETURN_PATH_KEY } from "@/lib/oauth"
 import { clearAuthSession } from "@/services/api/authSession"
 import { useTranslations } from "next-intl"
 import { useEffect } from "react"
+import {
+    LuClock,
+    LuFile,
+    LuFolder,
+    LuHistory,
+    LuKeyRound,
+    LuLink,
+    LuLogOut,
+    LuStar,
+    LuTrash2,
+    LuUser,
+    LuZap,
+} from "react-icons/lu"
 import { toast } from "react-toastify"
 
-const CONSEQUENCES = ["account", "uploads", "mural", "records"] as const
+const IMMEDIATE_ITEMS = [
+    { icon: LuUser, key: "profile" },
+    { icon: LuLink, key: "linkedAccounts" },
+    { icon: LuLogOut, key: "sessions" },
+    { icon: LuKeyRound, key: "apiKeys" },
+] as const
+
+const SOON_ITEMS = [
+    { icon: LuFile, key: "files" },
+    { icon: LuHistory, key: "history" },
+    { icon: LuFolder, key: "albums" },
+    { icon: LuStar, key: "review" },
+] as const
 
 const DeleteAccount = () => {
     const t = useTranslations("DeleteAccount")
@@ -57,19 +83,32 @@ const DeleteAccount = () => {
     return (
         <PageContainer>
             <Box>
-                <h1>{t("title")}</h1>
-                <p>{t("description")}</p>
-                <ul>
-                    {CONSEQUENCES.map((item) => (
-                        <li key={item}>{t(`items.${item}`)}</li>
-                    ))}
-                </ul>
+                <header>
+                    <h1>{t("title")}</h1>
+                    <p className="description">{t("description")}</p>
+                </header>
+                <div className="groups">
+                    <DeletionGroup
+                        icon={LuZap}
+                        accent="var(--dracula-red)"
+                        title={t("immediate")}
+                        items={IMMEDIATE_ITEMS.map(({ icon, key }) => ({ icon, label: t(`items.${key}`) }))}
+                    />
+                    <DeletionGroup
+                        icon={LuClock}
+                        accent="var(--dracula-yellow)"
+                        title={t("soon")}
+                        items={SOON_ITEMS.map(({ icon, key }) => ({ icon, label: t(`items.${key}`) }))}
+                    />
+                </div>
+                <p className="hint">{t("linksNote")}</p>
                 <div className="action">
                     {isLoggedIn ? (
                         <>
                             {user && <p>{t("signedInAs", { name: user.name })}</p>}
                             <Button
                                 variant="red"
+                                icon={<LuTrash2 aria-hidden="true" />}
                                 isLoading={isPending}
                                 disabled={!user || isPending}
                                 onClick={confirmDeletion}

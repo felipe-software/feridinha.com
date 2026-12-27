@@ -56,7 +56,7 @@ export const en = {
     logOut: "Sign out",
     deleteAccount: "Delete account",
     deleteAccountTitle: "Delete your account?",
-    deleteAccountWarning: "Your name, picture and logins are deleted right away. We take your files down afterwards and keep the history of your account without your name. This can't be undone.",
+    deleteAccountWarning: "Your name, picture and logins are deleted right away. Your files, albums and upload history are deleted soon after. This can't be undone.",
     deleteAccountError: "Couldn't delete your account, try again",
     back: "Back",
     today: "Today",
