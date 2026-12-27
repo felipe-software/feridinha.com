@@ -4,12 +4,14 @@ import {
     INSTAGRAM_PROXIES,
     PROXY_DOMAINS,
     PROXY_HEADERS,
+    TIKWM_API_URL,
 } from "@/services/external-post/constants";
-import { parseHtml, parseInstagramHtml } from "@/services/external-post/parser";
+import { parseHtml, parseInstagramHtml, parseTikwmJson } from "@/services/external-post/parser";
 import type { ExternalMediaDownload } from "@/services/external-post/uploader";
 import type { InstagramParsed } from "@/validations/externalPostParsed";
 
 const INSTAGRAM_TIMEOUT_MS = 8_000;
+const TIKWM_TIMEOUT_MS = 5_000;
 
 export interface ExternalSource {
     url: string;
@@ -46,18 +48,25 @@ function getInstagramSources(link: string): ExternalSource[] {
     }));
 }
 
+const getTikwmSource = (link: string): ExternalSource => ({
+    url: `${TIKWM_API_URL}?${new URLSearchParams({ url: link })}`,
+    headers: {},
+    timeoutMs: TIKWM_TIMEOUT_MS,
+    parse: parseTikwmJson,
+    isVideoCover: () => false,
+});
+
 export function getExternalSources(link: string, platform: ExternalPlatform): ExternalSource[] {
     if (platform === "instagram") return getInstagramSources(link);
 
-    return [
-        {
-            url: toProxyUrl(link, PROXY_DOMAINS[platform]),
-            headers: PROXY_HEADERS,
-            trustedPrivateHosts: platform === "reddit" ? [new URL(PROXY_DOMAINS.reddit).hostname] : undefined,
-            parse: (html) => parseHtml(platform, html),
-            isVideoCover: () => false,
-        },
-    ];
+    const proxySource: ExternalSource = {
+        url: toProxyUrl(link, PROXY_DOMAINS[platform]),
+        headers: PROXY_HEADERS,
+        trustedPrivateHosts: platform === "reddit" ? [new URL(PROXY_DOMAINS.reddit).hostname] : undefined,
+        parse: (html) => parseHtml(platform, html),
+        isVideoCover: () => false,
+    };
+    return platform === "tiktok" ? [proxySource, getTikwmSource(link)] : [proxySource];
 }
 
 export function detectPlatform(url: string): ExternalPlatform | null {
