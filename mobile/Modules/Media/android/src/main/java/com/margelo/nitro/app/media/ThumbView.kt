@@ -63,6 +63,7 @@ internal class ThumbView(context: Context) : View(context) {
     typeface = TextFonts.find(TextFamily.INTER, 700)
   }
   private val shadePaint = Paint()
+  private val surfacePaint = Paint().apply { color = MediaColors.SURFACE }
 
   private var bitmap: Bitmap? = null
   private var shownAt = 0L
@@ -175,7 +176,7 @@ internal class ThumbView(context: Context) : View(context) {
   }
 
   private fun drawFile(canvas: Canvas) {
-    canvas.drawColor(MediaColors.SURFACE)
+    canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), surfacePaint)
     if (isCompact) {
       val size = COMPACT_FILE_GLYPH * density
       return Glyphs.FILE.draw(canvas, (width - size) / 2, (height - size) / 2, size, textPaint)
