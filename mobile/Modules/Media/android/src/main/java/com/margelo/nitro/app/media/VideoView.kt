@@ -25,7 +25,7 @@ internal class VideoView(context: Context) : ViewGroup(context), Player.Listener
       if (isAttachedToWindow) play()
     }
 
-  private val texture = TextureView(context)
+  private val texture = TextureView(context).apply { tag = NO_CAPTURE }
   private var player: ExoPlayer? = null
   private var ratio = 0f
 

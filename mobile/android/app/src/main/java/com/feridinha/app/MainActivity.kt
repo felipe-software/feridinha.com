@@ -12,6 +12,8 @@ class MainActivity : NitroActivity() {
     Launches.receiveFirst(this, savedInstanceState)
     super.onCreate(savedInstanceState)
     useLightSystemBarIcons()
+    keepViewsLaidOut()
+    trackFrames()
     ShareShortcut.publish(applicationContext)
   }
 

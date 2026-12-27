@@ -13,6 +13,7 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.SystemClock
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import com.margelo.nitro.app.controls.TextFamily
 import com.margelo.nitro.app.controls.TextFonts
@@ -87,7 +88,6 @@ internal class ThumbView(context: Context) : View(context) {
   }
 
   private fun reload() {
-    contentDescription = file?.label
     bitmap = null
     isEmpty = false
     invalidate()
@@ -147,6 +147,13 @@ internal class ThumbView(context: Context) : View(context) {
   }
 
   override fun hasOverlappingRendering() = false
+
+  override fun getContentDescription(): CharSequence = NO_CAPTURE
+
+  override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+    super.onInitializeAccessibilityNodeInfo(info)
+    info.contentDescription = file?.label
+  }
 
   override fun getAccessibilityClassName(): CharSequence = Button::class.java.name
 
