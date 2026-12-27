@@ -23,6 +23,7 @@ private const val ROUNDING_SLACK = 1
 internal class StyledTextView(context: Context) : View(context) {
   val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG)
   var isHeader = false
+  var isPrivate = false
 
   private val density get() = resources.displayMetrics.density
   private var content: CharSequence = ""
@@ -104,10 +105,13 @@ internal class StyledTextView(context: Context) : View(context) {
     canvas.restore()
   }
 
+  override fun getContentDescription(): CharSequence? = if (isPrivate) NO_CAPTURE else super.getContentDescription()
+
   override fun getAccessibilityClassName(): CharSequence = TextView::class.java.name
 
   override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
     super.onInitializeAccessibilityNodeInfo(info)
+    if (isPrivate) info.contentDescription = null
     info.text = style.text
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) info.isHeading = isHeader
   }

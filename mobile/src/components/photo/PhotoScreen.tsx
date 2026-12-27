@@ -2,6 +2,7 @@ import { Device } from "app-device"
 import { PhotoPager, PhotoStrip } from "app-media"
 import { useSafeAreaInsets, View } from "nitro-ui-renderer"
 import { useState } from "react"
+import { useScreen } from "@/analytics/useScreen"
 import DeleteSheet from "@/components/photo/DeleteSheet"
 import DetailsSheet from "@/components/photo/DetailsSheet"
 import PhotoActions from "@/components/photo/PhotoActions"
@@ -27,6 +28,7 @@ const PhotoScreen = ({ photo }: { photo: OpenPhoto }) => {
     const close = () => deck.close()
     const closeSheet = () => setSheet(undefined)
 
+    useScreen("Photo")
     useBack(close)
 
     const deleteShown = async () => {
@@ -34,7 +36,8 @@ const PhotoScreen = ({ photo }: { photo: OpenPhoto }) => {
         try {
             await deleteUpload(upload)
             remove(upload.name)
-        } catch {
+        } catch (error) {
+            reportError(error)
             Device.showToast(messages.deleteError)
         } finally {
             setIsDeleting(false)

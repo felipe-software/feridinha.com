@@ -12,6 +12,7 @@ export declare class Touchable extends View {
     rippleColor?: number
     blocksTouches: boolean
     isDisabled: boolean
+    isPrivate: boolean
     label?: string
     role?: TouchableRole
 }

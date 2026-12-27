@@ -1,7 +1,9 @@
 import { Application, renderRoot, ViewController, Window } from "nitro-ui-renderer"
 import App from "@/App"
+import { reportRejections } from "@/errors/reportRejections"
 import { startLaunches } from "@/launch/launch"
 
+reportRejections()
 startLaunches()
 
 Application.registerRoot((scene) => {

@@ -84,6 +84,8 @@ class HybridStyledText private constructor(private val view: StyledTextView, ove
       view.accessibilityLiveRegion = if (value) View.ACCESSIBILITY_LIVE_REGION_POLITE else View.ACCESSIBILITY_LIVE_REGION_NONE
     }
 
+  override var isPrivate by view::isPrivate
+
   override var role = TextRole.TEXT
     set(value) {
       field = value

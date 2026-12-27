@@ -1,0 +1,7 @@
+{
+    "environment": "bare",
+    "cxxNamespace": ["app", "analytics"],
+    "apple": { "moduleName": "Analytics" },
+    "android": { "namespace": ["app", "analytics"], "cxxLibName": "Analytics" },
+    "ignorePaths": ["**/node_modules"]
+}

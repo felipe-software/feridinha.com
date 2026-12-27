@@ -5,6 +5,7 @@ import android.content.Context
 import android.view.Gravity
 import android.view.TextureView
 import android.widget.FrameLayout
+import com.margelo.nitro.app.controls.NO_CAPTURE
 import kotlin.math.roundToInt
 
 @SuppressLint("ViewConstructor")
@@ -18,6 +19,7 @@ internal class PhotoPageView(context: Context, private val pager: PhotoPagerView
   private var label: FileLabelView? = null
 
   init {
+    tag = NO_CAPTURE
     addView(image, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
   }
 

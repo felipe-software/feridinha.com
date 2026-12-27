@@ -90,8 +90,9 @@ const loadHistory = async (token: string) => {
         update({ hasError: false, refreshes: store.get().refreshes + 1 })
     } catch (error) {
         if (token !== getToken()) return
-        if (error instanceof SessionOverError) endSession()
-        else update({ hasError: true })
+        if (error instanceof SessionOverError) return endSession()
+        reportError(error)
+        update({ hasError: true })
     }
 }
 
@@ -127,5 +128,6 @@ export const removeUpload = (name: string) => {
 export const getHistory = () => store.get().history
 
 export const useHistory = store.useState
+export const useUserId = () => store.useSelected(({ history }) => history?.user.id)
 export const useIsLoggedIn = () => store.useSelected(({ isLoggedIn }) => isLoggedIn)
 export const useRefreshes = () => store.useSelected(({ refreshes }) => refreshes)

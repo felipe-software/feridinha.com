@@ -60,7 +60,7 @@ const AlbumFolder = ({ album: { name, uploads }, onPress }: Props) => {
                 }}
                 style={{ background: colors.surface, cornerRadius: 12 }}
             >
-                <StyledText role="hidden" text={title} fontSize={13} maxScale={1.2} lines={1} />
+                <StyledText role="hidden" text={title} fontSize={13} maxScale={1.2} lines={1} isPrivate />
                 <StyledText
                     role="hidden"
                     text={`${uploads.length}`}
@@ -72,6 +72,7 @@ const AlbumFolder = ({ album: { name, uploads }, onPress }: Props) => {
             </View>
             <Touchable
                 role="button"
+                isPrivate
                 label={`${title}, ${uploads.length}`}
                 ripple={colors.ripple}
                 onPress={onPress}

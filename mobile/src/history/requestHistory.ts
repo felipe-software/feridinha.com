@@ -7,6 +7,7 @@ type HistoryResponse =
     | {
           success: true
           data: {
+              id: string
               name: string
               profileImage: string
               uploads: (Upload & Deletable)[]
@@ -29,9 +30,9 @@ export const parseHistory = (response: string): History => {
     const body: HistoryResponse = JSON.parse(response)
     if (!body.success) throw new Error("The history request failed")
 
-    const { name, profileImage, uploads, albums } = body.data
+    const { id: userId, name, profileImage, uploads, albums } = body.data
     return {
-        user: { name, profileImage },
+        user: { id: userId, name, profileImage },
         uploads: uploads.filter(isKept).map(({ name, mimeType, size, createdAt, albumId, deleteCode }) => ({
             name,
             mimeType,

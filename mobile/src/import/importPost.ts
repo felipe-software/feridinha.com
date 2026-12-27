@@ -24,7 +24,8 @@ const requestUpload = (link: string, token?: string) =>
     })
 
 const connect = <T>(request: Promise<T>) =>
-    request.catch(() => {
+    request.catch((error) => {
+        reportError(error)
         throw new ImportError(messages.noConnection)
     })
 

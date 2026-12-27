@@ -1,6 +1,7 @@
 import { StyledText } from "app-controls"
 import { View } from "nitro-ui-renderer"
 import { useState } from "react"
+import { useScreen } from "@/analytics/useScreen"
 import Avatar from "@/components/gallery/Avatar"
 import DeleteAccountForm from "@/components/gallery/DeleteAccountForm"
 import ContentSheet from "@/components/sheet/ContentSheet"
@@ -15,6 +16,8 @@ type Props = { user?: History["user"]; onClosed: () => void }
 
 const AccountSheet = ({ user, onClosed }: Props) => {
     const [isDeleting, setIsDeleting] = useState(false)
+
+    useScreen(isDeleting ? "Delete account" : "Account")
 
     return (
         <ContentSheet onClosed={onClosed}>
@@ -31,6 +34,7 @@ const AccountSheet = ({ user, onClosed }: Props) => {
                                 fontSize={22}
                                 maxScale={1.3}
                                 lines={1}
+                                isPrivate
                                 layout={{ flex: 1 }}
                             />
                         </View>

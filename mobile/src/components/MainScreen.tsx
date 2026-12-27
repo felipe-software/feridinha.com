@@ -1,3 +1,4 @@
+import { useAnalyticsUser } from "@/analytics/useAnalyticsUser"
 import { useLoginRequest } from "@/auth/loginRequest"
 import HomeScreen from "@/components/HomeScreen"
 import OnboardingScreen from "@/components/onboarding/OnboardingScreen"
@@ -10,6 +11,7 @@ const MainScreen = () => {
     const savedStep = useOnboardingStep()
     const step = link ? "login" : savedStep
 
+    useAnalyticsUser()
     useResume(() => {
         syncHistory()
         receivePractice()

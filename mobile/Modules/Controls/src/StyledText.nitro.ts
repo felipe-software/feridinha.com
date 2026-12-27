@@ -25,6 +25,7 @@ export declare class StyledText extends View {
     isCentered: boolean
     isBalanced: boolean
     isLive: boolean
+    isPrivate: boolean
     shadowColor?: number
     role: TextRole
 }

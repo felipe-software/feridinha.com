@@ -1,6 +1,7 @@
 import { StyledText } from "app-controls"
 import { useSafeAreaInsets, View } from "nitro-ui-renderer"
 import { useMemo } from "react"
+import { useScreen } from "@/analytics/useScreen"
 import HistoryGrid from "@/components/gallery/HistoryGrid"
 import GlyphButton from "@/components/ui/GlyphButton"
 import { getAlbumItems, getCellSize } from "@/history/gridRows"
@@ -18,6 +19,7 @@ const AlbumScreen = ({ album: { id, name, uploads }, onClose }: Props) => {
     const { width } = useWindowSize()
     const items = useMemo(() => getAlbumItems(uploads, getCellSize(width)), [uploads, width])
 
+    useScreen("Album")
     useBack(onClose)
 
     return (
@@ -41,6 +43,7 @@ const AlbumScreen = ({ album: { id, name, uploads }, onClose }: Props) => {
                     lineHeight={28}
                     maxScale={1.3}
                     lines={1}
+                    isPrivate
                     layout={{ flex: 1 }}
                 />
                 <StyledText
