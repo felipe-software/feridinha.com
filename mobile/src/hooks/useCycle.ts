@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react"
 
-export const useCycle = <Step extends { duration: number }>(steps: readonly Step[]) => {
-    const [index, setIndex] = useState(0)
-    const step = steps[index]!
-    const stepCount = steps.length
+export const useCycle = <Step extends { duration: number }>(steps: readonly Step[], headStart = 0) => {
+    const [turn, setTurn] = useState(0)
+    const step = steps[turn % steps.length]!
+    const duration = turn === 0 ? step.duration + headStart : step.duration
 
     useEffect(() => {
-        const timeout = setTimeout(() => setIndex((index + 1) % stepCount), step.duration)
+        const timeout = setTimeout(() => setTurn(turn + 1), duration)
         return () => clearTimeout(timeout)
-    }, [index, step.duration, stepCount])
+    }, [duration, turn])
 
-    return step
+    return [step, turn] as const
 }

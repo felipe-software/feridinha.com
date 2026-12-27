@@ -11,7 +11,7 @@ export type TitleLine = { text: string; size: number }
 
 const widths = new Map<string, number>()
 
-const getWidth = (text: string) => {
+export const getTitleWidth = (text: string) => {
     const known = widths.get(text)
     if (known) return known
     const width = StyledTextView.measureEms(text, "inter", TITLE_WEIGHT) + TITLE_TRACKING * (text.length - 1)
@@ -29,12 +29,12 @@ const getLineBreaks = (words: string[]): string[][] =>
 const hasLonelyWord = (lines: string[]) =>
     lines.length > 1 && lines.some((line) => LONELY_WORDS.has(line.toLowerCase()))
 
-const fitLines = (lines: string[], width: number, height: number) => {
-    const fullSizes = lines.map((line) => Math.min(MAX_SIZE, width / getWidth(line)))
+export const fitLines = (lines: string[], width: number, height: number) => {
+    const fullSizes = lines.map((line) => Math.min(MAX_SIZE, width / getTitleWidth(line)))
     const fullHeight = fullSizes.reduce((sum, size) => sum + size * LINE_HEIGHT, 0)
     const shrink = Math.min(1, height / fullHeight)
     const fitted = lines.map((text, i): TitleLine => ({ text, size: fullSizes[i]! * shrink }))
-    const inkArea = fitted.reduce((sum, { text, size }) => sum + getWidth(text) * size ** 2, 0)
+    const inkArea = fitted.reduce((sum, { text, size }) => sum + getTitleWidth(text) * size ** 2, 0)
     const balance = Math.min(1, (BALANCE * Math.min(...fullSizes)) / Math.max(...fullSizes))
     return { lines: fitted, score: inkArea * balance }
 }

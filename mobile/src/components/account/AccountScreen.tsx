@@ -44,7 +44,7 @@ const AccountScreen = ({ onDelete }: { onDelete: () => void }) => {
                     <ActionButton isPrimary icon={loginIcon} label={messages.login} onPress={() => goToStep("login")} />
                 )}
                 <MenuCard>
-                    <MenuItem icon={helpIcon} label={messages.howToUse} onPress={() => goToStep("button")} />
+                    <MenuItem icon={helpIcon} label={messages.howToUse} onPress={() => goToStep("intro")} />
                 </MenuCard>
                 {isLoggedIn && (
                     <MenuCard>
