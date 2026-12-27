@@ -118,6 +118,22 @@ export const IdentityCard = styled(BaseBox)`
         }
     }
 
+    @media (width > 1200px) {
+        max-height: calc(100dvh - 2rem);
+        flex-wrap: nowrap;
+        overflow-x: hidden;
+        overflow-y: auto;
+        scrollbar-gutter: stable;
+
+        > * {
+            flex-shrink: 0;
+        }
+
+        @supports selector(::-webkit-scrollbar) {
+            padding-right: calc(1rem - 8px);
+        }
+    }
+
     @media (max-width: 1200px) {
         & {
             width: 100%;
