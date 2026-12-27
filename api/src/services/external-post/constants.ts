@@ -16,6 +16,9 @@ export const PROXY_DOMAINS = {
     twitter: "https://vxtwitter.com",
 } as const;
 
+export const TIKWM_API_URL = "https://www.tikwm.com/api/";
+export const TIKTOK_HEVC_PROXY = "https://hq.tnktok.com";
+
 export const INSTAGRAM_PROXIES = [
     { domain: "https://www.oginstagram.com", labelsImagesCorrectly: true },
     { domain: "https://www.zzinstagram.com", labelsImagesCorrectly: false },
