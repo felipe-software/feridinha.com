@@ -72,6 +72,12 @@ const rateLimit = {
         ...headers,
         message: rateLimitMessage,
     }),
+    highlight: expressRateLimit({
+        windowMs: 1 * 60 * 1000,
+        max: forcedRateLimit ?? 20,
+        ...headers,
+        message: rateLimitMessage,
+    }),
     album: expressRateLimit({
         windowMs: 1 * 60 * 1000,
         max: forcedRateLimit ?? 120,

@@ -1,20 +1,21 @@
+import { useSafeAreaInsets, View } from "nitro-ui-renderer"
 import type { ReactNode } from "react"
-import { View } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { BOTTOM_PADDING, HEADER_HEIGHT, ONBOARDING_PADDING } from "@/onboarding/layout"
 
-type Props = { hasHeader?: boolean; className?: string; children: ReactNode }
+type Props = { hasHeader?: boolean; background?: string; children: ReactNode }
 
-const StepLayout = ({ hasHeader, className = "", children }: Props) => {
+const StepLayout = ({ hasHeader, background, children }: Props) => {
     const { top, bottom } = useSafeAreaInsets()
     return (
         <View
-            className={`flex-1 gap-7 ${className}`}
-            style={{
+            layout={{
+                flex: 1,
+                gap: 28,
                 paddingTop: hasHeader ? top + HEADER_HEIGHT : 0,
-                paddingBottom: bottom + BOTTOM_PADDING,
                 paddingHorizontal: ONBOARDING_PADDING,
+                paddingBottom: bottom + BOTTOM_PADDING,
             }}
+            style={{ background }}
         >
             {children}
         </View>

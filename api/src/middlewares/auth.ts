@@ -5,13 +5,17 @@ import asyncHandler from "@/utils/asyncHandler";
 import { AUTHENTICATED_USER_INCLUDE } from "@/models/userModel";
 
 const authMiddleware =
-    (options: { strict: boolean }): RequestHandler =>
+    (options: { strict: boolean; sessionOnly?: boolean }): RequestHandler =>
     asyncHandler(async (req, res, next) => {
         const authorizationHeader = req.headers.authorization?.trim();
         const apiKeyString = req.headers["token"]?.toString();
 
         if (authorizationHeader && apiKeyString) {
             return res.status(400).error(req.t("auth.multipleCredentials"), "multiple_credentials");
+        }
+
+        if (apiKeyString && options.sessionOnly) {
+            return res.status(403).error(req.t("auth.sessionRequired"), "session_required");
         }
 
         if (!authorizationHeader && !apiKeyString) {

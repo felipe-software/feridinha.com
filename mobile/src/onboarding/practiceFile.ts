@@ -1,4 +1,4 @@
-import type { ImportedFile } from "@/import/importPost"
+import type { ImportedFile } from "@/import/types"
 
 export const PRACTICE_FILE: ImportedFile = {
     url: "https://c.feridinha.com/FaDIT.mp4",

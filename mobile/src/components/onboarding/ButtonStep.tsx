@@ -1,42 +1,46 @@
-import { useWindowDimensions, View } from "react-native"
+import { View } from "nitro-ui-renderer"
 import GiantGlyph from "@/components/onboarding/GiantGlyph"
 import GrowingTitle from "@/components/onboarding/GrowingTitle"
 import NetworkName from "@/components/onboarding/NetworkName"
 import OnboardingButton from "@/components/onboarding/OnboardingButton"
 import StepLayout from "@/components/onboarding/StepLayout"
-import { useArea } from "@/hooks/useArea"
 import { useCycle } from "@/hooks/useCycle"
+import { useFrame } from "@/hooks/useFrame"
+import { useWindowSize } from "@/hooks/useWindowSize"
 import { messages } from "@/i18n"
-import { glyphs } from "@/icons/glyphs"
+import instagramShareIcon from "@/icons/instagram-share.svg"
+import instagramIcon from "@/icons/instagram.svg"
+import redditShareIcon from "@/icons/reddit-share.svg"
+import redditIcon from "@/icons/reddit.svg"
+import tiktokShareIcon from "@/icons/tiktok-share.svg"
+import tiktokIcon from "@/icons/tiktok.svg"
+import xShareIcon from "@/icons/x-share.svg"
+import xIcon from "@/icons/x.svg"
 import { goToStep } from "@/onboarding/step"
 
 const MAX_GLYPH_SIZE = 270
 const TITLE_SHARE = 0.44
 
 const NETWORKS = [
-    { name: "Instagram", logo: glyphs.instagram, button: glyphs.instagramShare, duration: 1500 },
-    { name: "TikTok", logo: glyphs.tiktok, button: glyphs.tiktokShare, duration: 1500 },
-    { name: "X", logo: glyphs.x, button: glyphs.xShare, duration: 1500 },
-    { name: "Reddit", logo: glyphs.reddit, button: glyphs.redditShare, duration: 1500 },
+    { name: "Instagram", logo: instagramIcon, button: instagramShareIcon, duration: 1500 },
+    { name: "TikTok", logo: tiktokIcon, button: tiktokShareIcon, duration: 1500 },
+    { name: "X", logo: xIcon, button: xShareIcon, duration: 1500 },
+    { name: "Reddit", logo: redditIcon, button: redditShareIcon, duration: 1500 },
 ]
 
 const ButtonStep = () => {
-    const { height } = useWindowDimensions()
+    const { height } = useWindowSize()
     const current = useCycle(NETWORKS)
-    const [stage, onStageLayout] = useArea()
+    const [stage, stageRef] = useFrame()
     return (
         <>
             <StepLayout hasHeader>
-                <View
-                    importantForAccessibility="no-hide-descendants"
-                    onLayout={onStageLayout}
-                    className="flex-1 items-center justify-center"
-                >
+                <View ref={stageRef} layout={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
                     {stage &&
                         NETWORKS.map(({ name, button }) => (
                             <GiantGlyph
                                 key={name}
-                                shape={button}
+                                icon={button}
                                 size={Math.min(MAX_GLYPH_SIZE, stage.height)}
                                 isShown={name === current.name}
                             />

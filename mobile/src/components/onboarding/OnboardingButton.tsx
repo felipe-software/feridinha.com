@@ -1,19 +1,40 @@
-import { Pressable, Text } from "react-native"
-import { colors } from "@/theme"
+import { Loader, StyledText, Touchable } from "app-controls"
+import { colors } from "@/theme/colors"
 
-type Props = { label: string; onPress: () => void }
+const HEIGHT = 58
+const LOADER_SIZE = 22
+const TONES = {
+    light: { background: colors.foreground, label: colors.baseDark },
+    purple: { background: colors.purple, label: colors.foreground },
+    quiet: { background: colors.surface, label: colors.foreground },
+}
 
-const OnboardingButton = ({ label, onPress }: Props) => (
-    <Pressable
-        accessibilityRole="button"
-        android_ripple={{ color: colors.listTile, foreground: true }}
+type Props = { label: string; tone?: keyof typeof TONES; isPending?: boolean; onPress: () => void }
+
+const OnboardingButton = ({ label, tone = "light", isPending = false, onPress }: Props) => (
+    <Touchable
+        role="button"
+        label={label}
+        isDisabled={isPending}
+        ripple={colors.listTile}
         onPress={onPress}
-        className="h-14.5 items-center justify-center overflow-hidden rounded-full bg-foreground px-6"
+        layout={{ height: HEIGHT, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 }}
+        style={{ background: TONES[tone].background, cornerRadius: HEIGHT / 2 }}
     >
-        <Text maxFontSizeMultiplier={1.3} className="font-sans text-[17px] font-bold text-base-dark">
-            {label}
-        </Text>
-    </Pressable>
+        {isPending ? (
+            <Loader color={TONES[tone].label} layout={{ width: LOADER_SIZE, height: LOADER_SIZE }} />
+        ) : (
+            <StyledText
+                role="hidden"
+                text={label}
+                color={TONES[tone].label}
+                weight={700}
+                fontSize={17}
+                maxScale={1.3}
+                lines={1}
+            />
+        )}
+    </Touchable>
 )
 
 export default OnboardingButton

@@ -145,6 +145,11 @@ const unlinkOAuthAccount = async (
     return response.data
 }
 
+const deleteAccount = async (): Promise<ApiResponse<null>> => {
+    const response = await axiosClient.delete("/account")
+    return response.data
+}
+
 const fetchApiKeys = async (): Promise<ApiResponse<ApiKey[]>> => {
     const response = await axiosClient.get("/api-key/list")
 
@@ -165,6 +170,14 @@ const deleteApiKey = async (id: string): Promise<ApiResponse<null>> => {
 
 const deleteUpload = async (id: string): Promise<ApiResponse<Upload>> => {
     const response = await axiosClient.delete(`/upload/${id}`)
+
+    return response.data
+}
+
+export type HighlightSuggestionInput = { name: string; credit: string } | { name: string; isNameHidden: boolean }
+
+const suggestHighlight = async (params: HighlightSuggestionInput): Promise<ApiResponse<null>> => {
+    const response = await axiosClient.post("/highlight/suggest", params)
 
     return response.data
 }
@@ -302,10 +315,12 @@ const apiService = {
     completeOAuthMerge,
     setPrimaryOAuthAccount,
     unlinkOAuthAccount,
+    deleteAccount,
     fetchApiKeys,
     createApiKey,
     deleteApiKey,
     deleteUpload,
+    suggestHighlight,
     createReview,
     createAlbum,
     fetchAlbum,

@@ -3,14 +3,23 @@ import logger from "@/config/logger";
 import { ExternalServiceError, getUpstreamStatus } from "@/utils/httpErrors";
 import { OAuthProvider } from "@prisma/client";
 import axios from "axios";
+import crypto from "crypto";
+import jwt from "jsonwebtoken";
 import { z } from "zod";
-import type { OAuthProviderAdapter } from "./types";
+import type { OAuthProfile, OAuthProviderAdapter } from "./types";
 
 interface GoogleOAuthConfig {
     clientId: string;
     clientSecret: string;
     redirectUri: string;
+    isAppLoginEnabled?: boolean;
 }
+
+const ID_TOKEN_ISSUERS: [string, string] = ["https://accounts.google.com", "accounts.google.com"];
+
+const signingKeysSchema = z.object({
+    keys: z.array(z.looseObject({ kid: z.string(), kty: z.string() })),
+});
 
 const tokenSchema = z.object({
     access_token: z.string().min(1),
@@ -24,10 +33,46 @@ const profileSchema = z.object({
 
 const fallbackImage = () => new URL("/icon.png", env.CLIENT_URL).toString();
 
+const toProfile = (data: unknown): OAuthProfile => {
+    const { sub, name, picture } = profileSchema.parse(data);
+    return {
+        providerAccountId: sub,
+        displayName: name ?? "Google User",
+        profileImage: picture ?? fallbackImage(),
+        color: "#ffffff",
+    };
+};
+
+const fetchSigningKey = async (idToken: string) => {
+    const response = await axios.get("https://www.googleapis.com/oauth2/v3/certs");
+    const { keys } = signingKeysSchema.parse(response.data);
+    const keyId = jwt.decode(idToken, { complete: true })?.header.kid;
+    const key = keys.find(({ kid }) => kid === keyId);
+    if (!key) throw new Error("Unknown Google signing key");
+    return crypto.createPublicKey({ key, format: "jwk" });
+};
+
+const fetchProfileFromIdToken = async (clientId: string, idToken: string, verifier: string) => {
+    try {
+        const claims = jwt.verify(idToken, await fetchSigningKey(idToken), {
+            algorithms: ["RS256"],
+            audience: clientId,
+            issuer: ID_TOKEN_ISSUERS,
+            nonce: crypto.createHash("sha256").update(verifier).digest("hex"),
+        });
+        return toProfile(claims);
+    } catch (error) {
+        const upstreamStatus = error instanceof jwt.JsonWebTokenError ? 400 : getUpstreamStatus(error);
+        logger.error({ service: "google", operation: "verify_id_token", upstreamStatus }, "Google request failed");
+        throw new ExternalServiceError("google_auth_failed", upstreamStatus);
+    }
+};
+
 const createGoogleOAuthProvider = ({
     clientId,
     clientSecret,
     redirectUri,
+    isAppLoginEnabled,
 }: GoogleOAuthConfig): OAuthProviderAdapter => ({
     provider: OAuthProvider.GOOGLE,
     redirectUri,
@@ -76,19 +121,20 @@ const createGoogleOAuthProvider = ({
             const response = await axios.get("https://openidconnect.googleapis.com/v1/userinfo", {
                 headers: { Authorization: `Bearer ${accessToken}` },
             });
-            const data = profileSchema.parse(response.data);
-            return {
-                providerAccountId: data.sub,
-                displayName: data.name ?? "Google User",
-                profileImage: data.picture ?? fallbackImage(),
-                color: "#ffffff",
-            };
+            return toProfile(response.data);
         } catch (error) {
             const upstreamStatus = getUpstreamStatus(error);
             logger.error({ service: "google", operation: "fetch_profile", upstreamStatus }, "Google request failed");
             throw new ExternalServiceError("google_profile_failed", upstreamStatus);
         }
     },
+
+    native: isAppLoginEnabled
+        ? {
+              options: { clientId },
+              fetchProfile: (idToken, verifier) => fetchProfileFromIdToken(clientId, idToken, verifier),
+          }
+        : undefined,
 });
 
 export default createGoogleOAuthProvider;

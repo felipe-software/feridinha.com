@@ -1,7 +1,9 @@
 "use client"
 
+import SuggestHighlight from "@/components/DailyHighlight/SuggestHighlight"
 import { Button } from "@/components/Button"
 import { FilePreview } from "@/components/FilePreview"
+import { getFileType } from "@/components/FilePreviewGrid"
 import Tooltip, { TooltipImage } from "@/components/Tooltip"
 import { UploadItem } from "@/components/landing/UploadBox/ResultPage"
 import { formatFileSize } from "@/utils"
@@ -195,6 +197,14 @@ export const ResultItem = ({
 
                     {upload.response?.success && (
                         <div className="buttons-row">
+                            {["image", "video"].includes(getFileType(upload.response.mimeType)) && (
+                                <SuggestHighlight
+                                    file={{
+                                        name: upload.response.filename.split("/").at(-1)!,
+                                        mimeType: upload.response.mimeType,
+                                    }}
+                                />
+                            )}
                             <Tooltip content={t("copyLink")}>
                                 <div>
                                     <Button
