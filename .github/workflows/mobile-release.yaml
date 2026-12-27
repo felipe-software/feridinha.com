@@ -14,7 +14,7 @@ on:
           - major
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: mobile-release
@@ -24,7 +24,12 @@ jobs:
   release:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+
+    permissions:
+      contents: write
+
+    outputs:
+      version: ${{ steps.version.outputs.version }}
 
     defaults:
       run:
@@ -36,20 +41,17 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Bun
-        uses: oven-sh/setup-bun@v2
-
-      - name: Set the next version
+      - name: Pick the next version
+        id: version
         env:
           BUMP: ${{ inputs.bump }}
         run: |
           set -euo pipefail
 
-          gradle_file=android/app/build.gradle
           last_tag=$(git for-each-ref --count=1 --sort=-version:refname --format='%(refname:short)' 'refs/tags/mobile-v*')
           current=${last_tag#mobile-v}
           if [ -z "$current" ]; then
-            current=$(sed -nE 's/^ *versionName "(.*)"$/\1/p' "$gradle_file")
+            current=$(sed -nE 's/^ *versionName "(.*)"$/\1/p' android/app/build.gradle)
           fi
 
           IFS=. read -r major minor patch <<< "$current"
@@ -59,24 +61,44 @@ jobs:
             patch) version="$major.$minor.$((patch + 1))" ;;
           esac
 
-          sed -i -E "s/versionName \".*\"/versionName \"$version\"/" "$gradle_file"
-          grep -qF "versionName \"$version\"" "$gradle_file"
-
           git log --no-merges --format='- %s (%h)' "${last_tag:+$last_tag..}HEAD" -- . ../extension/utils > "$RUNNER_TEMP/notes.md"
 
-          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Version **$version** (was $current)" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Build and send to Google Play
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: bunx eas-cli@latest build --platform android --profile production --auto-submit --non-interactive
 
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           gh release create "mobile-v$VERSION" \
             --target "$GITHUB_SHA" \
             --title "App v$VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md"
+
+  build:
+    needs: release
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Set the app version
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          sed -i -E "s/versionName \".*\"/versionName \"$VERSION\"/" android/app/build.gradle
+          grep -F "versionName \"$VERSION\"" android/app/build.gradle
+
+      - name: Start the EAS build and Google Play upload
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: bunx eas-cli@latest build --platform android --profile production --auto-submit --no-wait --non-interactive
