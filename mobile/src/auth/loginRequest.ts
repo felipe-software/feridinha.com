@@ -1,18 +1,6 @@
-import { useSyncExternalStore } from "react"
+import { createStore } from "@/store/createStore"
 
-let pendingLink: string | undefined
-const listeners = new Set<() => void>()
+const pendingLink = createStore<string | undefined>(() => undefined)
 
-const subscribe = (listener: () => void) => {
-    listeners.add(listener)
-    return () => {
-        listeners.delete(listener)
-    }
-}
-
-export const requestLogin = (link?: string) => {
-    pendingLink = link
-    listeners.forEach((listener) => listener())
-}
-
-export const useLoginRequest = () => useSyncExternalStore(subscribe, () => pendingLink)
+export const requestLogin = (link?: string) => pendingLink.set(link)
+export const useLoginRequest = pendingLink.useState

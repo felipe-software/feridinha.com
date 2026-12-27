@@ -5,7 +5,7 @@ export const SITE_URL = new URL("https://feridinha.com")
 export const SOCIAL_IMAGE_PATH = "/banner.png"
 
 export type SeoLocale = AppLocale
-export type PublicSeoPage = "home" | "faq" | "tutorial"
+export type PublicSeoPage = "home" | "faq" | "tutorial" | "deleteAccount"
 
 export type SeoPageConfig = {
     title: string
@@ -39,6 +39,11 @@ const PAGE_CONFIG: Record<SeoLocale, Record<PublicSeoPage, SeoPageConfig>> = {
             description: "Aprenda a configurar uploads no Chatterino, ShareX, DankChat e outros aplicativos.",
             pathname: "/tutorial",
         },
+        deleteAccount: {
+            title: "Excluir conta | Feridinha",
+            description: "Exclua sua conta do Feridinha e todos os dados ligados a ela.",
+            pathname: "/delete-account",
+        },
     },
     en: {
         home: {
@@ -56,6 +61,11 @@ const PAGE_CONFIG: Record<SeoLocale, Record<PublicSeoPage, SeoPageConfig>> = {
             description: "Learn how to configure file uploads for Chatterino, ShareX, DankChat and other apps.",
             pathname: "/en/tutorial",
         },
+        deleteAccount: {
+            title: "Delete Account | Feridinha",
+            description: "Delete your Feridinha account and all the data linked to it.",
+            pathname: "/en/delete-account",
+        },
     },
 }
 
@@ -63,6 +73,7 @@ const PAGE_PATHS: Record<PublicSeoPage, Record<SeoLocale, string>> = {
     home: { "pt-BR": "/", en: "/en" },
     faq: { "pt-BR": "/faq", en: "/en/faq" },
     tutorial: { "pt-BR": "/tutorial", en: "/en/tutorial" },
+    deleteAccount: { "pt-BR": "/delete-account", en: "/en/delete-account" },
 }
 
 const absoluteUrl = (pathname: string) => new URL(pathname, SITE_URL).toString()

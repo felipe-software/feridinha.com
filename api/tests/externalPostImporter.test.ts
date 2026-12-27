@@ -7,6 +7,7 @@ const OG = "https://www.oginstagram.com/p/VIDEO000001/";
 const UU = "https://www.uuinstagram.com/p/VIDEO000001/";
 const ZZ = "https://www.zzinstagram.com/p/VIDEO000001/";
 const VIDEO = "https://any-cdn.test/video";
+const BROKEN = "https://any-cdn.test/broken";
 const COVER = "https://any-cdn.test/cover";
 const MP4_HEADER = "\0\0\0\x20ftypisom";
 
@@ -17,7 +18,7 @@ const fakeFetcher = (pages: Record<string, string | SafeFetchError>, calls: stri
     (async (url: string, options: { hostPolicy: unknown }) => {
         expect(options.hostPolicy).toEqual({ mode: "public-only", blockedHosts: ["instagram.com"] });
         calls.push(url);
-        const media: Record<string, string> = { [VIDEO]: "video/mp4", [COVER]: "image/jpeg" };
+        const media: Record<string, string> = { [VIDEO]: "video/mp4", [BROKEN]: "video/mp4", [COVER]: "image/jpeg" };
         const page = pages[url] ?? (media[url] ? MP4_HEADER : new SafeFetchError("upstream_fetch_failed"));
         if (page instanceof SafeFetchError) throw page;
         return {
@@ -66,6 +67,22 @@ describe("importPost", () => {
     test("rejeita arquivo inválido servido como mp4", async () => {
         const pages = { [OG]: videoTag(VIDEO), [VIDEO]: "BBBBBBBBBBBBBBBBBBBB" };
         await expect(importLink(pages)).rejects.toThrow();
+    });
+
+    test.each([
+        [VIDEO, "www.tikwm.com"],
+        [BROKEN, "hq.tnktok.com"],
+    ])("troca de fonte quando o proxy do TikTok entrega um mp4 inválido: %s", async (tikwmVideo, expectedHost) => {
+        const link = "https://www.tiktok.com/@example.user/video/1234567890123456789";
+        const pages = {
+            [link.replace("www.tiktok", "www.tnktok")]: videoTag(BROKEN),
+            [BROKEN]: "BBBBBBBBBBBBBBBBBBBB",
+            [`https://www.tikwm.com/api/?url=${encodeURIComponent(link)}`]: JSON.stringify({ data: { play: tikwmVideo } }),
+            [link.replace("www.tiktok", "hq.tnktok")]: videoTag(VIDEO),
+        };
+
+        const { sourceHost } = await importPost(link, "tiktok", 1000, fakeFetcher(pages));
+        expect(sourceHost).toBe(expectedHost);
     });
 
     test("tenta uma versão menor e só então informa que o arquivo é grande demais", async () => {

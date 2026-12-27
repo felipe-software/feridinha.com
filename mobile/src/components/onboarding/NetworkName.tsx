@@ -1,23 +1,23 @@
-import { Text } from "react-native"
-import Animated, { FadeInDown } from "react-native-reanimated"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
-import Glyph from "@/components/Glyph"
-import type { GlyphShape } from "@/icons/glyphs"
+import { StyledText } from "app-controls"
+import { useSafeAreaInsets, View } from "nitro-ui-renderer"
+import type { ImageLoader } from "nitro-ui-renderer/hybrids"
+import Entrance from "@/components/onboarding/Entrance"
+import Icon from "@/components/ui/Icon"
 import { HEADER_HEIGHT, ONBOARDING_PADDING } from "@/onboarding/layout"
 
-const NetworkName = ({ name, logo }: { name: string; logo: GlyphShape }) => {
+type Props = { name: string; logo: ImageLoader }
+
+const NetworkName = ({ name, logo }: Props) => {
     const { top } = useSafeAreaInsets()
     return (
-        <Animated.View
-            entering={FadeInDown.duration(500)}
-            className="absolute flex-row items-center gap-2"
-            style={{ top, left: ONBOARDING_PADDING, height: HEADER_HEIGHT }}
-        >
-            <Glyph shape={logo} size={26} />
-            <Text maxFontSizeMultiplier={1.2} className="font-sans text-lg font-bold text-foreground">
-                {name}
-            </Text>
-        </Animated.View>
+        <View isUserInteractionEnabled={false} layout={{ position: "absolute", top, left: ONBOARDING_PADDING }}>
+            <Entrance>
+                <View layout={{ height: HEADER_HEIGHT, flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <Icon image={logo} size={26} />
+                    <StyledText text={name} weight={700} fontSize={18} lineHeight={28} maxScale={1.2} />
+                </View>
+            </Entrance>
+        </View>
     )
 }
 

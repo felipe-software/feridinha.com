@@ -1,20 +1,21 @@
+import { StyledText, Touchable } from "app-controls"
+import { Device } from "app-device"
+import { useSafeAreaInsets, View } from "nitro-ui-renderer"
 import { useState } from "react"
-import { Linking, Pressable, Text, useWindowDimensions, View } from "react-native"
-import { useReducedMotion } from "react-native-reanimated"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { requestLogin } from "@/auth/loginRequest"
 import { useLogin } from "@/auth/useLogin"
+import AccessCodeSheet from "@/components/onboarding/AccessCodeSheet"
 import AnonymousSheet from "@/components/onboarding/AnonymousSheet"
 import ClosingCircle from "@/components/onboarding/ClosingCircle"
 import GrowingTitle from "@/components/onboarding/GrowingTitle"
 import LoginLogo from "@/components/onboarding/LoginLogo"
 import ProviderButtons from "@/components/onboarding/ProviderButtons"
 import StepLayout from "@/components/onboarding/StepLayout"
-import { useArea } from "@/hooks/useArea"
+import { useFrame } from "@/hooks/useFrame"
+import { useWindowSize } from "@/hooks/useWindowSize"
 import { messages } from "@/i18n"
-import shareSheet from "@/native/shareSheet"
 import { finishLogin } from "@/onboarding/step"
-import { colors } from "@/theme"
+import { colors, fade } from "@/theme/colors"
 
 const MAX_LOGO_SIZE = 200
 const TITLE_SHARE = 0.26
@@ -22,36 +23,34 @@ const TITLE_DELAY = 350
 
 const LoginStep = ({ link }: { link?: string }) => {
     const { top } = useSafeAreaInsets()
-    const { height } = useWindowDimensions()
-    const isReduced = useReducedMotion()
-    const [stage, onStageLayout] = useArea()
-    const [isAnonymousSheetShown, setIsAnonymousSheetShown] = useState(false)
+    const { height } = useWindowSize()
+    const [stage, stageRef] = useFrame()
+    const [sheet, setSheet] = useState<"anonymous" | "code">()
+
     const leave = () => {
         finishLogin()
         requestLogin()
     }
-    const { pendingProvider, hasError, enter } = useLogin(() => {
-        if (link) shareSheet.openSheet(link)
+    const finish = () => {
+        if (link) Device.openSheet(link)
         leave()
-    })
-    const isStillPurple = !stage && !isReduced
+    }
+    const closeSheet = () => setSheet(undefined)
+    const { pendingProvider, hasError, enter } = useLogin(finish)
     const title = hasError ? messages.loginError : messages.onboardingLogin
 
     return (
-        <View className={`flex-1 overflow-hidden ${isStillPurple ? "bg-purple" : "bg-base-dark"}`}>
-            {stage && !isReduced && <ClosingCircle y={top + stage.y + stage.height / 2} />}
-            <View
-                importantForAccessibility={isAnonymousSheetShown ? "no-hide-descendants" : "auto"}
-                className="flex-1"
-                style={{ paddingTop: top }}
-            >
+        <View layout={{ flex: 1, overflow: "hidden" }} style={{ background: colors.baseDark }}>
+            {stage && !Device.isMotionReduced && <ClosingCircle y={top + stage.y + stage.height / 2} />}
+            <View layout={{ flex: 1, paddingTop: top }}>
                 <StepLayout>
-                    <View
-                        importantForAccessibility="no-hide-descendants"
-                        onLayout={onStageLayout}
-                        className="flex-1 items-center justify-center"
-                    >
-                        {stage && <LoginLogo size={Math.min(MAX_LOGO_SIZE, stage.height)} />}
+                    <View ref={stageRef} layout={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+                        {stage && (
+                            <LoginLogo
+                                size={Math.min(MAX_LOGO_SIZE, stage.height)}
+                                onLongPress={() => setSheet("code")}
+                            />
+                        )}
                     </View>
                     <GrowingTitle
                         key={title}
@@ -61,34 +60,48 @@ const LoginStep = ({ link }: { link?: string }) => {
                     />
                     <View>
                         <ProviderButtons pendingProvider={pendingProvider} onPick={enter} />
-                        <Pressable
-                            accessibilityRole="button"
-                            android_ripple={{ color: colors.surface, foreground: true }}
-                            disabled={!!pendingProvider}
-                            onPress={() => setIsAnonymousSheetShown(true)}
-                            className={`my-1.5 h-12 justify-center self-center overflow-hidden rounded-full px-5 ${pendingProvider ? "opacity-40" : ""}`}
+                        <Touchable
+                            role="button"
+                            label={messages.continueAnonymously}
+                            isDisabled={!!pendingProvider}
+                            ripple={colors.surface}
+                            onPress={() => setSheet("anonymous")}
+                            layout={{
+                                height: 48,
+                                alignSelf: "center",
+                                justifyContent: "center",
+                                marginVertical: 6,
+                                paddingHorizontal: 20,
+                            }}
+                            style={{ cornerRadius: 24, opacity: pendingProvider ? 0.4 : 1 }}
                         >
-                            <Text
-                                maxFontSizeMultiplier={1.3}
-                                className="font-sans text-[15px] font-semibold text-foreground"
-                            >
-                                {messages.continueAnonymously}
-                            </Text>
-                        </Pressable>
-                        <Text
-                            accessibilityRole="link"
-                            maxFontSizeMultiplier={1.3}
-                            onPress={() => Linking.openURL(messages.termsUrl)}
-                            className="text-center font-sans text-xs font-semibold text-foreground opacity-60"
+                            <StyledText
+                                role="hidden"
+                                text={messages.continueAnonymously}
+                                fontSize={15}
+                                maxScale={1.3}
+                            />
+                        </Touchable>
+                        <Touchable
+                            role="button"
+                            label={messages.loginAgreement}
+                            onPress={() => Device.openUrl(messages.termsUrl)}
                         >
-                            {messages.loginAgreement}
-                        </Text>
+                            <StyledText
+                                role="hidden"
+                                text={messages.loginAgreement}
+                                color={fade(colors.foreground, 0.6)}
+                                fontSize={12}
+                                lineHeight={16}
+                                maxScale={1.3}
+                                isCentered
+                            />
+                        </Touchable>
                     </View>
                 </StepLayout>
             </View>
-            {isAnonymousSheetShown && (
-                <AnonymousSheet onAccept={leave} onClosed={() => setIsAnonymousSheetShown(false)} />
-            )}
+            {sheet === "anonymous" && <AnonymousSheet onAccept={leave} onClosed={closeSheet} />}
+            {sheet === "code" && <AccessCodeSheet onLogin={finish} onClosed={closeSheet} />}
         </View>
     )
 }

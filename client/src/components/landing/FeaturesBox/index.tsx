@@ -1,5 +1,8 @@
 "use client"
+import DailyHighlight from "@/components/DailyHighlight"
+import ExtensionDemo from "@/components/landing/FeaturesBox/ExtensionDemo"
 import Tilt from "@/components/Tilt"
+import useDailyHighlights from "@/hooks/useDailyHighlights"
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 import cardStyles from "./features-box-cards.module.css"
@@ -16,6 +19,7 @@ let currentInterval: any = null
 const FeaturesBox = () => {
     const t = useTranslations("Landing")
     const [currentActive, setCurrentActive] = useState<TypeCard | null>("person-add")
+    const highlights = useDailyHighlights()
     const isMobile = useMediaQuery("(max-width: 830px)")
     const setCardActive = () => {
         if (!isActive) return
@@ -56,13 +60,7 @@ const FeaturesBox = () => {
             onMouseEnter={disableInterval}
             className={styles.wrapper}
         >
-            <div>
-                <h1 className="main-text no-select">
-                    {t.rich("heroTitle", {
-                        highlight: (chunks) => <span>{chunks}</span>,
-                    })}
-                </h1>
-            </div>
+            {highlights.length > 0 ? <DailyHighlight highlights={highlights} /> : <ExtensionDemo />}
             <div
                 className={`${cardStyles["card"]} ${cardStyles["card-person-add"]} ${
                     currentActive === "person-add" ? cardStyles["active"] : ""

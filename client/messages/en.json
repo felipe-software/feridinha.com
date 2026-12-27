@@ -61,7 +61,7 @@
     "invalidDeleteCode": "Invalid deletion code"
   },
   "Landing": {
-    "heroTitle": "The only upload service made for the rest of us.",
+    "heroTitle": "The only upload service made <f>f</f>or the rest of us.",
     "featureAccount": "Create an account to upload files up to 100MB",
     "featureUptime": "We deliver 99.99999999% yearly uptime on our servers",
     "featureApi": "Create API keys and use our services anywhere you want!",
@@ -175,6 +175,53 @@
     "autoDownload": "Download the file automatically",
     "autoOpen": "Open the link after uploading"
   },
+  "DailyHighlight": {
+    "days": "Highlight day",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "todayTitle": "Community highlight",
+    "yesterdayTitle": "Yesterday's highlight",
+    "sentBy": "Sent by {name}",
+    "sentByCommunity": "Sent by the community",
+    "manualSelection": "Picks are made by hand.",
+    "howItWorks": "How it works",
+    "upload": "Upload a file",
+    "uploadStep": "Upload something",
+    "uploadStepText": "It can be your own file or a link.",
+    "sendStep": "Send it to the highlight",
+    "sendStepText": "Tap the star when the upload finishes.",
+    "pickStep": "The best one of the day is picked",
+    "credit": "Your name or @",
+    "optional": "optional",
+    "hideName": "Don't send my name",
+    "offer": "Share this {type, select, video {video} other {image}} with the community",
+    "send": "Send",
+    "sendError": "Could not send it. Try again.",
+    "sent": "Got it. Now just keep an eye out",
+    "close": "Close",
+    "sendTitle": "Send to the highlight",
+    "sendText": "The best one of the day is picked and shows up like this on the home page:"
+  },
+  "ExtensionDemo": {
+    "install": "Install extension",
+    "installOn": "Install on {browser}",
+    "twitter": {
+      "author": "Turtles",
+      "handle": "@turtles",
+      "caption": "Brush time"
+    },
+    "instagram": {
+      "author": "ducklings"
+    },
+    "tiktok": {
+      "author": "@ducklings",
+      "caption": "Off to get the bread"
+    },
+    "reddit": {
+      "author": "r/music",
+      "caption": "Justice EXPLODES"
+    }
+  },
   "Reviews": {
     "sectionTitle": "Reviews",
     "writeReview": "Write a review",
@@ -207,6 +254,33 @@
     "title": "Delete file permanently",
     "button": "Delete",
     "description": "When deleting an image, it will be removed from your history and replaced by a"
+  },
+  "DeleteAccount": {
+    "title": "Delete your Feridinha account",
+    "description": "This covers the website and the app, and can't be undone.",
+    "immediate": "Right away",
+    "later": "Within 48 hours",
+    "items": {
+      "profile": "Name and picture",
+      "review": "Your review of the site",
+      "linkedAccounts": "Connected accounts",
+      "sessions": "Open sessions",
+      "apiKeys": "API keys",
+      "files": "Uploaded files",
+      "history": "Upload history",
+      "albums": "Albums"
+    },
+    "signedInAs": "You are signed in as {name}.",
+    "delete": "Delete my account",
+    "confirm": "I confirm that I want to permanently delete my account <strong>{name}</strong>.",
+    "confirmAction": "Confirm",
+    "cancel": "Cancel",
+    "signInHint": "Sign in to the account you want to delete.",
+    "signIn": "Sign in",
+    "help": "Can't sign in? Ask us to delete it by email at <email>tos@feridinha.com</email>.",
+    "success": "Account deleted",
+    "error": "Couldn't delete your account, try again",
+    "link": "Delete account"
   },
   "Mural": {
     "invalidTitle": "Title is too long (<120)",

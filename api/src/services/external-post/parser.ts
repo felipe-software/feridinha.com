@@ -61,6 +61,11 @@ export function parseTiktokHtml(html: string) {
     });
 }
 
+export function parseTikwmJson(json: string) {
+    const { data } = JSON.parse(json);
+    return tiktokParsedSchema.parse({ contentUrl: data?.play, title: data?.title, contentType: "VIDEO" });
+}
+
 export function parseRedditHtml(html: string) {
     const metaTags = parseMetaTags(html);
     const videoUrl = getMeta(metaTags, "og:video:secure_url") ?? getMeta(metaTags, "og:video") ?? getMeta(metaTags, "twitter:player:stream");

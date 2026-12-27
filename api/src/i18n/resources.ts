@@ -14,6 +14,7 @@ export const resources = {
                 invalidToken: "Token inválido",
                 invalidApiKey: "Chave de API inválida",
                 multipleCredentials: "Envie apenas uma credencial",
+                sessionRequired: "Entre na sua conta para fazer isso; uma chave de API não basta",
                 oauthStateInvalid: "Estado OAuth inválido ou expirado",
                 oauthCodeInvalid: "Código OAuth inválido",
                 oauthProviderInvalid: "Provedor de login inválido",
@@ -35,6 +36,11 @@ export const resources = {
                 oauthLastProvider: "Não é possível remover o último método de login",
                 oauthLinked: "Conta vinculada com sucesso",
                 oauthUnlinked: "Conta desvinculada com sucesso",
+                accessCodeInvalid: "Código de acesso inválido",
+            },
+            account: {
+                deleted: "Conta excluída com sucesso",
+                sessionRequired: "Entre na sua conta para excluí-la; uma chave de API não basta",
             },
             upload: {
                 processedUploadError: "Ocorreu um erro ao processar seu upload",
@@ -52,6 +58,11 @@ export const resources = {
                 extensionNotAllowed: "Extensão não permitida",
                 badRequest: "Requisição inválida",
                 maxFileSizeReached: "Esse arquivo é maior que {{mb}}MB"
+            },
+            highlight: {
+                suggested: "Enviado pro destaque",
+                uploadNotFound: "Arquivo não encontrado",
+                mediaOnly: "Só imagens e vídeos podem ir pro destaque",
             },
             album: {
                 forbiddenFilesOwner: "Você não é dono destes arquivos",
@@ -119,6 +130,7 @@ export const resources = {
                 invalidToken: "Invalid token",
                 invalidApiKey: "Invalid API key",
                 multipleCredentials: "Send only one credential",
+                sessionRequired: "Sign in to do this; an API key is not enough",
                 oauthStateInvalid: "Invalid or expired OAuth state",
                 oauthCodeInvalid: "Invalid OAuth code",
                 oauthProviderInvalid: "Invalid login provider",
@@ -140,6 +152,11 @@ export const resources = {
                 oauthLastProvider: "The last login method cannot be removed",
                 oauthLinked: "Account linked successfully",
                 oauthUnlinked: "Account unlinked successfully",
+                accessCodeInvalid: "Invalid access code",
+            },
+            account: {
+                deleted: "Account deleted successfully",
+                sessionRequired: "Sign in to delete your account; an API key is not enough",
             },
             upload: {
                 processedUploadError: "An error occurred while processing your upload",
@@ -157,6 +174,11 @@ export const resources = {
                 extensionNotAllowed: "File extension not allowed",
                 badRequest: "Bad request",
                 maxFileSizeReached: "This file is larger than {{mb}}MB"
+            },
+            highlight: {
+                suggested: "Sent to the highlight",
+                uploadNotFound: "File not found",
+                mediaOnly: "Only images and videos can be sent to the highlight",
             },
             album: {
                 forbiddenFilesOwner: "You do not own these files",
