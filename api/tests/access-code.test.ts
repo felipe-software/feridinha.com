@@ -52,7 +52,7 @@ describe("POST /login/app/code", () => {
 
     test("corpo sem código responde 422", async () => {
         expect((await enter({})).status).toBe(422);
-        expect((await enter({ code: "  " })).status).toBe(400);
+        expect((await enter({ code: "  " })).status).toBe(422);
     });
 });
 
