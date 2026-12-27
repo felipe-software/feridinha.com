@@ -89,12 +89,12 @@ describe("validação e nomes de upload", () => {
         expect(uploadUtils.filterUpload({ originalFilename: "bad.exe", fieldName: "file" })).toMatchObject({
             code: "extension_not_allowed",
         });
-        for (const originalFilename of ["BAD.EXE", "bad.jar", "bad.php", "bad.exe.", "bad.a\nb"]) {
+        for (const originalFilename of ["BAD.EXE", "bad.jar", "bad.php", "bad.exe.", "bad.a\nb", "bad.py", "bad.torrent", "README"]) {
             expect(uploadUtils.filterUpload({ originalFilename, fieldName: "file" })).toMatchObject({
                 code: "extension_not_allowed",
             });
         }
-        for (const originalFilename of ["ok.png", "ok.PNG", "ok.docx", "README"]) {
+        for (const originalFilename of ["ok.png", "ok.PNG", "ok.docx", "ok.xhtml"]) {
             expect(uploadUtils.filterUpload({ originalFilename, fieldName: "file" })).toBeNull();
         }
     });
@@ -148,8 +148,9 @@ describe("validação e nomes de upload", () => {
     test("stripMetadata considera sucesso e falha do exiftool como não bloqueantes", async () => {
         const successTool = { deleteAllTags: async () => ({}) };
         const failureTool = { deleteAllTags: async () => Promise.reject(new Error("exif failed")) };
-        expect(await uploadUtils.stripMetadata(path.join(workDir, "metadata-ok.jpg"), successTool as never)).toBe(true);
-        expect(await uploadUtils.stripMetadata(path.join(workDir, "metadata-fail.jpg"), failureTool as never)).toBe(true);
+        expect(await uploadUtils.stripMetadata(path.join(workDir, "metadata-ok"), "ok.JPG", successTool as never)).toBe(true);
+        expect(await uploadUtils.stripMetadata(path.join(workDir, "metadata-fail"), "fail.jpg", failureTool as never)).toBe(true);
+        expect(await uploadUtils.stripMetadata(path.join(workDir, "metadata-skip"), "skip.zip", successTool as never)).toBe(false);
     });
 });
 

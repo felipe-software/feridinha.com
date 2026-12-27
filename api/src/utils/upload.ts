@@ -4,6 +4,7 @@ import database from "@/services/database";
 import fileUtils from "@/utils/file";
 import { tryP } from "@/utils/promises";
 import { DefaultExiftoolArgs, DefaultExifToolOptions, ExifTool } from "exiftool-vendored";
+import mimetype from "mime-types";
 import path from "path";
 
 const exiftool = new ExifTool({
@@ -32,8 +33,10 @@ const filterUpload = ({
     }
 
     const extension = path.extname(originalFilename ?? "").toLowerCase();
-    const isExtensionValid = originalFilename && /^(\.[a-z0-9]+)?$/.test(extension);
-    const isExtensionAllowed = isExtensionValid && !constants.blacklistedExtensions.includes(extension);
+    const isExtensionValid = /^\.[a-z0-9]{1,5}$/.test(extension);
+    const isTypeKnown = Boolean(mimetype.lookup(extension));
+    const isExtensionBlocked = constants.blacklistedExtensions.includes(extension);
+    const isExtensionAllowed = isExtensionValid && isTypeKnown && !isExtensionBlocked;
     if (!isExtensionAllowed) {
         error = { code: "extension_not_allowed", message: "Extensão não permitida", statusCode: 415 };
         return error;
@@ -86,8 +89,12 @@ const generateAlbumName = async (): Promise<string> => {
 
 const stripMetadata = async (
     tempPath: string,
+    filename: string,
     tool: Pick<ExifTool, "deleteAllTags"> = exiftool,
 ) => {
+    const extension = path.extname(filename).toLowerCase();
+    if (!constants.metadataExtensions.includes(extension)) return false;
+
     logger.info({ msg: "Starting exiftool", tempPath });
     const response = await tool
         .deleteAllTags(tempPath, { retain: ["Orientation"] })
