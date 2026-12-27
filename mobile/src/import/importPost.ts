@@ -1,8 +1,9 @@
+import { getRequestHeaders } from "@/auth/requestHeaders"
 import { getToken } from "@/auth/session"
 import { API_URL } from "@/config"
 import { addUpload, endSession } from "@/history/store"
 import { resolvePostLink } from "@/import/postLink"
-import { languageTag, messages } from "@/i18n"
+import { messages } from "@/i18n"
 import { isPracticeText, PRACTICE_FILE } from "@/onboarding/practiceFile"
 
 export const TOO_LARGE_CODE = "max_file_size_reached"
@@ -29,11 +30,7 @@ export class LoginNeededError extends Error {
 const requestUpload = (link: string, token: string | null) =>
     fetch(`${API_URL}/upload/link`, {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Accept-Language": languageTag,
-            ...(token && { Authorization: `Bearer ${token}` }),
-        },
+        headers: { "Content-Type": "application/json", ...getRequestHeaders(token) },
         body: JSON.stringify({ link }),
     })
 

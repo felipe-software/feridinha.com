@@ -10,29 +10,28 @@ import type { SavedFile } from "@/import/useSavedFile"
 import shareSheet from "@/native/shareSheet"
 import { colors } from "@/theme"
 
-export type CopyTarget = "file" | "link"
+type CopyTarget = "file" | "link"
+export type ActionResult = CopyTarget | "error"
 
 type Props = {
     file: SavedFile
-    copied?: CopyTarget
-    onCopiedChange: (copied?: CopyTarget) => void
-    onError: (hasError: boolean) => void
+    result?: ActionResult
+    onResult: (result?: ActionResult) => void
 }
 
-const FileActions = ({ file, copied, onCopiedChange, onError }: Props) => {
+const FileActions = ({ file, result, onResult }: Props) => {
     const run = async (action: () => unknown, target?: CopyTarget) => {
-        onError(false)
-        onCopiedChange()
+        onResult()
         try {
             await action()
-            onCopiedChange(target)
+            onResult(target)
         } catch {
-            onError(true)
+            onResult("error")
         }
     }
 
-    const isFileCopied = copied === "file"
-    const isLinkCopied = copied === "link"
+    const isFileCopied = result === "file"
+    const isLinkCopied = result === "link"
 
     return (
         <>

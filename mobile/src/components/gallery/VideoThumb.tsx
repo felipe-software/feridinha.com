@@ -13,7 +13,7 @@ const VideoThumb = ({ name, hasDuration }: Props) => {
     const { history } = useHistory()
     const [hasError, setHasError] = useRecyclingState(false, [name, history])
     const usesFrame = hasError || !!getLocalFile(name)
-    const frame = useVideoFrame(name, usesFrame || hasDuration)
+    const frame = useVideoFrame(name, usesFrame || !!hasDuration)
     if (usesFrame && frame === null) return <FileThumb name={name} />
 
     const frameSource = frame ? { uri: frame.uri } : undefined

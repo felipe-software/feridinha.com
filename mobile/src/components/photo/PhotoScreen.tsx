@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react"
-import { ToastAndroid, useWindowDimensions, View } from "react-native"
+import { useLayoutEffect, useMemo, useState } from "react"
+import { useWindowDimensions, View } from "react-native"
 import Animated, { interpolate, useAnimatedReaction, useAnimatedStyle } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import Transition, { useScreenAnimation } from "react-native-screen-transitions"
@@ -13,29 +13,28 @@ import PhotoHeader from "@/components/photo/PhotoHeader"
 import PhotoPager from "@/components/photo/PhotoPager"
 import PhotoStrip, { STRIP_STEP } from "@/components/photo/PhotoStrip"
 import VideoControls from "@/components/photo/VideoControls"
-import { deleteUpload } from "@/history/deleteUpload"
 import { getMediaKind } from "@/history/mediaKind"
-import type { Upload } from "@/history/types"
-import { messages } from "@/i18n"
 import type { Routes } from "@/navigation/routes"
 import { PHOTO_BOUNDARY, type PhotoMeta } from "@/photo/animatePhoto"
 import { useMediaRatio } from "@/photo/mediaRatios"
 import { nextFrame } from "@/photo/nextFrame"
 import { getOpenPhoto, setPhotoCell, usePhotoCell } from "@/photo/openPhoto"
-import {
-    CHROME_GAP,
-    getCenterSquare,
-    getFullFrame,
-    getPhotoFrame,
-    getTurnedRatio,
-    type Screen,
-} from "@/photo/photoFrame"
+import { CHROME_GAP, getCenterSquare, getPhotoFrame, getTurnedRatio, type Screen } from "@/photo/photoFrame"
+import { useDeletablePhotos } from "@/photo/useDeletablePhotos"
 import { useFollowedCell } from "@/photo/useFollowedCell"
+import { usePhotoChrome } from "@/photo/usePhotoChrome"
 import { usePhotoPlayer } from "@/photo/usePhotoPlayer"
 import { usePhotoScroll } from "@/photo/usePhotoScroll"
+import { usePhotoTurn } from "@/photo/usePhotoTurn"
 
 const CHROME_START = 0.7
 const CHROME_DRAG = 0.1
+
+const readOpenPhoto = () => {
+    const { name, uploads, findCell } = getOpenPhoto()
+    const firstIndex = uploads.findIndex((upload) => upload.name === name)
+    return { firstUploads: uploads, firstIndex: Math.max(0, firstIndex), findCell }
+}
 
 type Props = BlankStackScreenProps<Routes, "Photo">
 
@@ -44,22 +43,21 @@ const PhotoScreen = ({ navigation }: Props) => {
     const { top, bottom } = useSafeAreaInsets()
     const screen = useMemo<Screen>(() => ({ width, height, top, bottom }), [width, height, top, bottom])
 
-    const [{ name: firstName, uploads: firstUploads, findCell }] = useState(getOpenPhoto)
-    const [uploads, setUploads] = useState(firstUploads)
+    const [{ firstUploads, firstIndex, findCell }] = useState(readOpenPhoto)
     const [isOpen, setIsOpen] = useState(false)
-    const [isClean, setIsClean] = useState(false)
-    const [zoomedName, setZoomedName] = useState<string>()
-    const [turned, setTurned] = useState({ name: firstName, quarters: 0 })
-    const [hasToggled, setHasToggled] = useState(false)
     const [sheet, setSheet] = useState<"details" | "delete">()
-    const [deletingName, setDeletingName] = useState<string>()
 
-    const [firstIndex] = useState(() =>
-        Math.max(
-            0,
-            firstUploads.findIndex(({ name }) => name === firstName),
-        ),
-    )
+    const close = () => {
+        if (navigation.isFocused()) navigation.goBack()
+    }
+
+    const closeEmpty = async () => {
+        setPhotoCell(undefined)
+        await nextFrame()
+        close()
+    }
+
+    const { uploads, isDeleting, remove } = useDeletablePhotos(firstUploads, closeEmpty)
     const photos = usePhotoScroll({
         firstIndex,
         count: uploads.length,
@@ -68,14 +66,13 @@ const PhotoScreen = ({ navigation }: Props) => {
     })
     const index = Math.min(photos.index, uploads.length - 1)
     const upload = uploads[index]!
+    const chrome = usePhotoChrome(upload.name)
+    const { turned, turn } = usePhotoTurn(upload.name)
     const kind = getMediaKind(upload.mimeType)
     const isFile = kind === "file"
-    const quarters = turned.name === upload.name ? turned.quarters : 0
+    const quarters = turned?.quarters ?? 0
     const ratio = getTurnedRatio(useMediaRatio(upload.name), quarters)
-    const isZoomed = zoomedName === upload.name
-    const isFramed = !isClean && !isFile
-    const frame = isFramed ? getPhotoFrame(ratio, screen, kind) : getFullFrame(ratio, screen)
-    const target = getCenterSquare(frame)
+    const target = getCenterSquare(getPhotoFrame(ratio, screen, kind, !chrome.isHidden))
 
     const settled = uploads[Math.min(photos.settledIndex, uploads.length - 1)]!
     const distance = Math.abs(photos.index - photos.settledIndex)
@@ -84,7 +81,7 @@ const PhotoScreen = ({ navigation }: Props) => {
     const playingName = isPlaying ? settled.name : undefined
     const { player, isMuted, toggleMuted } = usePhotoPlayer(playingName)
 
-    const isTouched = isZoomed || quarters !== 0
+    const isTouched = chrome.isZoomed || quarters !== 0
     const hasCell = !!usePhotoCell()
     useFollowedCell(upload, findCell, photos.isScrubbing)
 
@@ -108,51 +105,6 @@ const PhotoScreen = ({ navigation }: Props) => {
         return { opacity: openness * stillness }
     })
 
-    const close = () => {
-        if (navigation.isFocused()) navigation.goBack()
-    }
-
-    const showChrome = useCallback((isShown: boolean) => {
-        setHasToggled(true)
-        setIsClean(!isShown)
-    }, [])
-
-    const toggleChrome = useCallback(() => showChrome(isClean), [isClean, showChrome])
-
-    const changeZoomed = useCallback(
-        (name: string, next: boolean) => {
-            setZoomedName(next ? name : undefined)
-            showChrome(!next)
-        },
-        [showChrome],
-    )
-
-    const changeTurned = useCallback((name: string, next: number) => {
-        if (next) setTurned({ name, quarters: next })
-        else setTurned((current) => (current.name === name ? { name, quarters: 0 } : current))
-    }, [])
-
-    useEffect(() => {
-        if (zoomedName && !isZoomed) changeZoomed(zoomedName, false)
-    }, [changeZoomed, isZoomed, zoomedName])
-
-    const remove = async () => {
-        setDeletingName(upload.name)
-        try {
-            await deleteUpload(upload)
-            if (uploads.length === 1) {
-                setPhotoCell(undefined)
-                await nextFrame()
-                return close()
-            }
-            setUploads((others) => others.filter(({ name }) => name !== upload.name))
-        } catch {
-            ToastAndroid.show(messages.deleteError, ToastAndroid.SHORT)
-        } finally {
-            setDeletingName(undefined)
-        }
-    }
-
     return (
         <View accessibilityViewIsModal className="absolute inset-0">
             <PhotoPager
@@ -163,12 +115,13 @@ const PhotoScreen = ({ navigation }: Props) => {
                 screen={screen}
                 player={player}
                 playingName={playingName}
-                isFramed={!isClean}
-                isAnimated={hasToggled}
+                turned={turned}
+                isFramed={!chrome.isHidden}
+                isAnimated={chrome.hasChanged}
                 onScroll={photos.onPagerScroll}
-                onTurn={changeTurned}
-                onZoomedChange={changeZoomed}
-                onTap={toggleChrome}
+                onTurn={turn}
+                onZoomedChange={chrome.changeZoomed}
+                onTap={chrome.toggle}
             />
             <Transition.Boundary
                 id={PHOTO_BOUNDARY}
@@ -182,10 +135,10 @@ const PhotoScreen = ({ navigation }: Props) => {
                 }}
             />
             <Animated.View pointerEvents="box-none" className="absolute inset-0" style={chromeStyle}>
-                <PhotoChrome isShown={isOpen && !isClean}>
+                <PhotoChrome isShown={isOpen && !chrome.isHidden}>
                     <PhotoHeader
                         top={top}
-                        isDeleting={!!deletingName}
+                        isDeleting={isDeleting}
                         onBack={close}
                         onDetails={() => setSheet("details")}
                         onDelete={() => setSheet("delete")}
@@ -195,7 +148,7 @@ const PhotoScreen = ({ navigation }: Props) => {
                         className="absolute inset-x-0 bottom-0"
                         style={{ gap: CHROME_GAP, paddingBottom: bottom + CHROME_GAP }}
                     >
-                        {playingName === upload.name && (
+                        {player && playingName === upload.name && (
                             <VideoControls
                                 key={`video-${upload.name}`}
                                 player={player}
@@ -218,7 +171,7 @@ const PhotoScreen = ({ navigation }: Props) => {
             </Animated.View>
             {sheet === "details" && <DetailsSheet upload={upload} onClosed={() => setSheet(undefined)} />}
             {sheet === "delete" && (
-                <DeleteSheet upload={upload} onDelete={remove} onClosed={() => setSheet(undefined)} />
+                <DeleteSheet upload={upload} onDelete={() => remove(upload)} onClosed={() => setSheet(undefined)} />
             )}
         </View>
     )

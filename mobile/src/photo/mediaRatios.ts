@@ -1,27 +1,14 @@
-import { useCallback, useSyncExternalStore } from "react"
+import { createStore } from "@/store/createStore"
 
 const UNKNOWN_RATIO = 1
 
-const ratios = new Map<string, number>()
-const listeners = new Set<() => void>()
+const ratios = createStore<ReadonlyMap<string, number>>(() => new Map())
 
-const subscribe = (listener: () => void) => {
-    listeners.add(listener)
-    return () => {
-        listeners.delete(listener)
-    }
-}
+export const hasMediaRatio = (name: string) => ratios.get().has(name)
 
 export const keepMediaRatio = (name: string, { width, height }: { width: number; height: number }) => {
-    if (ratios.has(name) || !width || !height) return
-    ratios.set(name, width / height)
-    listeners.forEach((listener) => listener())
+    if (hasMediaRatio(name) || !width || !height) return
+    ratios.set(new Map(ratios.get()).set(name, width / height))
 }
 
-export const hasMediaRatio = (name: string) => ratios.has(name)
-
-export const useMediaRatio = (name: string) =>
-    useSyncExternalStore(
-        subscribe,
-        useCallback(() => ratios.get(name) ?? UNKNOWN_RATIO, [name]),
-    )
+export const useMediaRatio = (name: string) => ratios.useValue((known) => known.get(name) ?? UNKNOWN_RATIO)

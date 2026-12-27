@@ -1,7 +1,5 @@
 import { requireNativeModule } from "expo"
 
-export type VideoFrame = { uri: string; duration: number }
-
 type ShareSheetModule = {
     canAddTile: boolean
     addTile: () => void
@@ -9,7 +7,6 @@ type ShareSheetModule = {
     openSheet: (sharedText: string) => void
     openApp: () => void
     copyFile: (uri: string) => void
-    readVideoFrame: (source: string, name: string) => Promise<VideoFrame>
     openLogin: (url: string) => Promise<string | null>
 }
 

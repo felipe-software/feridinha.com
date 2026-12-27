@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef } from "react"
 import { useMotionStore } from "react-native-screen-transitions"
+import { takeOpening } from "@/photo/openPhoto"
 
 const PATIENCE = 400
 
@@ -14,6 +15,7 @@ export const useOpeningGate = () => {
     }, [unblockLifecycleStart])
 
     useLayoutEffect(() => {
+        if (!takeOpening()) return
         blockLifecycleStart()
         isBlocked.current = true
         const timeout = setTimeout(open, PATIENCE)

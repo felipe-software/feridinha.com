@@ -21,6 +21,10 @@ export const saveHistory = (history: History) => {
 }
 
 export const deleteSavedHistory = () => {
-    const file = getFile()
-    if (file.exists) file.delete()
+    try {
+        const file = getFile()
+        if (file.exists) file.delete()
+    } catch {
+        return
+    }
 }

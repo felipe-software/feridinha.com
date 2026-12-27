@@ -1,6 +1,8 @@
 import { File, UploadType } from "expo-file-system"
+import { getRequestHeaders } from "@/auth/requestHeaders"
 import { API_URL, LIMIT_MB } from "@/config"
-import { languageTag, messages } from "@/i18n"
+import { SessionOverError } from "@/history/requestHistory"
+import { messages } from "@/i18n"
 import {
     ImportError,
     LoginNeededError,
@@ -41,12 +43,14 @@ export const sendFile = async (
         uploadType: UploadType.MULTIPART,
         fieldName: "file",
         mimeType,
-        headers: { "Accept-Language": languageTag, ...(token && { Authorization: `Bearer ${token}` }) },
+        headers: getRequestHeaders(token),
         onProgress: ({ bytesSent, totalBytes }) => onProgress(bytesSent / Math.max(totalBytes, 1)),
     })
-    const { body: text } = await task.uploadAsync().catch(() => {
+    const { status, body: text } = await task.uploadAsync().catch(() => {
         throw new ImportError(messages.noConnection)
     })
+    if (token && status === 401) throw new SessionOverError()
+
     const body = parseBody(text)
     if (!body?.success) {
         if (body?.code === TOO_LARGE_CODE) failTooLarge(token)

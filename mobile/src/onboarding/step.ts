@@ -1,13 +1,10 @@
 import { getItem, setItem } from "expo-secure-store"
-import { useSyncExternalStore } from "react"
 import { getToken } from "@/auth/session"
+import { createStore } from "@/store/createStore"
 
 export type OnboardingStep = "button" | "list" | "practice" | "done" | "login" | "closed"
 
 const SEEN_KEY = "onboardingSeen"
-
-let currentStep: OnboardingStep | undefined
-const listeners = new Set<() => void>()
 
 const readSavedStep = (): OnboardingStep => {
     try {
@@ -27,22 +24,9 @@ const saveSeen = (seen: "login" | "true") => {
     }
 }
 
-const getStep = () => {
-    currentStep ??= readSavedStep()
-    return currentStep
-}
+const currentStep = createStore(readSavedStep)
 
-const subscribe = (listener: () => void) => {
-    listeners.add(listener)
-    return () => {
-        listeners.delete(listener)
-    }
-}
-
-export const goToStep = (step: OnboardingStep) => {
-    currentStep = step
-    listeners.forEach((listener) => listener())
-}
+export const goToStep = (step: OnboardingStep) => currentStep.set(step)
 
 export const closeOnboarding = () => {
     goToStep("closed")
@@ -62,11 +46,11 @@ export const leaveLogin = () => {
 }
 
 export const finishLogin = () => {
-    if (getStep() === "login") closeOnboarding()
+    if (currentStep.get() === "login") closeOnboarding()
 }
 
 export const finishPractice = () => {
-    if (currentStep === "practice") goToStep("done")
+    if (currentStep.get() === "practice") goToStep("done")
 }
 
-export const useOnboardingStep = () => useSyncExternalStore(subscribe, getStep)
+export const useOnboardingStep = () => currentStep.useValue((step) => step)

@@ -12,10 +12,13 @@ import { messages } from "@/i18n"
 import { hasMediaRatio, useMediaRatio } from "@/photo/mediaRatios"
 import { getFullFrame, getPhotoFrame, getTurnedRatio, type Screen } from "@/photo/photoFrame"
 
+type Status = "loading" | "shown" | "failed"
+
 type Props = {
     upload: Upload
     screen: Screen
     player?: VideoPlayer
+    quarters: number
     isCurrent: boolean
     isFramed: boolean
     isAnimated: boolean
@@ -28,6 +31,7 @@ const PhotoPage = ({
     upload,
     screen,
     player,
+    quarters,
     isCurrent,
     isFramed,
     isAnimated,
@@ -38,26 +42,18 @@ const PhotoPage = ({
     const { name, mimeType } = upload
     const kind = getMediaKind(mimeType)
     const ratio = useMediaRatio(name)
-    const [isDisplayed, setIsDisplayed] = useState(false)
-    const [quarters, setQuarters] = useState(0)
-    const [hasError, setHasError] = useState(false)
+    const [status, setStatus] = useState<Status>("loading")
+    const isDisplayed = status === "shown"
     const isVideo = kind === "video"
-    const hasMedia = kind !== "file" && !hasError
+    const hasMedia = kind !== "file" && status !== "failed"
 
     const turnedRatio = getTurnedRatio(ratio, quarters)
     const full = getFullFrame(turnedRatio, screen)
-    const framed = isFramed && hasMedia ? getPhotoFrame(turnedRatio, screen, kind) : full
+    const framed = getPhotoFrame(turnedRatio, screen, kind, isFramed && hasMedia)
     const mediaFrame = getFullFrame(ratio, screen)
     const videoFrame = hasMediaRatio(name) ? mediaFrame : { ...screen, x: 0, y: 0 }
     const scale = framed.width / full.width
     const translateY = framed.y + framed.height / 2 - screen.height / 2
-
-    const showMedia = () => setIsDisplayed(true)
-
-    const turn = (next: number) => {
-        setQuarters(next)
-        onTurn(name, next)
-    }
 
     return (
         <View
@@ -83,10 +79,10 @@ const PhotoPage = ({
                         name={name}
                         isCurrent={isCurrent}
                         isDisplayed={isDisplayed}
-                        onDisplay={showMedia}
-                        onError={() => setHasError(true)}
+                        onDisplay={() => setStatus("shown")}
+                        onError={() => setStatus("failed")}
                         onTap={onTap}
-                        onTurn={turn}
+                        onTurn={(next) => onTurn(name, next)}
                         onZoomedChange={(isZoomed) => onZoomedChange(name, isZoomed)}
                     />
                 )}

@@ -5,7 +5,7 @@ import { useWindowDimensions, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import ActionRail from "@/components/ActionRail"
 import BottomSheet from "@/components/BottomSheet"
-import FileActions, { type CopyTarget } from "@/components/FileActions"
+import FileActions, { type ActionResult } from "@/components/FileActions"
 import LimitPreview, { LIMIT_NUMBER_HEIGHT } from "@/components/LimitPreview"
 import MediaPreview from "@/components/MediaPreview"
 import RailButton from "@/components/RailButton"
@@ -36,8 +36,7 @@ const FileSheet = ({ state, onRetry, onLogin, onClosed }: Props) => {
     const [statusArea, onStatusLayout] = useArea()
     const [railArea, onRailLayout] = useArea()
     const [preview, setPreview] = useState<{ ratio?: number }>()
-    const [copied, setCopied] = useState<CopyTarget>()
-    const [hasActionError, setHasActionError] = useState(false)
+    const [actionResult, setActionResult] = useState<ActionResult>()
     const [isOpen, setIsOpen] = useState(true)
 
     const showPreview = useCallback((ratio?: number) => setPreview({ ratio }), [])
@@ -46,7 +45,7 @@ const FileSheet = ({ state, onRetry, onLogin, onClosed }: Props) => {
     const isLimited = state.status === "limit"
     const isRevealed = isLimited || !!preview
     const isRailShown = canRetry || isRevealed
-    const actionProblem = hasActionError ? messages.actionError : undefined
+    const actionProblem = actionResult === "error" ? messages.actionError : undefined
     const problem = state.status === "error" ? state.message : actionProblem
     const status = problem ? "error" : state.status
     const titles = { loading: messages.loading, done: messages.done, limit: messages.limit, error: messages.error }
@@ -87,12 +86,7 @@ const FileSheet = ({ state, onRetry, onLogin, onClosed }: Props) => {
                     {(canRetry || isLimited || state.status === "done") && (
                         <ActionRail isShown={isRailShown} onLayout={onRailLayout}>
                             {state.status === "done" && (
-                                <FileActions
-                                    file={state.file}
-                                    copied={copied}
-                                    onCopiedChange={setCopied}
-                                    onError={setHasActionError}
-                                />
+                                <FileActions file={state.file} result={actionResult} onResult={setActionResult} />
                             )}
                             {isLimited && (
                                 <RailButton

@@ -2,7 +2,7 @@ import { useRecyclingState } from "@shopify/flash-list"
 import { useEffect } from "react"
 import { getUploadSource } from "@/history/localFiles"
 import { useHistory } from "@/history/store"
-import shareSheet, { type VideoFrame } from "@/native/shareSheet"
+import videoFrame, { type VideoFrame } from "@/native/videoFrame"
 
 const MAX_RUNNING = 3
 
@@ -18,7 +18,7 @@ const runNext = async () => {
     const [name, listeners] = next
     waiting.delete(name)
     running.set(name, listeners)
-    const frame = await shareSheet.readVideoFrame(getUploadSource(name), name).catch(() => null)
+    const frame = await videoFrame.read(getUploadSource(name), name).catch(() => null)
     if (frame) frames.set(name, frame)
     running.delete(name)
     listeners.forEach((listener) => listener(frame))
@@ -36,12 +36,12 @@ const requestFrame = (name: string, listener: Listener) => {
     }
 }
 
-export const useVideoFrame = (name: string, isNeeded = true) => {
+export const useVideoFrame = (name: string, isNeeded: boolean) => {
     const { history } = useHistory()
     const [frame, setFrame] = useRecyclingState<VideoFrame | null | undefined>(frames.get(name), [name, history])
     useEffect(
         () => (isNeeded && !frames.has(name) ? requestFrame(name, setFrame) : undefined),
         [name, history, isNeeded, setFrame],
     )
-    return frame
+    return frames.get(name) ?? frame
 }

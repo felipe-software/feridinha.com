@@ -1,4 +1,4 @@
-package com.feridinha.sharesheet
+package com.feridinha.videoframe
 
 import android.content.Context
 import android.graphics.Bitmap

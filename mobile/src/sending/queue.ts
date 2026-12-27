@@ -1,12 +1,14 @@
 import { randomUUID } from "expo-crypto"
-import { useCallback, useSyncExternalStore } from "react"
+import { ToastAndroid } from "react-native"
 import { getToken } from "@/auth/session"
 import { keepLocalFile } from "@/history/localFiles"
-import { addUpload } from "@/history/store"
+import { SessionOverError } from "@/history/requestHistory"
+import { addUpload, endSession } from "@/history/store"
 import { messages } from "@/i18n"
 import { ImportError, PermanentError } from "@/import/importPost"
 import type { PickedFile } from "@/sending/pickFiles"
 import { sendFile } from "@/sending/sendFile"
+import { createStore } from "@/store/createStore"
 
 export type Sending = PickedFile & {
     progress: number
@@ -14,68 +16,77 @@ export type Sending = PickedFile & {
     error?: { message: string; canRetry: boolean }
 }
 
-let ids: string[] = []
-const sendings = new Map<string, Sending>()
-const listeners = new Set<() => void>()
+type Queue = { ids: string[]; sendings: ReadonlyMap<string, Sending> }
+
+const EMPTY_QUEUE: Queue = { ids: [], sendings: new Map() }
+
+const queue = createStore(() => EMPTY_QUEUE)
 let isRunning = false
 
-const notify = () => listeners.forEach((listener) => listener())
-
-const subscribe = (listener: () => void) => {
-    listeners.add(listener)
-    return () => {
-        listeners.delete(listener)
-    }
-}
-
 const update = (id: string, change: Partial<Sending>) => {
+    const { ids, sendings } = queue.get()
     const sending = sendings.get(id)
-    if (!sending) return
-    sendings.set(id, { ...sending, ...change })
-    notify()
+    if (sending) queue.set({ ids, sendings: new Map(sendings).set(id, { ...sending, ...change }) })
 }
 
 export const dropSending = (id: string) => {
-    ids = ids.filter((other) => other !== id)
-    sendings.delete(id)
-    notify()
+    const { ids, sendings } = queue.get()
+    queue.set({
+        ids: ids.filter((other) => other !== id),
+        sendings: new Map([...sendings].filter(([other]) => other !== id)),
+    })
 }
 
-const send = async (id: string) => {
-    const sending = sendings.get(id)!
+export const dropAllSendings = () => queue.set(EMPTY_QUEUE)
+
+const stopWithoutSession = async () => {
+    dropAllSendings()
+    ToastAndroid.show(messages.sessionOver, ToastAndroid.LONG)
+    await endSession()
+}
+
+const send = async (id: string, sending: Sending) => {
     update(id, { status: "running", progress: 0, error: undefined })
+    const token = await getToken()
+    if (!token) return dropAllSendings()
     try {
-        const file = await sendFile(sending, await getToken(), (progress) => update(id, { progress }))
-        if (!sendings.has(id)) return
+        const file = await sendFile(sending, token, (progress) => update(id, { progress }))
+        if (!queue.get().sendings.has(id)) return
         keepLocalFile(file.name, sending.uri)
         dropSending(id)
         addUpload(file)
     } catch (error) {
+        const isStillSending = queue.get().sendings.has(id)
+        if (error instanceof SessionOverError) return isStillSending ? stopWithoutSession() : undefined
         const message = error instanceof ImportError ? error.message : messages.error
         update(id, { status: "failed", error: { message, canRetry: !(error instanceof PermanentError) } })
     }
 }
 
+const findNext = () => {
+    const { ids, sendings } = queue.get()
+    return ids.findLast((id) => sendings.get(id)?.status === "waiting")
+}
+
 const run = async () => {
     if (isRunning) return
     isRunning = true
-    while (true) {
-        const id = ids.findLast((id) => sendings.get(id)?.status === "waiting")
-        if (!id) break
-        await send(id)
+    try {
+        for (let id = findNext(); id; id = findNext()) await send(id, queue.get().sendings.get(id)!)
+    } finally {
+        isRunning = false
     }
-    isRunning = false
 }
 
 export const addSendings = (files: PickedFile[]) => {
-    const added = files.map((file) => {
-        const id = randomUUID()
-        keepLocalFile(id, file.uri)
-        sendings.set(id, { ...file, progress: 0, status: "waiting" })
-        return id
+    const { ids, sendings } = queue.get()
+    const added = files.map((file) => ({ id: randomUUID(), file }))
+    added.forEach(({ id, file }) => keepLocalFile(id, file.uri))
+    const waiting = added.map(({ id, file }): [string, Sending] => [id, { ...file, progress: 0, status: "waiting" }])
+    queue.set({
+        ids: [...added.map(({ id }) => id).reverse(), ...ids],
+        sendings: new Map([...sendings, ...waiting]),
     })
-    ids = [...added.reverse(), ...ids]
-    notify()
     run()
 }
 
@@ -84,17 +95,5 @@ export const retrySending = (id: string) => {
     run()
 }
 
-export const dropAllSendings = () => {
-    ids = []
-    sendings.clear()
-    notify()
-}
-
-const getIds = () => ids
-
-export const useSendingIds = () => useSyncExternalStore(subscribe, getIds)
-export const useSending = (id: string) =>
-    useSyncExternalStore(
-        subscribe,
-        useCallback(() => sendings.get(id), [id]),
-    )
+export const useSendingIds = () => queue.useValue(({ ids }) => ids)
+export const useSending = (id: string) => queue.useValue(({ sendings }) => sendings.get(id))

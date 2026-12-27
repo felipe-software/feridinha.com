@@ -8,6 +8,7 @@ export const CONTROLS_HEIGHT = 40
 export const CHROME_GAP = 12
 
 export type Screen = { width: number; height: number; top: number; bottom: number }
+export type Turned = { name: string; quarters: number }
 
 const fitInside = (ratio: number, width: number, height: number) =>
     width / ratio <= height ? { width, height: width / ratio } : { width: height * ratio, height }
@@ -24,7 +25,7 @@ export const getCenterSquare = ({ x, y, width, height }: Rect): Rect => {
     return { x: x + (width - side) / 2, y: y + (height - side) / 2, width: side, height: side }
 }
 
-export const getPhotoFrame = (ratio: number, screen: Screen, kind: MediaKind): Rect => {
+const getFramedFrame = (ratio: number, screen: Screen, kind: MediaKind): Rect => {
     const controlsHeight = kind === "video" ? CONTROLS_HEIGHT : 0
     const chromeHeight = ACTIONS_HEIGHT + STRIP_HEIGHT + CHROME_GAP * 3 + controlsHeight
     const areaTop = screen.top + HEADER_HEIGHT + CHROME_GAP
@@ -34,3 +35,6 @@ export const getPhotoFrame = (ratio: number, screen: Screen, kind: MediaKind): R
     const y = Math.max(areaTop, Math.min(centeredTop, areaBottom - size.height))
     return { ...size, x: (screen.width - size.width) / 2, y }
 }
+
+export const getPhotoFrame = (ratio: number, screen: Screen, kind: MediaKind, isFramed: boolean): Rect =>
+    isFramed && kind !== "file" ? getFramedFrame(ratio, screen, kind) : getFullFrame(ratio, screen)
