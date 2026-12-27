@@ -31,8 +31,9 @@ const filterUpload = ({
         return error;
     }
 
-    const extension = originalFilename?.split(".").at(-1);
-    const isExtensionAllowed = extension && constants.whitelistedExtensions.includes("." + extension);
+    const extension = path.extname(originalFilename ?? "").toLowerCase();
+    const isExtensionValid = originalFilename && /^(\.[a-z0-9]+)?$/.test(extension);
+    const isExtensionAllowed = isExtensionValid && !constants.blacklistedExtensions.includes(extension);
     if (!isExtensionAllowed) {
         error = { code: "extension_not_allowed", message: "Extensão não permitida", statusCode: 415 };
         return error;

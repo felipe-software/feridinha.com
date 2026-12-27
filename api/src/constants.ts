@@ -1,40 +1,6 @@
 import { UserRole } from "@prisma/client";
 
-const generalExtensions = [
-    ".png",
-    ".jpg",
-    ".jpeg",
-    ".gif",
-    ".mp3",
-    ".mp4",
-    ".mkv",
-    ".ogg",
-    ".webp",
-    ".mov",
-    ".wav",
-    ".avif"
-]
-
-const whitelistedExtensions = [
-    ".zip",
-    ".rar",
-    ".wav",
-    ".7z",
-    ".psd",
-    ".xcf",
-    ".ai",
-    ".bmp",
-    ".jar",
-    ".xz",
-    ".svg",
-    ".gif",
-    ".mov",
-    ".webm",
-    ".pdf",
-    ".json",
-    ".txt",
-    ".csv"
-].concat(generalExtensions)
+const blacklistedExtensions = [".exe", ".jar", ".php"];
 
 const founders = [
     "opeepo",
@@ -64,7 +30,7 @@ const fileLimitPerRole: Record<UserRole, number> = {
 };
 
 const constants = {
-    whitelistedExtensions,
+    blacklistedExtensions,
     users: {
         bughunters,
         suggesters,

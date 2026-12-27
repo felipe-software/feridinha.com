@@ -89,7 +89,14 @@ describe("validação e nomes de upload", () => {
         expect(uploadUtils.filterUpload({ originalFilename: "bad.exe", fieldName: "file" })).toMatchObject({
             code: "extension_not_allowed",
         });
-        expect(uploadUtils.filterUpload({ originalFilename: "ok.png", fieldName: "file" })).toBeNull();
+        for (const originalFilename of ["BAD.EXE", "bad.jar", "bad.php", "bad.exe.", "bad.a\nb"]) {
+            expect(uploadUtils.filterUpload({ originalFilename, fieldName: "file" })).toMatchObject({
+                code: "extension_not_allowed",
+            });
+        }
+        for (const originalFilename of ["ok.png", "ok.PNG", "ok.docx", "README"]) {
+            expect(uploadUtils.filterUpload({ originalFilename, fieldName: "file" })).toBeNull();
+        }
     });
 
     test("gera nomes com extensão e comprimentos esperados", async () => {
