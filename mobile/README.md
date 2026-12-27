@@ -21,5 +21,6 @@ bun run typecheck
 - The link parser, the logo and the loading animations come from `../extension/utils`. `bundler/sharedTsconfig.ts` makes them build without installing the extension.
 - Glide stays on 5.0.7: newer versions need compileSdk 37, and NitroUI uses 36.
 - The launcher icons and the tile are generated: see the logo notes in `../extension/README.md`.
+- `store/` holds the Google Play screenshots as HTML, with their own README.
 - `NITRO_PUBLIC_API_URL` in `.env.local` points the app to another API. The default is production.
 - The session saved by the old React Native app is read on the first launch, so an update keeps the login.
