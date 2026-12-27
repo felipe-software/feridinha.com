@@ -11,6 +11,7 @@ import com.posthog.android.PostHogAndroid
 import com.posthog.android.PostHogAndroidConfig
 import java.io.File
 
+internal const val SESSION_REPLAY = false
 private const val SHARE_PROCESS = ":share"
 private const val POSTHOG_TOKEN = "phc_9QmZ8PRJ88AYMb9FzCW98WFai7wAgapma8M8Q6OCxzq"
 private const val POSTHOG_HOST = "https://feridinha.com/faro"
@@ -28,7 +29,7 @@ class FeridinhaApp : Application(), OTABundleProvider {
       captureApplicationLifecycleEvents = !isShareProcess
       captureDeepLinks = false
       surveys = false
-      sessionReplay = true
+      sessionReplay = SESSION_REPLAY
       sessionReplayConfig.captureLogcat = false
       sessionReplayConfig.verifyScreenshotMaskAlignment = true
       errorTrackingConfig.autoCapture = true

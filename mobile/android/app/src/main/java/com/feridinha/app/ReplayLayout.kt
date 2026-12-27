@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 
 fun Activity.keepViewsLaidOut() {
+  if (!SESSION_REPLAY) return
   val root = window.decorView
   root.viewTreeObserver.addOnPreDrawListener {
     markLaidOut(root)
