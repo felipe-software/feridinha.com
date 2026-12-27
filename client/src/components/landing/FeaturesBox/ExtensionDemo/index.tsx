@@ -17,6 +17,7 @@ import {
 } from "@/components/landing/FeaturesBox/ExtensionDemo/styles"
 import useExtensionConnection from "@/hooks/useExtensionConnection"
 import useExtensionDemo from "@/hooks/useExtensionDemo"
+import useIsHomeTutorialEnabled from "@/hooks/useIsHomeTutorialEnabled"
 import useLetterPosition from "@/hooks/useLetterPosition"
 import { getBrowserStoreUrl, PUBLISHED_STORES } from "@/lib/extensionStore"
 import { useTranslations } from "next-intl"
@@ -25,8 +26,9 @@ import { useInView } from "react-intersection-observer"
 
 const ExtensionDemo = () => {
     const t = useTranslations()
+    const isEnabled = useIsHomeTutorialEnabled()
     const isMissing = useExtensionConnection() === "missing"
-    const isAvailable = isMissing && PUBLISHED_STORES.length > 0
+    const isAvailable = isEnabled && isMissing && PUBLISHED_STORES.length > 0
     const storeUrl = isAvailable ? getBrowserStoreUrl() : undefined
     const { textRef, letterRef, position } = useLetterPosition()
     const { ref: dockRef, inView: isInView } = useInView({ threshold: 0.25 })
@@ -34,7 +36,12 @@ const ExtensionDemo = () => {
 
     return (
         <>
-            <Showcase $letter={position} data-open={isOpen} data-network={network.id}>
+            <Showcase
+                $letter={position}
+                data-tutorial={isEnabled}
+                data-open={isOpen}
+                data-network={network.id}
+            >
                 <Slogan ref={textRef} className="main-text no-select">
                     {t.rich("Landing.heroTitle", {
                         f: (chunks) => <span ref={letterRef}>{chunks}</span>,

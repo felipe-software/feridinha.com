@@ -3,6 +3,10 @@
     position: relative;
     z-index: 6;
     padding: 2.5rem;
+    margin: 15rem 3rem;
+}
+
+.wrapper:where(:has([data-tutorial="true"])) {
     margin: 13.5rem 3rem;
 }
 
