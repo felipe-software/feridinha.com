@@ -1,0 +1,7 @@
+{
+    "environment": "bare",
+    "cxxNamespace": ["app", "jellytabs"],
+    "apple": { "moduleName": "JellyTabs" },
+    "android": { "namespace": ["app", "jellytabs"], "cxxLibName": "JellyTabs" },
+    "ignorePaths": ["**/node_modules"]
+}

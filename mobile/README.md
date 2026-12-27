@@ -1,7 +1,7 @@
 # mobile
 
 Android app that saves posts from X, Instagram, TikTok and Reddit to Feridinha and to the gallery. The sheet then offers three actions: copy the file, copy the link or share.
-The app itself shows the history of the account: albums, photos and videos, with upload, details and delete. The account button signs out or deletes the account.
+The app itself shows the history of the account: albums, photos and videos, with upload, details and delete. The tab bar has the gallery and the account, which holds the Share menu pin, the tile, the tutorial, sign out and account deletion.
 Uploads are anonymous up to 15MB. Past that, the sheet offers a login, which raises the limit to 100MB. The onboarding ends on the same login, and it can be skipped.
 Store reviewers hold the logo on the login screen to type an access code, which opens a demo account. The API only takes it when `APP_ACCESS_CODE` is set.
 Three ways in: the system Share menu, the "Save link" Quick Settings tile (reads the copied link) and "Paste a link" in the app.
@@ -16,7 +16,7 @@ bun run apk                             # release APK in android/app/build/outpu
 bun run typecheck
 ```
 
-- `Modules/`: the Kotlin side. `Controls` (text, touch, shapes, motion), `Device` (launches, clipboard, tile, session storage), `Login` (Google, Discord and the browser tab), `Media` (thumbnails, photo viewer, video) and `Transfers` (picker, uploads, gallery). After editing a `*.nitro.ts` spec, run `bunx nitro-ui prepare`.
+- `Modules/`: the Kotlin side. `Controls` (text, touch, shapes, motion), `Device` (launches, clipboard, tile, session storage), `Login` (Google, Discord and the browser tab), `JellyTabs` (the tab bar), `Media` (thumbnails, photo viewer, video) and `Transfers` (picker, uploads, gallery). After editing a `*.nitro.ts` spec, run `bunx nitro-ui prepare`.
 - The share sheet runs in its own process (`:share`). Both processes read the same session and history, and sync when the app comes back to the front.
 - Pass icons through `Icon`: a plain `Image` only loads while it is on screen, so it stays empty in a sheet that opens from below.
 - The link parser, the logo and the loading animations come from `../extension/utils`. `bundler/sharedTsconfig.ts` makes them build without installing the extension.

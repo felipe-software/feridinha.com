@@ -5,7 +5,7 @@ import personIcon from "@/icons/person.svg"
 import { colors } from "@/theme/colors"
 import { FILL } from "@/theme/layout"
 
-export const AVATAR_SIZE = 56
+const AVATAR_SIZE = 56
 
 const Avatar = ({ image }: { image?: string }) => (
     <View

@@ -2,6 +2,7 @@ export const colors = {
     base: "#181922",
     baseDark: "#111218",
     surface: "#282a36",
+    surfaceEdge: "#22242e",
     folder: "#3a3d4e",
     foreground: "#f8f8f8",
     white: "#ffffff",

@@ -55,6 +55,7 @@ export const en = {
     send: "Upload",
     photosAndVideos: "Photos and videos",
     sendAnonymously: "Upload without an account",
+    gallery: "Gallery",
     account: "Account",
     logOut: "Sign out",
     deleteAccount: "Delete account",

@@ -56,6 +56,7 @@ export const pt: typeof en = {
     send: "Enviar",
     photosAndVideos: "Fotos e vídeos",
     sendAnonymously: "Enviar sem conta",
+    gallery: "Galeria",
     account: "Conta",
     logOut: "Sair",
     deleteAccount: "Excluir conta",
