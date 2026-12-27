@@ -27,7 +27,8 @@ import { useInView } from "react-intersection-observer"
 const ExtensionDemo = () => {
     const t = useTranslations()
     const isEnabled = useIsHomeTutorialEnabled()
-    const isMissing = useExtensionConnection() === "missing"
+    const { status: connection } = useExtensionConnection()
+    const isMissing = connection === "missing"
     const isAvailable = isEnabled && isMissing && PUBLISHED_STORES.length > 0
     const storeUrl = isAvailable ? getBrowserStoreUrl() : undefined
     const { textRef, letterRef, position } = useLetterPosition()
