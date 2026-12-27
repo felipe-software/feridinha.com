@@ -228,6 +228,33 @@
     "button": "Deletar",
     "description": "Ao apagar uma imagem, ela será removida do seu histórico e substituída por um"
   },
+  "DeleteAccount": {
+    "title": "Excluir sua conta do Feridinha",
+    "description": "Vale para o site e para o app, e não pode ser desfeito.",
+    "immediate": "Imediato",
+    "later": "Em até 48h",
+    "items": {
+      "profile": "Nome e foto",
+      "review": "Avaliação do site",
+      "linkedAccounts": "Contas conectadas",
+      "sessions": "Sessões abertas",
+      "apiKeys": "Chaves de API",
+      "files": "Arquivos enviados",
+      "history": "Histórico de uploads",
+      "albums": "Álbuns"
+    },
+    "signedInAs": "Você entrou como {name}.",
+    "delete": "Excluir minha conta",
+    "confirm": "Confirmo que vou excluir minha conta <strong>{name}</strong> permanentemente.",
+    "confirmAction": "Confirmar",
+    "cancel": "Cancelar",
+    "signInHint": "Entre na conta que você quer excluir.",
+    "signIn": "Fazer login",
+    "help": "Não consegue entrar? Peça a exclusão pelo email <email>tos@feridinha.com</email>.",
+    "success": "Conta excluída",
+    "error": "Não deu para excluir sua conta, tente de novo",
+    "link": "Excluir conta"
+  },
   "Mural": {
     "invalidTitle": "Título muito grande (<120)",
     "invalidDescription": "Descrição muito grande",

@@ -3,6 +3,7 @@ import loginRoute from "./login";
 import uploadRoute from "./upload";
 // import deleteRoute from "./delete";
 import feedbackRoute from "./feedback"
+import accountRoute from "./account";
 import apiKeyRoute from "./api-key";
 import albumRoute from "./album";
 import muralRoute from "./mural";
@@ -15,6 +16,7 @@ routes.get("/", (req, res) => {
 });
 
 routes.use("/login", loginRoute);
+routes.use("/account", accountRoute);
 routes.use("/upload", uploadRoute);
 routes.use("/api-key", apiKeyRoute);
 routes.use("/feedback", feedbackRoute);
