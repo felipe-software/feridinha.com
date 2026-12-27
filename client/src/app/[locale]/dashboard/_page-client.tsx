@@ -9,6 +9,7 @@ import { parseDashboardView, type DashboardView, type UploadsViewMode } from "@/
 import type { Album, ApiKey } from "@/services/api"
 import Achievement from "@/components/dashboard/Achievement"
 import { AlbunsView } from "@/components/dashboard/AlbunsView"
+import DeleteAccountLink from "@/components/dashboard/DeleteAccountLink"
 import Integrations from "@/components/dashboard/IntegrationsBox"
 import LinkedAccountsBox from "@/components/dashboard/LinkedAccountsBox"
 import ProfileIdentityPicker from "@/components/dashboard/ProfileIdentityPicker"
@@ -110,6 +111,7 @@ function DashboardPage({ initialView, initialUploadsView, initialApiKeys, initia
                         linkedAccounts={user.data.authProviders}
                     />
                     <Integrations initialApiKeys={initialApiKeys} />
+                    <DeleteAccountLink />
                 </IdentityCard>
 
                 <Column>

@@ -36,6 +36,10 @@ export const resources = {
                 oauthLinked: "Conta vinculada com sucesso",
                 oauthUnlinked: "Conta desvinculada com sucesso",
             },
+            account: {
+                deleted: "Conta excluída com sucesso",
+                sessionRequired: "Entre na sua conta para excluí-la; uma chave de API não basta",
+            },
             upload: {
                 processedUploadError: "Ocorreu um erro ao processar seu upload",
                 fileDeleted: "Arquivo deletado com sucesso",
@@ -140,6 +144,10 @@ export const resources = {
                 oauthLastProvider: "The last login method cannot be removed",
                 oauthLinked: "Account linked successfully",
                 oauthUnlinked: "Account unlinked successfully",
+            },
+            account: {
+                deleted: "Account deleted successfully",
+                sessionRequired: "Sign in to delete your account; an API key is not enough",
             },
             upload: {
                 processedUploadError: "An error occurred while processing your upload",

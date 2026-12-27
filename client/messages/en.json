@@ -208,6 +208,25 @@
     "button": "Delete",
     "description": "When deleting an image, it will be removed from your history and replaced by a"
   },
+  "DeleteAccount": {
+    "title": "Delete your Feridinha account",
+    "description": "This covers the website and the app. It happens right away and can't be undone. This is deleted:",
+    "items": {
+      "uploads": "All your uploads. Their links stop working.",
+      "albums": "Your albums",
+      "mural": "Your mural posts and votes, and your review of the site",
+      "account": "Your profile, connected accounts, achievements and API keys"
+    },
+    "signedInAs": "You are signed in as {name}.",
+    "delete": "Delete my account",
+    "confirm": "Delete your account and all your uploads? This can't be undone.",
+    "signInHint": "Sign in to the account you want to delete.",
+    "signIn": "Sign in",
+    "help": "Can't sign in? Ask us to delete it by email at <email>tos@feridinha.com</email>.",
+    "success": "Account deleted",
+    "error": "Couldn't delete your account, try again",
+    "link": "Delete account"
+  },
   "Mural": {
     "invalidTitle": "Title is too long (<120)",
     "invalidDescription": "Description is too long",

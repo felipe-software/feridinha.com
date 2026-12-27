@@ -38,6 +38,12 @@ model Upload {
   @@index([albumId])
 }
 
+/// Files of deleted accounts, waiting to be replaced in S3.
+model PendingFileDeletion {
+  name      String   @id
+  createdAt DateTime @default(now())
+}
+
 model ApiKey {
   id     String @id @unique @default(uuid())
   secret String @unique
