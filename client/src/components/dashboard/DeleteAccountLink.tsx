@@ -8,6 +8,7 @@ const Container = styled(Link)`
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    margin-inline: auto;
     width: fit-content;
     border-radius: var(--border-radius-ss);
     color: var(--dracula-red);
