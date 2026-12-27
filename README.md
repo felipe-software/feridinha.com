@@ -32,9 +32,12 @@ TWITCH_REDIRECT_URL: z.string(), // Twitch App. Fully required for authenticatio
 GOOGLE_CLIENT_ID: z.string().optional(), // Optional; Google OAuth is disabled when its configuration is incomplete
 GOOGLE_CLIENT_SECRET: z.string().optional(),
 GOOGLE_REDIRECT_URL: z.string().url().optional(),
+IS_GOOGLE_APP_LOGIN_ENABLED: z.string().optional(), // "true" turns on the native Google sheet in the Android app
 DISCORD_CLIENT_ID: z.string().optional(), // Optional; Discord OAuth is disabled when its configuration is incomplete
 DISCORD_CLIENT_SECRET: z.string().optional(),
 DISCORD_REDIRECT_URL: z.string().url().optional(),
+DISCORD_APP_REDIRECT_URL: z.string().optional(), // "discord-<client id>:/authorize/callback" lets the Android app log in through the Discord app. Empty turns it off
+APP_ACCESS_CODE: z.string().optional(), // Lets the Android app log in to a demo account with this code, for store reviewers. At least 32 letters and numbers. Empty turns it off
 CLIENT_URL: z.string(), // The front-end URL. Fully required for authentication. Feridinha.com for Production and localhost:5173 for dev (for example)
 JWT_SECRET: z.string(), // Jwt secret. Fully required for authentication
 IMAGE_PREFIX_URL: z.string().endsWith("/"), // The prefix for the image result. For example: "https://f.feridinha.com/" + imageName. The imageName will be appended to the prefix.

@@ -1,4 +1,4 @@
-import { Platform } from "react-native"
+import { Device } from "app-device"
 import { messages } from "@/i18n"
 
 export type HandSpot = "rowEnd" | "rowStart" | "moreButton" | "lowHandle" | "highHandle" | "feridinha"
@@ -41,7 +41,7 @@ const pullUpFrames: ListFrame[] = [
     ...findAppFrames,
 ]
 
-const isSamsung = Platform.OS === "android" && Platform.constants.Manufacturer.toLowerCase() === "samsung"
+const isSamsung = Device.manufacturer.toLowerCase() === "samsung"
 
 export const hasMoreButton = isSamsung
 export const listFrames = isSamsung ? moreButtonFrames : pullUpFrames

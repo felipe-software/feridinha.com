@@ -208,7 +208,7 @@ export const AccountPanel = styled.div`
     align-items: flex-start;
     gap: 2.5rem 4rem;
     max-width: 60rem;
-    padding-top: 0.5rem;
+    padding-block: 0.5rem 1.5rem;
 
     > div {
         flex: 1 1 20rem;

@@ -1,0 +1,4 @@
+<full-backup-content>
+  <exclude domain="sharedpref" path="SecureStore" />
+  <exclude domain="file" path="vault" />
+</full-backup-content>

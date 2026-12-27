@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "feridinha-download",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "secrets": {
+    "required": [
+      "S3_LARGE_REGION",
+      "S3_LARGE_ENDPOINT",
+      "S3_LARGE_BUCKET",
+      "S3_LARGE_ACCESS_KEY_ID",
+      "S3_LARGE_SECRET_ACCESS_KEY"
+    ]
+  }
+}

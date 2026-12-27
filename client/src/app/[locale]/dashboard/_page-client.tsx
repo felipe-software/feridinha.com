@@ -10,6 +10,7 @@ import type { Album, ApiKey, GgPlan } from "@/services/api"
 import Achievement from "@/components/dashboard/Achievement"
 import { AlbunsView } from "@/components/dashboard/AlbunsView"
 import DashboardTabs, { type DashboardTab } from "@/components/dashboard/DashboardTabs"
+import DeleteAccountLink from "@/components/dashboard/DeleteAccountLink"
 import Integrations from "@/components/dashboard/IntegrationsBox"
 import LinkedAccountsBox from "@/components/dashboard/LinkedAccountsBox"
 import ProfileHeader from "@/components/dashboard/ProfileHeader"
@@ -95,6 +96,7 @@ function DashboardPage({
                         <LinkedAccountsBox linkedAccounts={user.data.authProviders} />
                         <Integrations initialApiKeys={initialApiKeys} />
                     </AccountPanel>
+                    <DeleteAccountLink />
                 </div>
             </div>
         </DashboardContainer>

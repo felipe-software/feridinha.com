@@ -156,6 +156,7 @@ const runMerge = async (
     );
 
     await tx.upload.updateMany({ where: { userId: sourceUserId }, data: { userId: targetUserId } });
+    await tx.highlightSuggestion.updateMany({ where: { userId: sourceUserId }, data: { userId: targetUserId } });
     await tx.album.updateMany({ where: { userId: sourceUserId }, data: { userId: targetUserId } });
     await tx.apiKey.updateMany({ where: { userId: sourceUserId }, data: { userId: targetUserId } });
     await tx.ggPayment.updateMany({ where: { userId: sourceUserId }, data: { userId: targetUserId } });

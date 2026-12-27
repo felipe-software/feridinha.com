@@ -1,42 +1,33 @@
-import AddIcon from "@expo/material-symbols/add_circle.xml"
-import PasteIcon from "@expo/material-symbols/content_paste.xml"
-import HelpIcon from "@expo/material-symbols/help.xml"
-import KeepIcon from "@expo/material-symbols/keep.xml"
-import { Column, Host } from "@expo/ui/jetpack-compose"
-import { fillMaxWidth } from "@expo/ui/jetpack-compose/modifiers"
-import { Share, View } from "react-native"
-import ActionButton from "@/components/ActionButton"
-import FeridinhaIcon from "@/components/FeridinhaIcon"
-import { messages } from "@/i18n"
-import shareSheet from "@/native/shareSheet"
-import { goToStep } from "@/onboarding/step"
-import { materialTheme } from "@/theme"
+import { View } from "nitro-ui-renderer"
+import { useEffect } from "react"
+import GalleryHome from "@/components/gallery/GalleryHome"
+import LoggedOutHome from "@/components/gallery/LoggedOutHome"
+import PhotoScreen from "@/components/photo/PhotoScreen"
+import { refreshHistory, useIsLoggedIn } from "@/history/store"
+import { useResume } from "@/launch/useResume"
+import { forgetPhoto, useOpenPhoto } from "@/photo/openPhoto"
+import { dropAllSendings } from "@/sending/queue"
+import { colors } from "@/theme/colors"
+import { FILL } from "@/theme/layout"
 
-const HomeScreen = () => (
-    <>
-        <View className="flex-1 items-center justify-center">
-            <FeridinhaIcon size={120} />
+const HomeScreen = () => {
+    const isLoggedIn = useIsLoggedIn()
+    const photo = useOpenPhoto()
+
+    useEffect(() => {
+        if (isLoggedIn) refreshHistory()
+        else dropAllSendings()
+        return forgetPhoto
+    }, [isLoggedIn])
+
+    useResume(refreshHistory)
+
+    return (
+        <View layout={FILL} style={{ background: colors.baseDark }}>
+            {isLoggedIn ? <GalleryHome /> : <LoggedOutHome />}
+            {photo && <PhotoScreen key={photo.name} photo={photo} />}
         </View>
-        <Host matchContents={{ vertical: true }} {...materialTheme}>
-            <Column verticalArrangement={{ spacedBy: 8 }} modifiers={[fillMaxWidth()]}>
-                <ActionButton
-                    isPrimary
-                    icon={PasteIcon}
-                    label={messages.pasteLink}
-                    onClick={shareSheet.openClipboard}
-                />
-                <ActionButton
-                    icon={KeepIcon}
-                    label={messages.pin}
-                    onClick={() => Share.share({ message: messages.pinHint })}
-                />
-                {shareSheet.canAddTile && (
-                    <ActionButton icon={AddIcon} label={messages.addTile} onClick={shareSheet.addTile} />
-                )}
-                <ActionButton icon={HelpIcon} label={messages.howToUse} onClick={() => goToStep("button")} />
-            </Column>
-        </Host>
-    </>
-)
+    )
+}
 
 export default HomeScreen

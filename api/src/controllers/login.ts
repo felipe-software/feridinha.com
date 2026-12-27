@@ -3,9 +3,11 @@ import achievements, { achievementsOrder } from "@/handlers/achievements";
 import session from "@/handlers/session";
 import { AUTHENTICATED_USER_INCLUDE } from "@/models/userModel";
 import database from "@/services/database";
+import { findOrCreateDemoUser, isAccessCodeValid } from "@/services/accessCode";
 import { findOrCreateOAuthUser } from "@/services/oauth/accounts";
 import { mergeOAuthUsers, OAuthMergeError } from "@/services/oauth/merge";
 import {
+    getNativeLoginOptions,
     getOAuthProvider,
     isOAuthProviderEnabled,
     OAUTH_PROVIDER_SLUGS,
@@ -29,7 +31,11 @@ import { getLargeLimits } from "@/services/gg";
 import { isLargeStorageEnabled } from "@/services/s3";
 import { readCookie } from "@/utils/cookies";
 import { ExternalServiceError } from "@/utils/httpErrors";
-import type { completeAppLoginSchema } from "@/validations/login";
+import type {
+    completeAppLoginSchema,
+    completeCodeLoginSchema,
+    completeNativeLoginSchema,
+} from "@/validations/login";
 import { Prisma } from "@prisma/client";
 import crypto from "crypto";
 import type { AuthenticatedUser } from "@/models/userModel";
@@ -164,7 +170,7 @@ const createApplicationSession = async (userId: string) => {
     const sessionId = crypto.randomUUID();
     const token = await session.createJwt(sessionId);
     const user = await database.user.update({
-        where: { id: userId },
+        where: { id: userId, deletedAt: null },
         data: { sessions: { push: sessionId } },
         include: AUTHENTICATED_USER_INCLUDE,
     });
@@ -261,6 +267,43 @@ const completeAppLogin: RequestHandler = async (req, res) => {
 
     const { token } = await createApplicationSession(loginData.userId);
     return res.success(null, { token }, "oauth_app_login_completed");
+};
+
+const getNativeLogin: RequestHandler = (_req, res) => {
+    res.success(null, getNativeLoginOptions());
+};
+
+const completeNativeLogin: RequestHandler = async (req, res) => {
+    const { provider: slug, credential, verifier } = req.body as z.infer<typeof completeNativeLoginSchema>;
+    const adapter = isOAuthProviderEnabled(slug) ? getOAuthProvider(slug) : null;
+    if (!adapter?.native) {
+        return res.status(503).error(req.t("auth.oauthProviderDisabled"), "oauth_provider_disabled");
+    }
+
+    try {
+        const profile = await adapter.native.fetchProfile(credential, verifier);
+        const { user, isNewUser } = await findOrCreateOAuthUser(adapter.provider, profile);
+        const { token } = await createApplicationSession(user.id);
+        posthog.capture(
+            user.id,
+            isNewUser ? "user_signed_up" : "user_logged_in",
+            { oauth_provider: slug, client: "app" },
+        );
+        return res.success(null, { token }, "oauth_app_login_completed");
+    } catch (error) {
+        return sendProviderError(req, res, error);
+    }
+};
+
+const completeCodeLogin: RequestHandler = async (req, res) => {
+    const { code } = req.body as z.infer<typeof completeCodeLoginSchema>;
+    if (!isAccessCodeValid(code)) {
+        return res.status(401).error(req.t("auth.accessCodeInvalid"), "access_code_invalid");
+    }
+
+    const user = await findOrCreateDemoUser();
+    const { token } = await createApplicationSession(user.id);
+    return res.success(null, { token }, "access_code_login_completed");
 };
 
 const createMergeConfirmation = async ({
@@ -689,6 +732,9 @@ const loginController = {
     oauthCallback,
     oauthRedirect,
     completeAppLogin,
+    getNativeLogin,
+    completeNativeLogin,
+    completeCodeLogin,
     startLink,
     linkRedirect,
     completeLink,
