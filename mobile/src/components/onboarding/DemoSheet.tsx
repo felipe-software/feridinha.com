@@ -9,11 +9,11 @@ import { EASE } from "@/theme/motion"
 const OPENING = { duration: 500, curve: EASE.spring }
 const CLOSING = { duration: 250, curve: EASE.in }
 
-type Props = { isOpen: boolean; offset?: number; children: ReactNode }
+type Props = { isOpen: boolean; children: ReactNode }
 
-const DemoSheet = ({ isOpen, offset = 0, children }: Props) => {
+const DemoSheet = ({ isOpen, children }: Props) => {
     const { height } = useWindowSize()
-    const view = useMotion({ y: isOpen ? offset : height }, isOpen ? OPENING : CLOSING, { start: { y: height } })
+    const view = useMotion({ y: isOpen ? 0 : height }, isOpen ? OPENING : CLOSING, { start: { y: height } })
     return (
         <View
             ref={view}

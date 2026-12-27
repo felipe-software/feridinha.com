@@ -12,11 +12,12 @@ const HAND_SIZE = 84
 const TIP_X = 30
 const LOOP = 1500
 const ENTRANCE = { duration: 250, delay: 700, curve: EASE.inOut }
+const EXIT = { duration: 150, curve: EASE.inOut }
 const PRESSED = pressHand(HAND_SIZE, TIP_X, 0.8)
 const RELEASED = pressHand(HAND_SIZE, TIP_X, 1)
 
-const TappingHand = () => {
-    const view = useMotion({ opacity: 1 }, ENTRANCE, { start: { opacity: 0 } })
+const TappingHand = ({ isShown }: { isShown: boolean }) => {
+    const view = useMotion({ opacity: isShown ? 1 : 0 }, isShown ? ENTRANCE : EXIT, { start: { opacity: 0 } })
     const ring = useRef<ViewRef>(null)
     const hand = useRef<ViewRef>(null)
 

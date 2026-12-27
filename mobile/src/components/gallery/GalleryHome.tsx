@@ -20,7 +20,7 @@ import { refreshHistory, useHistory } from "@/history/store"
 import { useWindowSize } from "@/hooks/useWindowSize"
 import { messages } from "@/i18n"
 import refreshIcon from "@/icons/solar/restart-linear.svg"
-import { MAX_FILES, pickFiles } from "@/sending/pickFiles"
+import { MAX_FILES, pickFiles, type FileSource } from "@/sending/pickFiles"
 import { addSendings, useSendingIds } from "@/sending/queue"
 
 const ALBUM_FADE = 150
@@ -71,8 +71,8 @@ const GalleryHome = () => {
         else grid.current?.releaseScroll()
         setFilter(next)
     }
-    const pick = async () => {
-        const files = await pickFiles(MAX_FILES)
+    const pick = async (source: FileSource) => {
+        const files = await pickFiles(source, MAX_FILES)
         if (!files.length) return
         if (filter !== "all") changeFilter("all")
         addSendings(files)
@@ -123,7 +123,7 @@ const GalleryHome = () => {
             <CrossFade name={album?.id ?? "home"} duration={ALBUM_FADE}>
                 {album && <AlbumScreen album={album} onClose={closeAlbum} />}
             </CrossFade>
-            {isChoosing && <SendSheet onPickFiles={pick} onClosed={() => setIsChoosing(false)} />}
+            {isChoosing && <SendSheet onPick={pick} onClosed={() => setIsChoosing(false)} />}
         </>
     )
 }

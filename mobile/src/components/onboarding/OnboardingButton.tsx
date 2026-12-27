@@ -1,7 +1,9 @@
-import { Loader, StyledText, Touchable } from "app-controls"
+import { Loader, Touchable } from "app-controls"
+import type { ReactNode } from "react"
+import ButtonLabel from "@/components/onboarding/ButtonLabel"
+import { BUTTON_HEIGHT } from "@/onboarding/layout"
 import { colors } from "@/theme/colors"
 
-const HEIGHT = 58
 const LOADER_SIZE = 22
 const TONES = {
     light: { background: colors.foreground, label: colors.baseDark },
@@ -9,30 +11,28 @@ const TONES = {
     quiet: { background: colors.surface, label: colors.foreground },
 }
 
-type Props = { label: string; tone?: keyof typeof TONES; isPending?: boolean; onPress: () => void }
+type Props = {
+    label: string
+    tone?: keyof typeof TONES
+    isPending?: boolean
+    onPress: () => void
+    children?: ReactNode
+}
 
-const OnboardingButton = ({ label, tone = "light", isPending = false, onPress }: Props) => (
+const OnboardingButton = ({ label, tone = "light", isPending = false, onPress, children }: Props) => (
     <Touchable
         role="button"
         label={label}
         isDisabled={isPending}
         ripple={colors.listTile}
         onPress={onPress}
-        layout={{ height: HEIGHT, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 }}
-        style={{ background: TONES[tone].background, cornerRadius: HEIGHT / 2 }}
+        layout={{ height: BUTTON_HEIGHT, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 }}
+        style={{ background: TONES[tone].background, cornerRadius: BUTTON_HEIGHT / 2 }}
     >
         {isPending ? (
             <Loader color={TONES[tone].label} layout={{ width: LOADER_SIZE, height: LOADER_SIZE }} />
         ) : (
-            <StyledText
-                role="hidden"
-                text={label}
-                color={TONES[tone].label}
-                weight={700}
-                fontSize={17}
-                maxScale={1.3}
-                lines={1}
-            />
+            children ?? <ButtonLabel text={label} color={TONES[tone].label} />
         )}
     </Touchable>
 )

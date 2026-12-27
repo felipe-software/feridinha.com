@@ -15,7 +15,7 @@ export const useImport = (sharedText?: string) => {
             const { url, name, size, mimeType } = imported.current
             const uri = await Transfers.download(url, name, size, onProgress)
             await saveToGallery(uri, mimeType)
-            return { url, uri, mimeType }
+            return { url, uri, name, mimeType }
         },
         [sharedText],
     )

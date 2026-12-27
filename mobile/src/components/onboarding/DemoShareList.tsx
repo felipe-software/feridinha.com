@@ -3,6 +3,7 @@ import { Image, View } from "nitro-ui-renderer"
 import PersonTarget from "@/components/onboarding/PersonTarget"
 import ShareTarget, { TARGET_SIZE, TARGET_WIDTH } from "@/components/onboarding/ShareTarget"
 import Icon from "@/components/ui/Icon"
+import { useLoadedImage } from "@/hooks/useLoadedImage"
 import { useMotion } from "@/hooks/useMotion"
 import { messages } from "@/i18n"
 import discordIcon from "@/icons/discord.svg"
@@ -38,10 +39,11 @@ const APPS = [
 export const APP_ROW_CENTER = ROW_TOP + TARGET_SIZE / 2
 export const MORE_BUTTON_INSET = PADDING + TARGET_WIDTH / 2
 
-type Props = { width: number; hasMoreButton: boolean; isAtEnd: boolean }
+type Props = { width: number; isAtEnd: boolean }
 
-const DemoShareList = ({ width, hasMoreButton, isAtEnd }: Props) => {
+const DemoShareList = ({ width, isAtEnd }: Props) => {
     const rowWidth = TARGET_WIDTH * (APPS.length + 1) + PADDING * 2
+    const logo = useLoadedImage(mutedLogo)
     const row = useMotion({ x: isAtEnd ? Math.min(0, width - rowWidth) : 0 }, DRAG)
     return (
         <>
@@ -78,7 +80,7 @@ const DemoShareList = ({ width, hasMoreButton, isAtEnd }: Props) => {
                 }}
             >
                 <ShareTarget isRound>
-                    <Image image={mutedLogo} layout={{ width: LOGO_SIZE, height: LOGO_SIZE }} />
+                    <Image image={logo} layout={{ width: LOGO_SIZE, height: LOGO_SIZE }} />
                 </ShareTarget>
                 {PEOPLE_APPS.map((app, i) => (
                     <PersonTarget key={i} app={app} />
@@ -100,11 +102,9 @@ const DemoShareList = ({ width, hasMoreButton, isAtEnd }: Props) => {
                         <Icon image={app} size={ICON_SIZE} color={colors.listGlyph} />
                     </ShareTarget>
                 ))}
-                {hasMoreButton && (
-                    <ShareTarget background={colors.white} borderColor={colors.listTile} label={messages.more}>
-                        <Icon image={moreIcon} size={ICON_SIZE} color={colors.listText} />
-                    </ShareTarget>
-                )}
+                <ShareTarget background={colors.white} borderColor={colors.listTile} label={messages.more}>
+                    <Icon image={moreIcon} size={ICON_SIZE} color={colors.listText} />
+                </ShareTarget>
             </View>
         </>
     )

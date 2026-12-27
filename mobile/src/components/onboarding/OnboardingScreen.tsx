@@ -2,9 +2,9 @@ import { StyledText, Touchable } from "app-controls"
 import { Device } from "app-device"
 import { useSafeAreaInsets, View } from "nitro-ui-renderer"
 import { requestLogin } from "@/auth/loginRequest"
-import ButtonStep from "@/components/onboarding/ButtonStep"
 import ListStep from "@/components/onboarding/ListStep"
 import LoginStep from "@/components/onboarding/LoginStep"
+import OpeningPages from "@/components/onboarding/OpeningPages"
 import PracticeStep from "@/components/onboarding/PracticeStep"
 import CrossFade from "@/components/ui/CrossFade"
 import { messages } from "@/i18n"
@@ -17,10 +17,13 @@ import { FILL } from "@/theme/layout"
 const FADE = 320
 
 const PREVIOUS_STEPS: Partial<Record<OnboardingStep, OnboardingStep>> = {
+    button: "intro",
     list: "button",
     practice: "list",
     done: "practice",
 }
+
+const LAYERS: Partial<Record<OnboardingStep, OnboardingStep>> = { button: "intro", done: "practice" }
 
 const leaveApp = () => {
     requestLogin()
@@ -38,6 +41,7 @@ type Props = { step: Exclude<OnboardingStep, "closed">; link?: string }
 
 const OnboardingScreen = ({ step, link }: Props) => {
     const { top } = useSafeAreaInsets()
+    const isOpening = step === "intro" || step === "button"
     const isDone = step === "done"
     const isPracticing = step === "practice" || isDone
     const hasSkip = !isDone && step !== "login"
@@ -46,8 +50,8 @@ const OnboardingScreen = ({ step, link }: Props) => {
 
     return (
         <View layout={{ ...FILL, overflow: "hidden" }} style={{ background: colors.purple }}>
-            <CrossFade name={isPracticing ? "practice" : step} duration={FADE}>
-                {step === "button" && <ButtonStep />}
+            <CrossFade name={LAYERS[step] ?? step} duration={FADE}>
+                {isOpening && <OpeningPages isIntro={step === "intro"} />}
                 {step === "list" && <ListStep />}
                 {isPracticing && <PracticeStep isDone={isDone} />}
                 {step === "login" && <LoginStep link={link} />}

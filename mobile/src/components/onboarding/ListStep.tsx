@@ -16,7 +16,7 @@ const VISIBLE_LIST_HEIGHT = 280
 
 const ListStep = () => {
     const { top } = useSafeAreaInsets()
-    const frame = useCycle(listFrames)
+    const [frame] = useCycle(listFrames)
     const [titleArea, titleRef] = useFrame()
     const listTop = top + HEADER_HEIGHT + LIST_GAP
 

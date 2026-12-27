@@ -6,7 +6,6 @@ import { languageTag, messages } from "@/i18n"
 import { ImportError, LoginNeededError, PermanentError, TOO_LARGE_CODE } from "@/import/errors"
 import { getNetwork, resolvePostLink } from "@/import/postLink"
 import type { ImportedFile } from "@/import/types"
-import { isPracticeText, PRACTICE_FILE } from "@/onboarding/practiceFile"
 
 type UploadResponse =
     | { success: true; message: string; filename: string; mimeType: string; size: number }
@@ -39,8 +38,6 @@ const upload = async (link: string) => {
 }
 
 export const importPost = async (sharedText: string): Promise<ImportedFile> => {
-    if (isPracticeText(sharedText)) return PRACTICE_FILE
-
     const link = await connect(resolvePostLink(sharedText))
     if (!link) throw new PermanentError(messages.unsupported)
 
