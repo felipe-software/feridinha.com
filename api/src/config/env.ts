@@ -11,6 +11,11 @@ const optionalEnvUrl = z.preprocess(
     z.string().url().optional(),
 );
 
+const optionalAccessCode = z.preprocess(
+    (value) => typeof value === "string" && value.trim() === "" ? undefined : value,
+    z.string().regex(/^[a-zA-Z0-9]{32,}$/, "Use at least 32 letters and numbers, nothing else").optional(),
+);
+
 export const envSchema = z.object({
     DATABASE_URL: z.string(),
     TWITCH_CLIENT_ID: z.string(),
@@ -29,6 +34,7 @@ export const envSchema = z.object({
     DISCORD_CLIENT_SECRET: optionalEnvString,
     DISCORD_REDIRECT_URL: optionalEnvUrl,
     DISCORD_APP_REDIRECT_URL: optionalEnvString,
+    APP_ACCESS_CODE: optionalAccessCode,
     CLIENT_URL: z.string(),
     JWT_SECRET: z.string(),
     IMAGE_PREFIX_URL: z.string().endsWith("/"),

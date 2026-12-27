@@ -22,6 +22,11 @@ route.post(
     validateSchema(loginValidations.completeNativeLoginSchema),
     asyncHandler(loginController.completeNativeLogin),
 );
+route.post(
+    "/app/code",
+    validateSchema(loginValidations.completeCodeLoginSchema),
+    asyncHandler(loginController.completeCodeLogin),
+);
 route.post("/accounts/link/complete", strictAuth, asyncHandler(loginController.completeLink));
 route.post("/accounts/merge/complete", strictAuth, asyncHandler(loginController.completeMerge));
 route.put("/accounts/primary", strictAuth, asyncHandler(loginController.setPrimaryAccount));
