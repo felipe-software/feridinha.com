@@ -1,5 +1,6 @@
 import { Button } from "@/components/Button"
-import { Showcase, Slogan } from "@/components/landing/FeaturesBox/ExtensionDemo/styles"
+import { LikeArea } from "@/components/DailyHighlight/LikeButton/styles"
+import { Photo, Showcase, Slogan } from "@/components/landing/FeaturesBox/ExtensionDemo/styles"
 import Tooltip from "@/components/Tooltip"
 import { ModalBase } from "@/components/ViewFileModal"
 import styled, { keyframes } from "styled-components"
@@ -18,20 +19,26 @@ const appear = keyframes`
 
 export const HighlightShowcase = styled(Showcase)<{ $ratio: number }>`
     --header: 4.75rem;
-    --footer: 1rem;
+    --footer: 4.5rem;
     --side: 1rem;
     --photo-radius: 1rem;
-    --height: 28rem;
-    --width: min(calc(22.25rem * ${({ $ratio }) => Math.max($ratio, MIN_RATIO)} + 2rem), 35rem);
+    --height: 30rem;
+    --width: min(calc(20.75rem * ${({ $ratio }) => Math.max($ratio, MIN_RATIO)} + 2rem), 35rem);
 
     ${Slogan} {
         pointer-events: none;
     }
 
     ${NARROW} {
-        --height: 21rem;
+        --height: 24.5rem;
         --width: 18.5rem;
     }
+`
+
+const heartbeat = keyframes`
+    18% { scale: 1.06; }
+    36% { scale: 0.99; }
+    54% { scale: 1.035; }
 `
 
 export const Fitted = styled.div<{ $isNarrow: boolean }>`
@@ -66,6 +73,12 @@ export const Backdrop = styled.div`
 
     ${Fitted} && .preview {
         object-fit: cover;
+    }
+`
+
+export const HighlightPhoto = styled(Photo)`
+    &:has(~ ${LikeArea}[data-animation="like"]) ${Fitted} > :not(${Backdrop}) {
+        animation: ${heartbeat} 0.7s 0.1s ease-in-out;
     }
 `
 

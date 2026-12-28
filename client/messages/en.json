@@ -194,6 +194,8 @@
     "credit": "Your name or @",
     "optional": "optional",
     "hideName": "Don't send my name",
+    "like": "Like",
+    "likeCount": "Like, {count, plural, one {# like} other {# likes}}",
     "offer": "Share this {type, select, video {video} other {image}} with the community",
     "send": "Send",
     "sendError": "Could not send it. Try again.",

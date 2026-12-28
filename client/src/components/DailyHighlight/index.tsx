@@ -1,7 +1,16 @@
 import FittedMedia from "@/components/DailyHighlight/FittedMedia"
 import HighlightModal from "@/components/DailyHighlight/HighlightModal"
-import { Footnote, Heading, HighlightShowcase, LinkButton, MIN_RATIO, Tabs } from "@/components/DailyHighlight/styles"
-import { Frame, Photo, Slogan, Stage } from "@/components/landing/FeaturesBox/ExtensionDemo/styles"
+import LikeButton from "@/components/DailyHighlight/LikeButton"
+import {
+    Footnote,
+    Heading,
+    HighlightPhoto,
+    HighlightShowcase,
+    LinkButton,
+    MIN_RATIO,
+    Tabs,
+} from "@/components/DailyHighlight/styles"
+import { Frame, Slogan, Stage } from "@/components/landing/FeaturesBox/ExtensionDemo/styles"
 import type { DailyHighlight as Highlight } from "@/hooks/useDailyHighlights"
 import { useModalStore } from "@/hooks/useModalStore"
 import { useTranslations } from "next-intl"
@@ -49,9 +58,10 @@ const DailyHighlight = ({ highlights }: { highlights: Highlight[] }) => {
                         <h2>{t(`${day}Title`)}</h2>
                         <p>{file.credit ? t("sentBy", { name: file.credit }) : t("sentByCommunity")}</p>
                     </Heading>
-                    <Photo>
+                    <HighlightPhoto>
                         <FittedMedia file={file} hasControls onRatio={setRatio} key={file.name} />
-                    </Photo>
+                    </HighlightPhoto>
+                    {isOpen && <LikeButton name={file.name} key={file.name} />}
                 </Frame>
                 {isOpen && (
                     <Footnote>
