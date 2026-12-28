@@ -1,24 +1,22 @@
-import { POSTHOG_PROXY_PATH } from "@/config/posthog"
+import apiService, { type HighlightLikes } from "@/services/api"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 
 const QUERY_KEY = ["highlight-likes"]
-
-type Likes = Record<string, number>
 
 export const useHighlightLikes = (name: string) => {
     const queryClient = useQueryClient()
     const { data } = useQuery({
         queryKey: QUERY_KEY,
-        queryFn: async (): Promise<Likes> => {
-            const response = await fetch(`${POSTHOG_PROXY_PATH}/likes`)
-            if (!response.ok) throw new Error("Could not load the likes")
-            return response.json()
+        queryFn: async (): Promise<HighlightLikes> => {
+            const response = await apiService.fetchHighlightLikes()
+            if (!response.success || !response.data) throw new Error("Could not load the likes")
+            return response.data
         },
         retry: false,
     })
 
     const addLikes = (amount: number) =>
-        queryClient.setQueryData<Likes>(
+        queryClient.setQueryData<HighlightLikes>(
             QUERY_KEY,
             (likes) => likes && { ...likes, [name]: Math.max(0, (likes[name] ?? 0) + amount) },
         )

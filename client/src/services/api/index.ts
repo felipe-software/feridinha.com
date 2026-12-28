@@ -169,6 +169,24 @@ const suggestHighlight = async (params: HighlightSuggestionInput): Promise<ApiRe
     return response.data
 }
 
+export type HighlightLikes = Record<string, number>
+
+const fetchHighlightLikes = async (): Promise<ApiResponse<HighlightLikes>> => {
+    const response = await axiosClient.get("/highlight/likes")
+
+    return response.data
+}
+
+const likeHighlight = async (params: {
+    name: string
+    distinctId: string
+    isLiked: boolean
+}): Promise<ApiResponse<null>> => {
+    const response = await axiosClient.post("/highlight/like", params)
+
+    return response.data
+}
+
 const createReview = async (review: string, suggestion?: string): Promise<ApiResponse> => {
     const response = await axiosClient.post(`/feedback/review/create`, {
         review,
@@ -306,6 +324,8 @@ const apiService = {
     deleteApiKey,
     deleteUpload,
     suggestHighlight,
+    fetchHighlightLikes,
+    likeHighlight,
     createReview,
     createAlbum,
     fetchAlbum,

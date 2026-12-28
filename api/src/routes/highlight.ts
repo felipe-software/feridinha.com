@@ -14,4 +14,13 @@ route.post(
     asyncHandler(highlightController.suggestHighlight),
 );
 
+route.get("/likes", middlewares.rateLimit.highlightLikes, asyncHandler(highlightController.getLikes));
+
+route.post(
+    "/like",
+    middlewares.rateLimit.highlightLikes,
+    middlewares.zod(highlightValidations.likeHighlightSchema, "body"),
+    asyncHandler(highlightController.likeHighlight),
+);
+
 export default route;

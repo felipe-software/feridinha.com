@@ -6,4 +6,10 @@ export const suggestHighlightSchema = z.object({
     isNameHidden: z.boolean().optional(),
 });
 
-export const highlightValidations = { suggestHighlightSchema };
+export const likeHighlightSchema = z.object({
+    name: z.string().min(1).max(100),
+    distinctId: z.string().min(1).max(200),
+    isLiked: z.boolean(),
+});
+
+export const highlightValidations = { suggestHighlightSchema, likeHighlightSchema };
