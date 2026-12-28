@@ -17,13 +17,14 @@ const appear = keyframes`
     }
 `
 
-export const HighlightShowcase = styled(Showcase)<{ $ratio: number }>`
+export const HighlightShowcase = styled(Showcase)<{ $ratio: number; $hasExtras: boolean }>`
+    --peek: ${({ $hasExtras }) => ($hasExtras ? "5.5rem" : "2rem")};
     --header: 4.75rem;
     --footer: 4.5rem;
     --side: 1rem;
     --photo-radius: 1rem;
     --height: 30rem;
-    --width: min(calc(20.75rem * ${({ $ratio }) => Math.max($ratio, MIN_RATIO)} + 2rem), 35rem);
+    --width: min(calc(20.75rem * ${({ $ratio }) => Math.max($ratio, MIN_RATIO)} + var(--peek)), 35rem);
 
     ${Slogan} {
         pointer-events: none;
@@ -31,7 +32,8 @@ export const HighlightShowcase = styled(Showcase)<{ $ratio: number }>`
 
     ${NARROW} {
         --height: 24.5rem;
-        --width: 18.5rem;
+        --peek: 4.25rem;
+        --width: ${({ $hasExtras }) => ($hasExtras ? "min(21rem, calc((100vw - 2rem) / var(--zoom)))" : "18.5rem")};
     }
 `
 
