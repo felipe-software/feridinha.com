@@ -1,7 +1,8 @@
 import env from "@/config/env";
 import database from "@/services/database";
+import { getHighlightLikes } from "@/services/highlightLikes";
 import posthog from "@/services/posthog";
-import type { suggestHighlightSchema } from "@/validations/highlight";
+import type { likeHighlightSchema, suggestHighlightSchema } from "@/validations/highlight";
 import type { RequestHandler } from "express";
 import type { z } from "zod";
 
@@ -41,6 +42,16 @@ const suggestHighlight: RequestHandler = async (req, res) => {
     res.success(req.t("highlight.suggested"), null, "highlight_suggested");
 };
 
-const highlightController = { suggestHighlight };
+const getLikes: RequestHandler = async (_req, res) => {
+    res.success(null, await getHighlightLikes());
+};
+
+const likeHighlight: RequestHandler = (req, res) => {
+    const { name, distinctId, isLiked } = req.body as z.infer<typeof likeHighlightSchema>;
+    posthog.capture(distinctId, isLiked ? "highlight_liked" : "highlight_unliked", { name });
+    res.success(null);
+};
+
+const highlightController = { suggestHighlight, getLikes, likeHighlight };
 
 export default highlightController;
