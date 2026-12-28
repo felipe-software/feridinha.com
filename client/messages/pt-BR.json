@@ -194,6 +194,8 @@
     "credit": "Seu nome ou @",
     "optional": "opcional",
     "hideName": "Não enviar meu nome",
+    "like": "Curtir",
+    "likeCount": "Curtir, {count, plural, one {# curtida} other {# curtidas}}",
     "offer": "Compartilhe {type, select, video {esse vídeo} other {essa imagem}} com a comunidade",
     "send": "Enviar",
     "sendError": "Não deu pra enviar. Tente de novo.",
