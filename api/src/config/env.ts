@@ -72,6 +72,8 @@ export const envSchema = z.object({
 
     POSTHOG_KEY: z.string(),
     POSTHOG_HOST: z.string(),
+    POSTHOG_PROJECT_ID: z.string().default("120491"),
+    POSTHOG_PERSONAL_API_KEY: optionalEnvString,
 
     IS_MURAL_AVAILABLE: z
         .string()
