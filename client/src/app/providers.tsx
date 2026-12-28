@@ -14,7 +14,7 @@ import "react-toastify/dist/ReactToastify.css"
 import { LuCheck, LuInfo, LuLoaderCircle, LuTriangleAlert, LuX } from "react-icons/lu"
 import {
     POSTHOG_PROXY_PATH,
-    obfuscatePostHogAssetUrl,
+    obfuscatePostHogUrl,
 } from "@/config/posthog"
 import { stripOAuthFragmentFromUrl } from "@/lib/oauth"
 
@@ -54,10 +54,8 @@ export function Providers({
             options={{
                 api_host: POSTHOG_PROXY_PATH,
                 ui_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.posthog.com",
-                prepare_external_dependency_script: (script) => {
-                    script.src = obfuscatePostHogAssetUrl(script.src)
-                    return script
-                },
+                rewriteRequestPath: obfuscatePostHogUrl,
+                disable_capture_url_hashes: true,
                 before_send: (event) => {
                     if (!event) return null
                     for (const [key, value] of Object.entries(
