@@ -1,4 +1,5 @@
 import { StyledText } from "app-controls"
+import { Device } from "app-device"
 import { View } from "nitro-ui-renderer"
 import ShareTarget, { TARGET_HEIGHT, TARGET_SIZE } from "@/components/onboarding/ShareTarget"
 import Icon from "@/components/ui/Icon"
@@ -89,7 +90,7 @@ const DemoAppGrid = ({ width, isPicked }: { width: number; isPicked: boolean }) 
                         </View>
                     ) : (
                         <View key={i} ref={feridinha} layout={cell}>
-                            <ShareTarget background={colors.base} label="Feridinha">
+                            <ShareTarget background={colors.base} label={Device.appName}>
                                 <Logo size={36} />
                             </ShareTarget>
                         </View>

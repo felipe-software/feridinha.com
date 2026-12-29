@@ -23,6 +23,7 @@ bun run typecheck
 - Pass icons through `Icon`: a plain `Image` only loads while it is on screen, so it stays empty in a sheet that opens from below.
 - The onboarding practice shares an image that teaches the share list. It is drawn in HTML in `practice/`: `bun practice/render.ts` writes it to the Android assets and to `client/public/app`, where its link points. Set `BUN_CHROME_PATH` when Chrome isn't found.
 - The link parser, the logo and the loading animations come from `../extension/utils`. `bundler/sharedTsconfig.ts` makes them build without installing the extension.
+- The app is called Feridinha in Portuguese and in Brazil, and The Little F everywhere else. Android picks `app_name` from `values-pt`, `values-mcc724` (a Brazilian SIM card, in any language), `values-en-rBR` (region set to Brazil, for devices without a SIM card) or `values`. The English texts read that same label through `Device.appName`, so they always match the icon and the Share menu: never write the name in them.
 - Glide stays on 5.0.7: newer versions need compileSdk 37, and NitroUI uses 36.
 - The launcher icons and the tile are generated: see the logo notes in `../extension/README.md`.
 - `store/` holds the Google Play screenshots as HTML, with their own README.

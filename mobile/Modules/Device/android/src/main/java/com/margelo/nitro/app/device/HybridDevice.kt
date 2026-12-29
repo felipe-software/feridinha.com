@@ -20,6 +20,8 @@ class HybridDevice : HybridDeviceSpec() {
     private val activity get() = AndroidHost.activity
     private val clipboard get() = activity.getSystemService(ClipboardManager::class.java)
 
+    override val appName: String
+      get() = applicationContext.run { applicationInfo.loadLabel(packageManager).toString() }
     override val languageTag: String get() = Locale.getDefault().toLanguageTag()
     override val isMotionReduced: Boolean
       get() = Settings.Global.getFloat(activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f

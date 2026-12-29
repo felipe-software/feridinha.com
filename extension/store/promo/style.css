@@ -1,0 +1,272 @@
+@font-face {
+    font-family: "Inter";
+    src: url("../../../mobile/store/fonts/inter-600.woff2") format("woff2");
+    font-weight: 400 600;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("../../../mobile/store/fonts/inter-800.woff2") format("woff2");
+    font-weight: 700 800;
+}
+
+:root {
+    --purple: #b13aec;
+    --foreground: #f8f8f8;
+    --muted: #8b8f98;
+    --shadow: rgb(36 16 47 / 0.45);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    position: relative;
+    width: 1400px;
+    height: 560px;
+    overflow: hidden;
+    background: var(--purple);
+    color: var(--foreground);
+    font-family: "Inter", sans-serif;
+    font-weight: 600;
+}
+
+img,
+svg {
+    display: block;
+}
+
+.text {
+    position: absolute;
+    top: 0;
+    left: 84px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 48px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+}
+
+.brand img {
+    width: 84px;
+    margin: -8px -10px;
+}
+
+h1 {
+    margin: 26px 0 38px;
+    font-size: 98px;
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+}
+
+.break {
+    display: none;
+}
+
+ul {
+    display: flex;
+    gap: 30px;
+    font-size: 25px;
+    list-style: none;
+}
+
+li {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+li svg {
+    width: 34px;
+    height: 34px;
+}
+
+.art {
+    position: absolute;
+    top: 32px;
+    left: 850px;
+}
+
+.post {
+    width: 470px;
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: #000;
+    box-shadow: 0 30px 60px var(--shadow);
+    font-size: 17px;
+    line-height: 23px;
+    rotate: 4deg;
+}
+
+.post header {
+    display: flex;
+    gap: 12px;
+}
+
+.post header img {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.post small {
+    color: var(--muted);
+    font-size: inherit;
+}
+
+.photo {
+    width: 100%;
+    height: 330px;
+    margin: 12px 0;
+    border-radius: 16px;
+    object-fit: cover;
+    object-position: 60% 50%;
+}
+
+.post footer {
+    display: flex;
+    gap: 72px;
+    color: var(--muted);
+}
+
+.post footer span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.post footer svg {
+    width: 20px;
+    height: 20px;
+}
+
+.lens {
+    position: absolute;
+    top: 212px;
+    left: 214px;
+    width: 292px;
+    height: 292px;
+    overflow: hidden;
+    border: 10px solid var(--foreground);
+    border-radius: 50%;
+    background: var(--purple);
+    box-shadow: 0 24px 50px var(--shadow);
+}
+
+.lens > img {
+    width: 1100px;
+    margin: -620px 0 0 -560px;
+}
+
+.bar {
+    position: absolute;
+    top: 80px;
+    right: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 24px;
+    height: 136px;
+    padding-right: 42px;
+    background: #000;
+    color: var(--muted);
+}
+
+.bar > i svg {
+    width: 46px;
+    height: 46px;
+}
+
+.button {
+    display: grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: #1d0b27;
+    color: var(--purple);
+}
+
+.button svg {
+    height: 48px;
+}
+
+.is-small {
+    width: 440px;
+    height: 280px;
+}
+
+.is-small .text {
+    left: 26px;
+}
+
+.is-small .brand {
+    gap: 10px;
+    font-size: 23px;
+}
+
+.is-small .brand img {
+    width: 40px;
+    margin: -4px -5px;
+}
+
+.is-small h1 {
+    margin: 13px 0 17px;
+    font-size: 44px;
+}
+
+.is-small .break {
+    display: inline;
+}
+
+.is-small ul {
+    gap: 18px;
+}
+
+.is-small li span,
+.is-small .post {
+    display: none;
+}
+
+.is-small li svg {
+    width: 27px;
+    height: 27px;
+}
+
+.is-small .art {
+    top: 52px;
+    left: 238px;
+}
+
+.is-small .lens {
+    top: 0;
+    left: 0;
+    zoom: 0.64;
+}
+
+.is-small .lens > img {
+    width: 480px;
+    height: 164px;
+    margin: -36px 0 0 -134px;
+    object-fit: cover;
+    object-position: top;
+}
+
+.is-small .bar {
+    top: 128px;
+    height: 116px;
+}

@@ -280,15 +280,42 @@ body {
     height: 500px;
 }
 
+.is-banner .brand {
+    position: absolute;
+    top: 64px;
+    left: 84px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 46px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+}
+
+.is-banner .brand i {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    overflow: hidden;
+    border-radius: 20px;
+}
+
+.is-banner .brand img {
+    position: absolute;
+    top: -25%;
+    left: -25%;
+    width: 150%;
+}
+
 .is-banner > h1 {
-    top: 118px;
-    left: 64px;
-    font-size: 104px;
+    top: 160px;
+    left: 80px;
+    font-size: 102px;
 }
 
 .is-banner > p {
-    top: 346px;
-    left: 68px;
+    top: 382px;
+    left: 84px;
     font-size: 30px;
 }
 
