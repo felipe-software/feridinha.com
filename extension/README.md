@@ -19,6 +19,19 @@ In Firefox private windows, uploads are always anonymous and the session token i
 
 Mozilla reviewers: build steps are in [SOURCE_CODE_REVIEW.md](SOURCE_CODE_REVIEW.md).
 
+## Releasing
+
+Merging a change to the extension's code into `main` creates the GitHub release `extension-vX.Y.Z` (a patch bump), which sends that version to review on Chrome and Firefox. Changes to docs, tests or `store/` alone release nothing.
+
+- **Minor or major version:** run "Release extension" by hand and pick the bump.
+- **Submission failed:** re-run the failed store's job in "Submit extension to the stores", or run that workflow on the release's tag.
+- **Version:** it comes from the last `extension-v*` tag. `package.json` only sets the starting point.
+- **Review still pending on Chrome:** the new version replaces it.
+
+Repository secrets: `CHROME_PUBLISHER_ID`, `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL`, `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY`, `FIREFOX_JWT_ISSUER` and `FIREFOX_JWT_SECRET`.
+
+## Logo and store images
+
 The logo lives here too: `utils/logo.ts` holds the F and `utils/logoBadge.ts` the cloud background. The site, the app and the animated icons draw from them.
 After changing either one, run `bun run build:logo` in `client/` to regenerate every PNG, ICO and SVG of the site, the extension and the app.
 
