@@ -40,6 +40,7 @@ export default function Reviews({ initialReviews }: { initialReviews?: HomeRevie
     return (
         <>
             <Container
+                data-nosnippet
                 variants={containerVariants}
                 initial="hidden"
                 whileInView="visible"

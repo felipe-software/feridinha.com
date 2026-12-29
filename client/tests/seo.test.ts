@@ -27,14 +27,14 @@ const expectedPages: Array<{
         page: "home",
         locale: "pt-BR",
         title: "Feridinha - Upload de arquivo grátis",
-        description: "Faça upload de arquivos grátis, rápido e seguro no Feridinha.",
+        description: "Faça upload de arquivos de até 100MB gratuitamente. Rápido, fácil e seguro.",
         canonical: "https://feridinha.com/",
     },
     {
         page: "home",
         locale: "en",
         title: "Feridinha - Free File Upload",
-        description: "Upload files for free with Feridinha — a fast and secure file upload service.",
+        description: "Upload files up to 100MB for free. Fast, easy and secure.",
         canonical: "https://feridinha.com/en",
     },
     {
