@@ -1,6 +1,9 @@
 {
-    "name": { "message": "Feridinha: salvar fotos e vídeos" },
-    "description": { "message": "Envie do X, Instagram, TikTok e Reddit para o Feridinha.com e copie o link." },
+    "name": { "message": "Feridinha: baixar de redes sociais (X, Instagram, TikTok, Reddit)" },
+    "nameFirefox": { "message": "Feridinha: baixar vídeos de redes sociais" },
+    "description": {
+        "message": "Salve vídeos e fotos do X, Instagram, TikTok e Reddit no Feridinha com um clique e receba um link pronto para compartilhar."
+    },
     "idle": { "message": "Salvar no Feridinha" },
     "loading": { "message": "Salvando no Feridinha" },
     "done": { "message": "Download concluído. Link copiado" },

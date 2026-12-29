@@ -1,11 +1,14 @@
 {
-    "name": { "message": "Feridinha: save photos and videos" },
-    "description": { "message": "Send from X, Instagram, TikTok and Reddit to Feridinha.com and copy the link." },
-    "idle": { "message": "Save to Feridinha" },
-    "loading": { "message": "Saving to Feridinha" },
+    "name": { "message": "The Little F: Social Media Downloader (X, Instagram, TikTok, Reddit)" },
+    "nameFirefox": { "message": "The Little F: Social Media Downloader" },
+    "description": {
+        "message": "Save videos and photos from X, Instagram, TikTok and Reddit to The Little F in one click and get a link ready to share."
+    },
+    "idle": { "message": "Save to The Little F" },
+    "loading": { "message": "Saving to The Little F" },
     "done": { "message": "Download complete. Link copied" },
     "doneWithoutCopy": { "message": "Download complete" },
-    "error": { "message": "Could not save to Feridinha" },
-    "downloadError": { "message": "Saved to Feridinha, but the download failed" },
+    "error": { "message": "Could not save to The Little F" },
+    "downloadError": { "message": "Saved to The Little F, but the download failed" },
     "sessionExpired": { "message": "Your session expired. Log in again at feridinha.com" }
 }
