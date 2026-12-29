@@ -3,15 +3,24 @@ import { useFeatureFlagResult } from "posthog-js/react"
 
 export type HighlightFile = { name: string; mimeType: string }
 export type DailyHighlight = HighlightFile & { credit?: string }
+type DailyHighlightPayload = Partial<DailyHighlight> & { extras?: unknown }
 
-const isHighlight = (item: Partial<DailyHighlight> | null | undefined): item is DailyHighlight =>
+const isHighlight = <T extends Partial<DailyHighlight>>(item: T | null | undefined): item is T & DailyHighlight =>
     typeof item?.name === "string" && typeof item.mimeType === "string"
 
-const useDailyHighlights = (): DailyHighlight[] => {
+const getDayFiles = (day: DailyHighlightPayload | null | undefined): DailyHighlight[] => {
+    if (!isHighlight(day)) return []
+    const extras = Array.isArray(day.extras) ? day.extras.filter(isHighlight) : []
+    return [day, ...extras]
+}
+
+const useDailyHighlights = (): DailyHighlight[][] => {
     const payload = useFeatureFlagResult(DAILY_HIGHLIGHT_FLAG)?.payload
-    const [today, yesterday] = Array.isArray(payload) ? (payload as Partial<DailyHighlight>[]) : []
-    if (!isHighlight(today)) return []
-    return isHighlight(yesterday) ? [today, yesterday] : [today]
+    const [today, yesterday] = Array.isArray(payload) ? (payload as DailyHighlightPayload[]) : []
+    const todayFiles = getDayFiles(today)
+    const yesterdayFiles = getDayFiles(yesterday)
+    if (todayFiles.length === 0) return []
+    return yesterdayFiles.length > 0 ? [todayFiles, yesterdayFiles] : [todayFiles]
 }
 
 export default useDailyHighlights

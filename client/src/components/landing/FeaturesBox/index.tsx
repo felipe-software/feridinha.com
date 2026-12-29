@@ -60,7 +60,7 @@ const FeaturesBox = () => {
             onMouseEnter={disableInterval}
             className={styles.wrapper}
         >
-            {highlights.length > 0 ? <DailyHighlight highlights={highlights} /> : <ExtensionDemo />}
+            {highlights.length > 0 ? <DailyHighlight days={highlights} /> : <ExtensionDemo />}
             <div
                 className={`${cardStyles["card"]} ${cardStyles["card-person-add"]} ${
                     currentActive === "person-add" ? cardStyles["active"] : ""

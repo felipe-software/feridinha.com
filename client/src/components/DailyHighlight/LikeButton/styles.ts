@@ -1,15 +1,10 @@
+import { Showcase } from "@/components/landing/FeaturesBox/ExtensionDemo/styles"
 import styled, { keyframes } from "styled-components"
 
 const SPRING = "cubic-bezier(0.3, 1.2, 0.4, 1)"
 const HEART_CENTER = "1.6875rem"
 const LIKED = "color-mix(in srgb, var(--dracula-red) 75%, var(--base-dark))"
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)"
-
-const appear = keyframes`
-    from {
-        opacity: 0;
-    }
-`
 
 const jelly = keyframes`
     14% { transform: scale(0.88, 0.84); }
@@ -75,7 +70,14 @@ export const LikeArea = styled.div`
     bottom: 1rem;
     left: var(--side);
     isolation: isolate;
-    animation: ${appear} 0.4s 0.55s backwards;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.4s 0.55s;
+
+    ${Showcase}[data-open="true"] & {
+        visibility: visible;
+        opacity: 1;
+    }
 `
 
 export const Pill = styled.button`
