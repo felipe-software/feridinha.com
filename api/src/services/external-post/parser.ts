@@ -1,5 +1,6 @@
 import logger from "@/config/logger";
 import type { ExternalPlatform } from "@/services/external-post/constants";
+import { SafeFetchError } from "@/services/external-post/safeFetchExternal";
 import {
     instagramParsedSchema,
     redditParsedSchema,
@@ -62,7 +63,10 @@ export function parseTiktokHtml(html: string) {
 }
 
 export function parseTikwmJson(json: string) {
-    const { data } = JSON.parse(json);
+    const { code, msg, data } = JSON.parse(json);
+    const isRateLimited = code === -1 && /limit/i.test(msg ?? "");
+    if (isRateLimited) throw new SafeFetchError("rate_limited");
+
     return tiktokParsedSchema.parse({ contentUrl: data?.play, title: data?.title, contentType: "VIDEO" });
 }
 

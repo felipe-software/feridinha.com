@@ -85,6 +85,24 @@ describe("importPost", () => {
         expect(sourceHost).toBe(expectedHost);
     });
 
+    test("tenta o TikWM de novo quando ele limita as requisições", async () => {
+        const link = "https://www.tiktok.com/@example.user/video/1234567890123456789";
+        const tikwmUrl = `https://www.tikwm.com/api/?url=${encodeURIComponent(link)}`;
+        const calls: string[] = [];
+        const pages = {
+            get [tikwmUrl]() {
+                const isFirstCall = calls.filter((url) => url === tikwmUrl).length === 1;
+                return isFirstCall
+                    ? JSON.stringify({ code: -1, msg: "Free Api Limit: 1 request/second." })
+                    : JSON.stringify({ code: 0, data: { play: VIDEO } });
+            },
+        };
+
+        const { sourceHost } = await importPost(link, "tiktok", 1000, fakeFetcher(pages, calls));
+        expect(sourceHost).toBe("www.tikwm.com");
+        expect(calls.filter((url) => url === tikwmUrl)).toHaveLength(2);
+    });
+
     test("tenta uma versão menor e só então informa que o arquivo é grande demais", async () => {
         const large = "https://any-cdn.test/large";
         const pages = {
