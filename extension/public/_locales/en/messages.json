@@ -1,4 +1,5 @@
 {
+    "name": { "message": "Feridinha: save photos and videos" },
     "description": { "message": "Send from X, Instagram, TikTok and Reddit to Feridinha.com and copy the link." },
     "idle": { "message": "Save to Feridinha" },
     "loading": { "message": "Saving to Feridinha" },

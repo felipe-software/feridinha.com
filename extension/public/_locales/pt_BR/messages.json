@@ -1,4 +1,5 @@
 {
+    "name": { "message": "Feridinha: salvar fotos e vídeos" },
     "description": { "message": "Envie do X, Instagram, TikTok e Reddit para o Feridinha.com e copie o link." },
     "idle": { "message": "Salvar no Feridinha" },
     "loading": { "message": "Salvando no Feridinha" },

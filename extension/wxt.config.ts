@@ -5,7 +5,7 @@ export default defineConfig({
     manifestVersion: 3,
     zip: { excludeSources: ["store/**"] },
     manifest: {
-        name: "Feridinha.com",
+        name: "__MSG_name__",
         description: "__MSG_description__",
         default_locale: "en",
         action: {},
