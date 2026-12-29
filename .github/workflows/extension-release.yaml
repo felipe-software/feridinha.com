@@ -1,0 +1,102 @@
+name: Release extension
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - extension/**
+      - "!extension/*.md"
+      - "!extension/.gitignore"
+      - "!extension/.prettierrc"
+      - "!extension/store/**"
+      - "!extension/tests/**"
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Part of the version to increase
+        required: true
+        default: patch
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: read
+
+concurrency:
+  group: extension-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      actions: write
+      contents: write
+
+    defaults:
+      run:
+        working-directory: extension
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
+
+      - name: Check that the extension builds
+        run: |
+          bun install --frozen-lockfile
+          bun run typecheck
+          bun run build
+          bun run build:firefox
+
+      - name: Pick the next version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump || 'patch' }}
+        run: |
+          set -euo pipefail
+
+          last_tag=$(git for-each-ref --count=1 --sort=-version:refname --format='%(refname:short)' 'refs/tags/extension-v*')
+          current=${last_tag#extension-v}
+          if [ -z "$current" ]; then
+            current=$(jq -r .version package.json)
+          fi
+
+          IFS=. read -r major minor patch <<< "$current"
+          case "$BUMP" in
+            major) version="$((major + 1)).0.0" ;;
+            minor) version="$major.$((minor + 1)).0" ;;
+            patch) version="$major.$minor.$((patch + 1))" ;;
+          esac
+
+          git log --no-merges --format='- %s (%h)' "${last_tag:+$last_tag..}HEAD" -- . > "$RUNNER_TEMP/notes.md"
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version **$version** (was $current)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "extension-v$VERSION" \
+            --target "$GITHUB_SHA" \
+            --title "Extension v$VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md"
+
+      - name: Start the store submission for the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: gh workflow run extension-publish.yaml --ref "extension-v$VERSION"
