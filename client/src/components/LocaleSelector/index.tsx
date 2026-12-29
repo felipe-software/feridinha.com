@@ -1,13 +1,13 @@
 "use client"
 
 import type { AppLocale } from "@/i18n/config"
+import { usePathname } from "@/i18n/navigation"
 import brazilFlag from "@discordapp/twemoji/dist/svg/1f1e7-1f1f7.svg"
 import unitedStatesFlag from "@discordapp/twemoji/dist/svg/1f1fa-1f1f8.svg"
 import type { StaticImageData } from "next/image"
 import { useTranslations } from "next-intl"
-import { useEffect, useRef } from "react"
+import { type MouseEvent, useEffect, useRef, useState } from "react"
 import { LuCheck, LuGlobe } from "react-icons/lu"
-import type { Instance } from "tippy.js"
 
 import {
     Check,
@@ -16,6 +16,8 @@ import {
     FlagContainer,
     Menu,
     Option,
+    OptionLink,
+    Panel,
     Popover,
     Trigger,
 } from "./styles"
@@ -35,82 +37,97 @@ export type LocaleSelectorProps = {
 
 export function LocaleSelector({ locale, onChange }: LocaleSelectorProps) {
     const t = useTranslations("Nav")
-    const tooltip = useRef<Instance | null>(null)
+    const pathname = usePathname()
+    const [isOpen, setIsOpen] = useState(false)
     const trigger = useRef<HTMLButtonElement | null>(null)
 
     useEffect(() => {
+        if (!isOpen) return
+
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== "Escape" || !tooltip.current?.state.isVisible) return
+            if (event.key !== "Escape") return
 
             event.preventDefault()
-            const instance = tooltip.current
-            instance.disable()
             trigger.current?.focus()
-            requestAnimationFrame(() => instance.enable())
+            setIsOpen(false)
         }
 
         document.addEventListener("keydown", handleKeyDown)
         return () => document.removeEventListener("keydown", handleKeyDown)
-    }, [])
+    }, [isOpen])
 
-    const handleSelect = (targetLocale: AppLocale) => {
-        if (targetLocale === locale) return
+    const handleSelect = (event: MouseEvent<HTMLAnchorElement>, targetLocale: AppLocale) => {
+        const opensElsewhere = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+        if (opensElsewhere) return
 
-        tooltip.current?.hide()
+        event.preventDefault()
+        setIsOpen(false)
         onChange(targetLocale)
     }
 
-    const content = (
-        <Menu role="group" aria-label={t("languageMenu")}>
-            {languageOrder.map((languageLocale) => {
-                const language = languages[languageLocale]
-                const isCurrent = languageLocale === locale
-
-                return (
-                    <Option
-                        type="button"
-                        key={languageLocale}
-                        aria-current={isCurrent ? "true" : undefined}
-                        aria-label={isCurrent ? `${language.label}, ${t("currentLanguage")}` : language.label}
-                        disabled={isCurrent}
-                        lang={languageLocale}
-                        onClick={() => handleSelect(languageLocale)}
-                    >
-                        <FlagContainer>
-                            <Flag aria-hidden="true" alt="" fill sizes="2rem" src={language.flag} />
-                        </FlagContainer>
-                        <span>{language.label}</span>
-                        <Check aria-hidden="true">{isCurrent && <LuCheck />}</Check>
-                    </Option>
-                )
-            })}
-        </Menu>
-    )
-
     return (
-        <Container>
-            <Popover
-                animation="fade"
-                appendTo="parent"
-
-                content={content}
-                duration={[150, 100]}
-                interactive={true}
-                maxWidth="none"
-                offset={[0, 8]}
-                onCreate={(instance) => {
-                    tooltip.current = instance
-                }}
-                onDestroy={() => {
-                    tooltip.current = null
-                }}
-                placement="bottom-start"
-                trigger="mouseenter focus"
-                hideOnClick={false}
+        <Container
+            onMouseEnter={() => setIsOpen(true)}
+            onMouseLeave={() => setIsOpen(false)}
+            onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false)
+            }}
+        >
+            <Trigger
+                ref={trigger}
+                aria-expanded={isOpen}
+                aria-label={t("selectLanguage")}
+                onClick={() => setIsOpen(true)}
+                onFocus={() => setIsOpen(true)}
+                type="button"
             >
-                <Trigger ref={trigger} aria-label={t("selectLanguage")} type="button">
-                    <LuGlobe aria-hidden="true" />
-                </Trigger>
+                <LuGlobe aria-hidden="true" />
+            </Trigger>
+            <Popover $isOpen={isOpen}>
+                <Panel>
+                    <Menu role="group" aria-label={t("languageMenu")}>
+                        {languageOrder.map((languageLocale) => {
+                            const language = languages[languageLocale]
+                            const isCurrent = languageLocale === locale
+                            const content = (
+                                <>
+                                    <FlagContainer>
+                                        <Flag aria-hidden="true" alt="" fill sizes="2rem" src={language.flag} />
+                                    </FlagContainer>
+                                    <span>{language.label}</span>
+                                    <Check aria-hidden="true">{isCurrent && <LuCheck />}</Check>
+                                </>
+                            )
+
+                            if (isCurrent) {
+                                return (
+                                    <Option
+                                        type="button"
+                                        key={languageLocale}
+                                        aria-current="true"
+                                        aria-label={`${language.label}, ${t("currentLanguage")}`}
+                                        disabled
+                                        lang={languageLocale}
+                                    >
+                                        {content}
+                                    </Option>
+                                )
+                            }
+
+                            return (
+                                <OptionLink
+                                    key={languageLocale}
+                                    href={pathname}
+                                    locale={languageLocale}
+                                    lang={languageLocale}
+                                    onClick={(event) => handleSelect(event, languageLocale)}
+                                >
+                                    {content}
+                                </OptionLink>
+                            )
+                        })}
+                    </Menu>
+                </Panel>
             </Popover>
         </Container>
     )

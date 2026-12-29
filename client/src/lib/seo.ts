@@ -26,7 +26,7 @@ const PAGE_CONFIG: Record<SeoLocale, Record<PublicSeoPage, SeoPageConfig>> = {
     "pt-BR": {
         home: {
             title: "Feridinha - Upload de arquivo grátis",
-            description: "Faça upload de arquivos grátis, rápido e seguro no Feridinha.",
+            description: "Faça upload de arquivos de até 100MB gratuitamente. Rápido, fácil e seguro.",
             pathname: "/",
         },
         faq: {
@@ -48,7 +48,7 @@ const PAGE_CONFIG: Record<SeoLocale, Record<PublicSeoPage, SeoPageConfig>> = {
     en: {
         home: {
             title: "Feridinha - Free File Upload",
-            description: "Upload files for free with Feridinha — a fast and secure file upload service.",
+            description: "Upload files up to 100MB for free. Fast, easy and secure.",
             pathname: "/en",
         },
         faq: {

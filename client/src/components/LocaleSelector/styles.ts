@@ -1,13 +1,13 @@
-import Tooltip from "@/components/Tooltip"
+import { Link } from "@/i18n/navigation"
 import Image from "next/image"
-import styled from "styled-components"
+import styled, { css } from "styled-components"
 
 export const Container = styled.div`
     position: relative;
     display: flex;
     align-items: center;
     flex: 0 0 auto;
-    z-index: 7;
+    z-index: 1001;
 `
 
 export const Trigger = styled.button`
@@ -42,22 +42,36 @@ export const Trigger = styled.button`
     }
 `
 
-export const Popover = styled(Tooltip)`
+export const Popover = styled.div<{ $isOpen: boolean }>`
+    position: absolute;
+    top: 100%;
+    left: 0;
+    padding-top: 0.6667rem;
+    opacity: ${({ $isOpen }) => ($isOpen ? 1 : 0)};
+    visibility: ${({ $isOpen }) => ($isOpen ? "visible" : "hidden")};
+    transition: opacity 0.15s ease, visibility 0.15s ease;
+`
+
+export const Panel = styled.div`
+    --popover-border: #353745;
+
+    position: relative;
     width: 12.5rem;
-    border: 0.0833rem solid #353745;
-    background-color: var(--base-dark-transparent) !important;
+    padding: 0.25rem;
+    border: 0.0833rem solid var(--popover-border);
+    border-radius: var(--border-radius-s);
+    background-color: var(--base-dark-transparent);
     box-shadow: 0 1rem 2.6667rem rgba(8, 8, 14, 0.35);
 
-    .tippy-content {
-        padding: 0.25rem;
-    }
-
-    .tippy-arrow {
-        color: #353745;
-
-        svg {
-            stroke: #353745;
-        }
+    &::before {
+        content: "";
+        position: absolute;
+        bottom: 100%;
+        left: 0.5833rem;
+        width: 1.3333rem;
+        height: 0.6667rem;
+        background-color: var(--popover-border);
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
     }
 `
 
@@ -68,7 +82,7 @@ export const Menu = styled.div`
     width: 100%;
 `
 
-export const Option = styled.button`
+const optionStyles = css`
     display: grid;
     grid-template-columns: 2rem minmax(0, 1fr) 1.3333rem;
     align-items: center;
@@ -98,6 +112,10 @@ export const Option = styled.button`
         filter: brightness(1.1);
         background-color: var(--base);
     }
+`
+
+export const Option = styled.button`
+    ${optionStyles}
 
     &:disabled {
         opacity: 1;
@@ -105,8 +123,10 @@ export const Option = styled.button`
 
         cursor: default;
     }
+`
 
-
+export const OptionLink = styled(Link)`
+    ${optionStyles}
 `
 
 export const FlagContainer = styled.span`
