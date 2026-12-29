@@ -19,6 +19,7 @@ import useExtensionConnection from "@/hooks/useExtensionConnection"
 import useExtensionDemo from "@/hooks/useExtensionDemo"
 import useIsHomeTutorialEnabled from "@/hooks/useIsHomeTutorialEnabled"
 import useLetterPosition from "@/hooks/useLetterPosition"
+import useSite from "@/hooks/useSite"
 import { getBrowserStoreUrl, PUBLISHED_STORES } from "@/lib/extensionStore"
 import { useTranslations } from "next-intl"
 import { FaArrowPointer, FaHandPointer } from "react-icons/fa6"
@@ -26,6 +27,7 @@ import { useInView } from "react-intersection-observer"
 
 const ExtensionDemo = () => {
     const t = useTranslations()
+    const { assetsUrl } = useSite()
     const isEnabled = useIsHomeTutorialEnabled()
     const { status: connection } = useExtensionConnection()
     const isMissing = connection === "missing"
@@ -55,8 +57,8 @@ const ExtensionDemo = () => {
                                 <Photo>
                                     {NETWORKS.map(({ id, clip, poster }) => (
                                         <DemoClip
-                                            src={clip}
-                                            poster={poster}
+                                            src={`${assetsUrl}/${clip}`}
+                                            poster={`${assetsUrl}/${poster}`}
                                             isActive={id === network.id}
                                             isPlaying={isPlaying}
                                             key={id}

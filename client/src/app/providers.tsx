@@ -4,7 +4,9 @@ import "@/lib/suppress-react-ref-warning"
 import { QueryClientProvider } from "@tanstack/react-query"
 import { useState } from "react"
 import queryClient, { createQueryClient } from "@/config/queryClient"
+import type { SiteId } from "@/config/sites"
 import { ServerLoginContext } from "@/hooks/useSession"
+import { SiteContext } from "@/hooks/useSite"
 import { PostHogProvider } from "posthog-js/react"
 import NavBar from "@/components/Navbar"
 import { Modal } from "@/components/Modal"
@@ -37,11 +39,13 @@ const getIcon = ({ type }: any) => {
 
 export function Providers({
     children,
+    siteId,
     isMuralAvailable,
     isOpenSource,
     isLoggedIn,
 }: {
     children: React.ReactNode
+    siteId: SiteId
     isLoggedIn: boolean
     isMuralAvailable: boolean
     isOpenSource: boolean
@@ -74,20 +78,22 @@ export function Providers({
             }}
         >
             <QueryClientProvider client={client}>
-                <ServerLoginContext value={isLoggedIn}>
-                    <NavBar isMuralAvailable={isMuralAvailable} isOpenSource={isOpenSource} />
-                    <LoginCallback />
-                    {children}
-                    <ToastContainer
-                        theme="dark"
-                        autoClose={15000}
-                        closeOnClick={true}
-                        stacked={false}
-                        toastClassName={"toast-notification"}
-                        icon={getIcon}
-                    />
-                    <Modal />
-                </ServerLoginContext>
+                <SiteContext value={siteId}>
+                    <ServerLoginContext value={isLoggedIn}>
+                        <NavBar isMuralAvailable={isMuralAvailable} isOpenSource={isOpenSource} />
+                        <LoginCallback />
+                        {children}
+                        <ToastContainer
+                            theme="dark"
+                            autoClose={15000}
+                            closeOnClick={true}
+                            stacked={false}
+                            toastClassName={"toast-notification"}
+                            icon={getIcon}
+                        />
+                        <Modal />
+                    </ServerLoginContext>
+                </SiteContext>
             </QueryClientProvider>
         </PostHogProvider>
     )

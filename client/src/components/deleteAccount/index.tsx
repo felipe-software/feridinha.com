@@ -7,6 +7,7 @@ import { Box, PageContainer } from "@/components/deleteAccount/styles"
 import { LoginModal } from "@/components/LoginButton"
 import { useModalStore } from "@/hooks/useModalStore"
 import { useHasHydrated, useIsLoggedIn } from "@/hooks/useSession"
+import useSite from "@/hooks/useSite"
 import useUserData from "@/hooks/useUserData"
 import { DELETE_ACCOUNT_PATH } from "@/lib/links"
 import { LOGIN_RETURN_PATH_KEY } from "@/lib/oauth"
@@ -42,6 +43,7 @@ const LATER_ITEMS = [
 
 const DeleteAccount = () => {
     const t = useTranslations("DeleteAccount")
+    const { domain } = useSite()
     const isLoggedIn = useIsLoggedIn()
     const hasHydrated = useHasHydrated()
     const { data: user } = useUserData()
@@ -102,7 +104,7 @@ const DeleteAccount = () => {
                 </div>
                 <p className="hint">
                     {t.rich("help", {
-                        email: (chunks) => <a href="mailto:tos@feridinha.com">{chunks}</a>,
+                        email: (chunks) => <a href={`mailto:tos@${domain}`}>{chunks}</a>,
                     })}
                 </p>
             </Box>

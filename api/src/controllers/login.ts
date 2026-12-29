@@ -1,4 +1,5 @@
-import env, { myEnv } from "@/config/env";
+import { myEnv } from "@/config/env";
+import { getRequestSite } from "@/config/sites";
 import achievements, { achievementsOrder } from "@/handlers/achievements";
 import session from "@/handlers/session";
 import { AUTHENTICATED_USER_INCLUDE } from "@/models/userModel";
@@ -14,6 +15,7 @@ import {
     parseOAuthProvider,
     providerFromSlug,
     providerToSlug,
+    type OAuthProviderAdapter,
     type OAuthProviderSlug,
 } from "@/services/oauth";
 import {
@@ -82,14 +84,17 @@ const sendProviderError = (req: Request, res: Response, error: unknown) => {
     return res.status(status).error(req.t("auth.oauthUpstreamError"), "oauth_upstream_error");
 };
 
-const clientRedirect = (pathname: string, fragmentKey: string, value: string) => {
-    const url = new URL(pathname, env.CLIENT_URL);
+const clientRedirect = (req: Request, pathname: string, fragmentKey: string, value: string) => {
+    const url = new URL(pathname, getRequestSite(req).clientUrl);
     url.hash = `${fragmentKey}=${encodeURIComponent(value)}`;
     return url.toString();
 };
 
-const redirectWithOAuthError = (res: Response, code: string) =>
-    res.redirect(clientRedirect("/", "oauth-error", code));
+const getRedirectUri = (req: Request, adapter: OAuthProviderAdapter) =>
+    getRequestSite(req).toSiteUrl(adapter.redirectUri);
+
+const redirectWithOAuthError = (req: Request, res: Response, code: string) =>
+    res.redirect(clientRedirect(req, "/", "oauth-error", code));
 
 const redirectToApp = (res: Response, params: Record<string, string>) =>
     res.redirect(`${APP_LOGIN_URL}?${new URLSearchParams(params)}`);
@@ -112,7 +117,7 @@ const oauthRedirect: RequestHandler = async (req, res) => {
         ...oauthCookieOptions(provider.slug),
         maxAge: oauthStateMaxAgeMs,
     });
-    res.redirect(provider.adapter.getAuthorizationUrl(state));
+    res.redirect(provider.adapter.getAuthorizationUrl(state, getRedirectUri(req, provider.adapter)));
 };
 
 const startLink: RequestHandler = async (req, res) => {
@@ -137,7 +142,7 @@ const startLink: RequestHandler = async (req, res) => {
         provider: provider.adapter.provider,
         expectedUserId: req.session.user!.id,
     });
-    const redirectUrl = new URL(`/login/${provider.slug}/link/redirect`, provider.adapter.redirectUri);
+    const redirectUrl = new URL(`/login/${provider.slug}/link/redirect`, getRedirectUri(req, provider.adapter));
     redirectUrl.searchParams.set("ticket", ticket);
     res.success(null, { redirectUrl: redirectUrl.toString() }, "oauth_link_started");
 };
@@ -161,7 +166,7 @@ const linkRedirect: RequestHandler = async (req, res) => {
         ...oauthCookieOptions(provider.slug),
         maxAge: oauthStateMaxAgeMs,
     });
-    res.redirect(provider.adapter.getAuthorizationUrl(state));
+    res.redirect(provider.adapter.getAuthorizationUrl(state, getRedirectUri(req, provider.adapter)));
 };
 
 const createApplicationSession = async (userId: string) => {
@@ -193,14 +198,15 @@ const oauthCallback: RequestHandler = async (req, res) => {
 
     if (typeof req.query.error === "string") {
         if (stateData.appChallenge) return redirectToApp(res, { error: "oauth_access_denied" });
-        return redirectWithOAuthError(res, "oauth_access_denied");
+        return redirectWithOAuthError(req, res, "oauth_access_denied");
     }
     if (typeof req.query.code !== "string" || !req.query.code) {
         return res.status(400).error(req.t("auth.oauthCodeInvalid"), "oauth_code_invalid");
     }
 
     try {
-        const token = await provider.adapter.exchangeCode(req.query.code);
+        const redirectUri = getRedirectUri(req, provider.adapter);
+        const token = await provider.adapter.exchangeCode(req.query.code, redirectUri);
         const profile = await provider.adapter.fetchProfile(token.accessToken);
 
         if (stateData.intent === "link") {
@@ -214,7 +220,7 @@ const oauthCallback: RequestHandler = async (req, res) => {
                 providerProfileImage: profile.profileImage,
                 expectedUserId: stateData.expectedUserId,
             });
-            return res.redirect(clientRedirect("/dashboard", "oauth-link", completionTicket));
+            return res.redirect(clientRedirect(req, "/dashboard", "oauth-link", completionTicket));
         }
 
         const { user: oauthUser, isNewUser } = await findOrCreateOAuthUser(
@@ -240,15 +246,16 @@ const oauthCallback: RequestHandler = async (req, res) => {
             isNewUser ? "user_signed_up" : "user_logged_in",
             { oauth_provider: provider.slug },
         );
+        const { clientUrl, cookieDomain } = getRequestSite(req);
         res.cookie("Token", appSession.token, {
             httpOnly: false,
             sameSite: "lax",
             secure: myEnv.NODE_ENV === "production",
             path: "/",
-            domain: myEnv.COOKIE_DOMAIN,
+            domain: cookieDomain,
             maxAge: TOKEN_COOKIE_MAX_AGE,
         });
-        return res.redirect(new URL("/", env.CLIENT_URL).toString());
+        return res.redirect(new URL("/", clientUrl).toString());
     } catch (error) {
         if (stateData.appChallenge) return redirectToApp(res, { error: "oauth_upstream_error" });
         return sendProviderError(req, res, error);

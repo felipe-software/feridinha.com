@@ -1,6 +1,6 @@
 import cryptography from "@/config/cryptography";
-import env from "@/config/env";
 import logger from "@/config/logger";
+import { getRequestSite } from "@/config/sites";
 import constants from "@/constants";
 import { saveUserUploadAndAchievements } from "@/controllers/upload";
 import { ExternalImportError, externalPostImporter } from "@/services/external-post/importer";
@@ -152,10 +152,11 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
             processing_time_ms: time,
         });
 
+        const { clientUrl, filesUrl } = getRequestSite(req);
         return res.send({
             success: true,
-            message: `${env.IMAGE_PREFIX_URL}${uploadName.filename}`,
-            delete: `${env.CLIENT_URL}/delete/${deleteCode}`,
+            message: `${filesUrl}${uploadName.filename}`,
+            delete: `${clientUrl}/delete/${deleteCode}`,
             filename: uploadName.filename,
             code: "new_upload_created",
             mimeType: media.contentType,

@@ -1,5 +1,6 @@
 import { myEnv } from "@/config/env";
 import logger from "@/config/logger";
+import { SITES } from "@/config/sites";
 import achievements from "@/handlers/achievements";
 import { i18nMiddleware } from "@/i18n";
 import { ensureGeralCommunity } from "@/services/muralCommunity";
@@ -20,12 +21,12 @@ import type { ErrorRequestHandler } from "express";
 const app = express();
 app.set("trust proxy", myEnv.PROXY_TRUST);
 app.disable("x-powered-by");
-const clientOrigin = new URL(myEnv.CLIENT_URL).origin;
+const clientOrigins = Object.values(SITES).map(({ clientUrl }) => new URL(clientUrl).origin);
 app.use(
     cors({
         credentials: false,
         maxAge: 86400,
-        origin: (origin, callback) => callback(null, !origin || origin === clientOrigin),
+        origin: (origin, callback) => callback(null, !origin || clientOrigins.includes(origin)),
     }),
 );
 app.use(bodyParser.json({}));

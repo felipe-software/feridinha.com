@@ -1,6 +1,7 @@
 "use client"
 
 import { ExpandableCard } from "@/components/ExpandableCard"
+import useSite from "@/hooks/useSite"
 import { GITHUB_PROFILE_URL } from "@/lib/links"
 import { motion } from "motion/react"
 import { useTranslations } from "next-intl"
@@ -169,6 +170,7 @@ const Container = styled.div`
 
 export default function FaqPageClient() {
     const t = useTranslations("Faq")
+    const { domain } = useSite()
 
     useEffect(() => {
         document.documentElement.style.setProperty("--nav-highlight", "#ffb86c")
@@ -269,7 +271,7 @@ export default function FaqPageClient() {
                             ),
                             email: (chunks) => (
                                 <a
-                                    href="mailto:faq@feridinha.com"
+                                    href={`mailto:faq@${domain}`}
                                     target="_blank"
                                 >
                                     {chunks}
@@ -337,7 +339,7 @@ export default function FaqPageClient() {
                     <p>
                         {t.rich("reportBody", {
                             email: (chunks) => (
-                                <a href="mailto:tos@feridinha.com">{chunks}</a>
+                                <a href={`mailto:tos@${domain}`}>{chunks}</a>
                             ),
                             discord: (chunks) => (
                                 <a
@@ -352,7 +354,7 @@ export default function FaqPageClient() {
                 ),
             },
         ],
-        [t],
+        [domain, t],
     )
 
     return (
@@ -382,7 +384,7 @@ export default function FaqPageClient() {
                     >
                         <FaDiscord /> Discord
                     </a>
-                    <a target="_blank" href="mailto:faq@feridinha.com">
+                    <a target="_blank" href={`mailto:faq@${domain}`}>
                         <LuMail strokeWidth={2.25} /> {t("email")}
                     </a>
                     <a target="_blank" href="https://twitch.tv/Feridinha">

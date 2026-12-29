@@ -3,6 +3,7 @@
 import LoginButton from "@/components/LoginButton"
 import Tooltip from "@/components/Tooltip"
 import { useIsLoggedIn } from "@/hooks/useSession"
+import useSite from "@/hooks/useSite"
 import { AnimatePresence, motion } from "motion/react"
 import { useCallback, useEffect, useState } from "react"
 import { hideAll } from "tippy.js"
@@ -14,6 +15,7 @@ import { useTranslations } from "next-intl"
 export default function TutorialPage() {
     const [currentActive, setCurrentActive] = useState<string | null>(null)
     const isLoggedIn = useIsLoggedIn()
+    const { assetsUrl } = useSite()
     const t = useTranslations("Tutorial")
 
     const handleActive = useCallback(
@@ -84,7 +86,7 @@ export default function TutorialPage() {
                                 <a
                                     target="_blank"
                                     style={{ color: "var(--dracula-cyan)" }}
-                                    href="https://c.feridinha.com/eD3Uj.mp4"
+                                    href={`${assetsUrl}/eD3Uj.mp4`}
                                     onClick={(e) => e.stopPropagation()}
                                 >
                                     {t("dankchatVideo")}

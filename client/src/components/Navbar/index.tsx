@@ -11,6 +11,7 @@ import Nav from "@/components/Navbar/styles"
 import { OpenSourceBadge } from "@/components/OpenSourceBadge"
 import Tooltip from "@/components/Tooltip"
 import { useIsLoggedIn } from "@/hooks/useSession"
+import useSite from "@/hooks/useSite"
 import useUserData from "@/hooks/useUserData"
 import { AnimatePresence, motion } from "motion/react"
 import { useLocale, useTranslations } from "next-intl"
@@ -56,6 +57,7 @@ function NavLinks({
     isMuralAvailable?: boolean
 }) {
     const t = useTranslations("Nav")
+    const { hasSync } = useSite()
 
     return (
         <>
@@ -63,13 +65,15 @@ function NavLinks({
             <LinkBase path="/">{t("upload")}</LinkBase>
             <LinkBase path="/tutorial">{t("tutorial")}</LinkBase>
             <LinkBase path="/faq">{t("faq")}</LinkBase>
-            <a
-                href="https://sync.feridinha.com"
-                target="_blank"
-                rel="nofollow external noopener noreferrer"
-            >
-                Sync
-            </a>
+            {hasSync && (
+                <a
+                    href="https://sync.feridinha.com"
+                    target="_blank"
+                    rel="nofollow external noopener noreferrer"
+                >
+                    Sync
+                </a>
+            )}
 
             {isLoggedIn ? <LinkBase path="/dashboard">{t("dashboard")}</LinkBase> : <LoginButton />}
         </>
@@ -110,6 +114,7 @@ function NavBar_({
     const t = useTranslations("Nav")
 
     const user = useUserData()
+    const { locales, wordmark } = useSite()
     const isLoggedIn = useIsLoggedIn()
 
     const handleMenu = () => {
@@ -141,8 +146,8 @@ function NavBar_({
 
     return (
         <Nav>
-            <LocaleSelector locale={locale} onChange={handleLocaleChange} />
-            <Link href="/" className="logo" aria-label="Feridinha.com">
+            {locales.length > 1 && <LocaleSelector locale={locale} onChange={handleLocaleChange} />}
+            <Link href="/" className="logo" aria-label={wordmark}>
                 <LogoText
                     aria-hidden="true"
                     style={{ zIndex: 7, position: "relative" }}
@@ -150,7 +155,7 @@ function NavBar_({
                     autoAnimateTiming={10000}
                     autoAnimateDelay={0}
                 >
-                    Feridinha.com
+                    {wordmark}
                 </LogoText>
             </Link>
             <div className="description-container">

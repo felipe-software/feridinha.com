@@ -15,6 +15,7 @@ import { IS_MURAL_AVAILABLE, IS_OPEN_SOURCE_ALREADY } from "@/config/features"
 import { routing } from "@/i18n/routing"
 import { hasSessionCookie } from "@/services/api/server"
 import { buildRootMetadata, buildSiteJsonLd, serializeJsonLd } from "@/lib/seo"
+import { getRequestSite } from "@/lib/requestSite"
 import type { AppLocale } from "@/i18n/config"
 
 type LocaleLayoutProps = {
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: LocaleLayoutProps): Promise<M
     const { locale } = await params
     if (!hasLocale(routing.locales, locale)) notFound()
 
-    return buildRootMetadata(locale as AppLocale)
+    return buildRootMetadata(locale as AppLocale, await getRequestSite())
 }
 
 export default async function RootLayout({ children, params }: LocaleLayoutProps) {
@@ -38,14 +39,15 @@ export default async function RootLayout({ children, params }: LocaleLayoutProps
     if (!hasLocale(routing.locales, locale)) notFound()
 
     setRequestLocale(locale)
-    const jsonLd = buildSiteJsonLd(locale as AppLocale)
+    const site = await getRequestSite()
+    const jsonLd = buildSiteJsonLd(site)
     const isLoggedIn = await hasSessionCookie()
 
     return (
         <ViewTransitions>
             <html lang={locale}>
                 <head>
-                    <link rel="preconnect" href={process.env.NEXT_PUBLIC_API_URL} crossOrigin="anonymous" />
+                    <link rel="preconnect" href={site.apiUrl} crossOrigin="anonymous" />
                     <script
                         type="application/ld+json"
                         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
@@ -58,6 +60,7 @@ export default async function RootLayout({ children, params }: LocaleLayoutProps
                         <NuqsAdapter>
                             <StyledComponentsRegistry>
                                 <Providers
+                                    siteId={site.id}
                                     isMuralAvailable={IS_MURAL_AVAILABLE}
                                     isOpenSource={IS_OPEN_SOURCE_ALREADY}
                                     isLoggedIn={isLoggedIn}

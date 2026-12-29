@@ -1,8 +1,9 @@
+import { getBrowserSite } from "@/config/sites"
 import { getStoredLocale } from "@/i18n/client"
 import axios from "axios"
 
 export const axiosClient = axios.create({
-    baseURL: process.env.NEXT_PUBLIC_API_URL,
+    baseURL: getBrowserSite().apiUrl,
     validateStatus: () => true,
 })
 

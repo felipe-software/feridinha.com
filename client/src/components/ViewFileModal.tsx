@@ -1,6 +1,7 @@
 import { FilePreview } from "@/components/FilePreview"
 import { Upload } from "@/hooks/useUserDataStore"
-import { cdnUrl, formatFileSize } from "@/utils"
+import useSite from "@/hooks/useSite"
+import { formatFileSize } from "@/utils"
 import styled from "styled-components"
 
 export const ModalBase = styled.div`
@@ -77,9 +78,11 @@ const Container = styled.div`
 `
 
 export const ViewFileModal = ({ file }: { file: Upload }) => {
+    const { filesUrl } = useSite()
+
     return (
         <Container onClick={(e) => e.stopPropagation()}>
-            <a target="_blank" href={`${cdnUrl}/${file.name}`}>{file.name}</a>
+            <a target="_blank" href={`${filesUrl}/${file.name}`}>{file.name}</a>
             <div className="metadata">
                 <span>{formatFileSize(file.size)}</span>
                 <span>{file.mimeType}</span>

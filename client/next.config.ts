@@ -23,6 +23,9 @@ const nextConfig: NextConfig = {
             { hostname: "c.feridinha.com" },
             { hostname: "f.feridinha.com" },
             { hostname: "feridinha.com" },
+            { hostname: "c.thelittlef.com" },
+            { hostname: "f.thelittlef.com" },
+            { hostname: "thelittlef.com" },
         ],
     },
     async rewrites() {

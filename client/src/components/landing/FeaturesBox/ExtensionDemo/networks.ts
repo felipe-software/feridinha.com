@@ -37,8 +37,8 @@ export const NETWORKS: Network[] = [
     {
         id: "twitter",
         Logo: FaXTwitter,
-        clip: "https://c.feridinha.com/nFkgU.mp4",
-        poster: "https://c.feridinha.com/rGniT.webp",
+        clip: "nFkgU.mp4",
+        poster: "rGniT.webp",
         actions: [
             { icons: [X_REPLY], count: 23 },
             { icons: [X_REPOST], count: 148 },
@@ -49,16 +49,16 @@ export const NETWORKS: Network[] = [
     {
         id: "instagram",
         Logo: FaInstagram,
-        clip: "https://c.feridinha.com/FaDIT.mp4",
-        poster: "https://c.feridinha.com/wlDF8.webp",
+        clip: "FaDIT.mp4",
+        poster: "wlDF8.webp",
         actions: [{ icons: [INSTAGRAM_LIKE] }, { icons: [INSTAGRAM_COMMENT] }, { icons: [INSTAGRAM_SHARE] }],
         endActions: [{ icons: [INSTAGRAM_BOOKMARK] }],
     },
     {
         id: "tiktok",
         Logo: FaTiktok,
-        clip: "https://c.feridinha.com/eobOi.mp4",
-        poster: "https://c.feridinha.com/HoWnp.webp",
+        clip: "eobOi.mp4",
+        poster: "HoWnp.webp",
         actions: [
             { icons: [TIKTOK_LIKE], count: 912 },
             { icons: [TIKTOK_COMMENT], count: 23 },
@@ -69,8 +69,8 @@ export const NETWORKS: Network[] = [
     {
         id: "reddit",
         Logo: FaReddit,
-        clip: "https://c.feridinha.com/BdzHg.mp4",
-        poster: "https://c.feridinha.com/d9d7u.webp",
+        clip: "BdzHg.mp4",
+        poster: "d9d7u.webp",
         actions: [
             { icons: [REDDIT_UPVOTE, REDDIT_DOWNVOTE], count: 912 },
             { icons: [REDDIT_COMMENT], count: 23 },

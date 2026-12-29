@@ -1,4 +1,5 @@
 import { useModalStore } from "@/hooks/useModalStore"
+import useSite from "@/hooks/useSite"
 import { useLocale, useTranslations } from "next-intl"
 import { ModalBase } from "@/components/ViewFileModal"
 import { FaDiscord, FaGoogle, FaTwitch } from "react-icons/fa6"
@@ -171,9 +172,10 @@ const providerIcons = {
 export const LoginModal = () => {
     const t = useTranslations("Auth")
     const locale = useLocale() as AppLocale
+    const site = useSite()
 
     const handleLogin = (provider: OAuthProviderName) => {
-        window.location.assign(getOAuthLoginUrl(process.env.NEXT_PUBLIC_API_URL as string, provider))
+        window.location.assign(getOAuthLoginUrl(site.apiUrl, provider))
     }
 
     return (
@@ -198,7 +200,7 @@ export const LoginModal = () => {
             <p>
                 {t.rich("loginAgreement", {
                     terms: (chunks) => (
-                        <a href={getTermsUrl(locale)} target="_blank">
+                        <a href={getTermsUrl(locale, site)} target="_blank">
                             {chunks}
                         </a>
                     ),

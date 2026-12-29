@@ -1,7 +1,13 @@
 import { myEnv } from "@/config/env";
 import logger from "@/config/logger";
+import { SITES, THELITTLEF_ZONE_ID } from "@/config/sites";
 
 import axios from "axios";
+
+const PURGE_TARGETS = [
+    { zoneId: myEnv.CLOUDFLARE_PURGE_ZONE_ID, cdnUrl: SITES.feridinha.cdnUrl },
+    { zoneId: THELITTLEF_ZONE_ID, cdnUrl: SITES.thelittlef.cdnUrl },
+];
 const isDisabled = !myEnv.CLOUDFLARE_PURGE_CACHE_TOKEN || !myEnv.CLOUDFLARE_PURGE_ZONE_ID;
 export const acceptAnyStatus = () => true;
 
@@ -22,22 +28,20 @@ export const purgeCacheFromCdn = async (
         logger.warn(`Cloudflare API is disabled, can't cache from ${filename}`);
         return false;
     }
-    const url = `${myEnv.S3_RESULT_URL}/${filename}`;
+    const purgeTarget = async ({ zoneId, cdnUrl }: (typeof PURGE_TARGETS)[number]) => {
+        const url = `${cdnUrl}/${filename}`;
+        logger.info({ msg: "Deletando cache de CDN", url, filename });
 
-    logger.info({ msg: "Deletando cache de CDN", url, filename });
+        const response = await client.post(`/zones/${zoneId}/purge_cache`, { files: [url] });
+        const isPurged = Boolean(response.data?.success);
+        if (!isPurged) {
+            logger.error({ zoneId, msg: "Erro ao tentar apagar cache da cloudflare", filename, url });
+        }
+        return isPurged;
+    };
 
-    const response = await client.post(`/zones/${myEnv.CLOUDFLARE_PURGE_ZONE_ID}/purge_cache`, {
-        files: [url],
-    });
-    if (!response.data?.success) {
-        logger.error({
-            zoneId: myEnv.CLOUDFLARE_PURGE_ZONE_ID,
-            msg: "Erro ao tentar apagar cache da cloudflare",
-            filename,
-            url,
-        });
-    }
-    return response.data?.success;
+    const results = await Promise.all(PURGE_TARGETS.map(purgeTarget));
+    return results.every(Boolean);
 };
 
 const cloudflare = { purgeCacheFromCdn };

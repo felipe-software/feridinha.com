@@ -4,7 +4,8 @@ import Loading from "@/components/Loading"
 import { ALBUM_QUERY_KEY, useAlbumQuery } from "@/hooks/useAlbumQuery"
 import { PageContainer } from "@/components/dashboard/styles"
 import useMediaUrl from "@/hooks/useMediaUrl"
-import { cdnUrl, formatFileSize } from "@/utils"
+import useSite from "@/hooks/useSite"
+import { formatFileSize } from "@/utils"
 import { motion } from "motion/react"
 import { useLocale, useTranslations } from "next-intl"
 import { useParams } from "next/navigation"
@@ -200,13 +201,14 @@ const AlbumItem = ({
 }) => {
     const type = getFileType(upload.mimeType)
     const mediaUrl = useMediaUrl(upload)
+    const { filesUrl } = useSite()
     const t = useTranslations("Album")
 
     return (
         <div className="item" key={upload.name} style={{ viewTransitionName: "page-content" }}>
             <div className="title">
                 <a
-                    href={`${cdnUrl}/${upload.name}`}
+                    href={`${filesUrl}/${upload.name}`}
                     target="_blank"
                 >
                     {upload.name}
