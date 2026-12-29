@@ -1,15 +1,8 @@
-import { Backdrop, Fitted, HighlightPhoto } from "@/components/DailyHighlight/styles"
-import styled, { keyframes } from "styled-components"
+import { HighlightPhoto } from "@/components/DailyHighlight/styles"
+import { Showcase } from "@/components/landing/FeaturesBox/ExtensionDemo/styles"
+import styled from "styled-components"
 
 const SPRING = "cubic-bezier(0.3, 1.2, 0.4, 1)"
-const DISTANCE = "max(var(--offset), -1 * var(--offset))"
-const CROP = `min(1, ${DISTANCE} * 1.8)`
-
-const appear = keyframes`
-    from {
-        opacity: 0;
-    }
-`
 
 export const CarouselPhoto = styled(HighlightPhoto)`
     --side: 0rem;
@@ -43,35 +36,18 @@ export const Slide = styled.div`
     background-color: var(--dracula-base);
     scroll-snap-align: center;
 
-    && ${Fitted} > :first-child {
-        translate: calc(var(--offset) * -45%);
-    }
-
-    && ${Backdrop} {
-        filter: blur(calc(1.5rem * (1 - ${CROP}))) brightness(calc(0.55 + 0.45 * ${CROP}));
-        scale: calc(1.2 - 0.2 * ${CROP});
-    }
-
-    && ${Backdrop} .preview {
-        object-position: 50% 25%;
-    }
-
-    && ${Backdrop} ~ * {
-        opacity: calc(1 - ${CROP}) !important;
-    }
-
     &::after {
         content: "";
         position: absolute;
         inset: 0;
         background-color: var(--base-dark);
-        opacity: calc(${DISTANCE} * 0.35);
+        opacity: 0;
         transition: opacity 0.2s;
         pointer-events: none;
     }
 
-    &:has(> button:hover)::after {
-        opacity: 0;
+    &:has(> button:not(:hover))::after {
+        opacity: 0.35;
     }
 `
 
@@ -97,7 +73,6 @@ export const Arrow = styled.button<{ $side: "left" | "right" }>`
     border-radius: 999rem;
     background-color: var(--foreground);
     color: var(--base-dark);
-    font-size: 1.25rem;
     translate: 0 -50%;
     cursor: pointer;
     transition:
@@ -110,6 +85,13 @@ export const Arrow = styled.button<{ $side: "left" | "right" }>`
 
     &:active {
         scale: 0.93;
+    }
+
+    svg {
+        width: 1.625rem;
+        height: 1.625rem;
+        stroke-width: 3;
+        translate: ${({ $side }) => ($side === "left" ? "-0.0625rem" : "0.0625rem")};
     }
 
     &:focus-visible {
@@ -134,7 +116,14 @@ export const Thumbnails = styled.div`
     bottom: 1rem;
     display: flex;
     gap: 0.75rem;
-    animation: ${appear} 0.4s 0.55s backwards;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.4s 0.55s;
+
+    ${Showcase}[data-open="true"] & {
+        visibility: visible;
+        opacity: 1;
+    }
 
     button {
         position: relative;

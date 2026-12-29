@@ -79,7 +79,6 @@ const DailyHighlight = ({ days }: { days: Highlight[][] }) => {
                         <HighlightCarousel
                             files={files}
                             position={position}
-                            isOpen={isOpen}
                             onPositionChange={setSelectedPosition}
                             onRatio={setRatio}
                             key={day}
@@ -89,7 +88,7 @@ const DailyHighlight = ({ days }: { days: Highlight[][] }) => {
                             <FittedMedia file={file} hasControls onRatio={setRatio} key={file.name} />
                         </HighlightPhoto>
                     )}
-                    {isOpen && <LikeButton name={file.name} key={file.name} />}
+                    <LikeButton name={file.name} key={file.name} />
                 </Frame>
                 {isOpen && (
                     <Footnote>

@@ -10,21 +10,17 @@ import {
 import { FilePreview } from "@/components/FilePreview"
 import type { DailyHighlight } from "@/hooks/useDailyHighlights"
 import { useTranslations } from "next-intl"
-import { type CSSProperties, useRef } from "react"
+import { useRef } from "react"
 import { LuChevronLeft, LuChevronRight } from "react-icons/lu"
 
 type HighlightCarouselProps = {
     files: DailyHighlight[]
     position: number
-    isOpen: boolean
     onPositionChange: (position: number) => void
     onRatio: (ratio: number) => void
 }
 
-const getClamped = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
-const getOffset = (distance: number) => getClamped(distance, -1, 1)
-
-const HighlightCarousel = ({ files, position, isOpen, onPositionChange, onRatio }: HighlightCarouselProps) => {
+const HighlightCarousel = ({ files, position, onPositionChange, onRatio }: HighlightCarouselProps) => {
     const t = useTranslations("DailyHighlight")
     const trackRef = useRef<HTMLDivElement>(null)
     const lastPosition = files.length - 1
@@ -35,10 +31,7 @@ const HighlightCarousel = ({ files, position, isOpen, onPositionChange, onRatio 
         const scrollRange = track.scrollWidth - track.clientWidth
         if (scrollRange <= 0) return
         const progress = (track.scrollLeft / scrollRange) * lastPosition
-        Array.from(track.children).forEach((slide, index) => {
-            if (slide instanceof HTMLElement) slide.style.setProperty("--offset", `${getOffset(index - progress)}`)
-        })
-        onPositionChange(Math.round(getClamped(progress, 0, lastPosition)))
+        onPositionChange(Math.max(0, Math.min(lastPosition, Math.round(progress))))
     }
 
     const goTo = (target: number) => {
@@ -54,7 +47,7 @@ const HighlightCarousel = ({ files, position, isOpen, onPositionChange, onRatio 
             <CarouselPhoto>
                 <Track ref={trackRef} onScroll={handleScroll}>
                     {files.map((file, index) => (
-                        <Slide style={{ "--offset": getOffset(index) } as CSSProperties} key={file.name}>
+                        <Slide key={file.name}>
                             <FittedMedia
                                 file={file}
                                 isActive={index === position}
@@ -91,25 +84,23 @@ const HighlightCarousel = ({ files, position, isOpen, onPositionChange, onRatio 
                     <LuChevronRight />
                 </Arrow>
             </CarouselPhoto>
-            {isOpen && (
-                <Thumbnails>
-                    {files.map((file, index) => (
-                        <button
-                            type="button"
-                            aria-label={getLabel(index)}
-                            aria-pressed={index === position}
-                            onClick={() => goTo(index)}
-                            key={file.name}
-                        >
-                            <FilePreview
-                                upload={file}
-                                videoProps={{ controls: false, muted: true, onLoadedMetadata: showBackdropFrame }}
-                                shouldHideData
-                            />
-                        </button>
-                    ))}
-                </Thumbnails>
-            )}
+            <Thumbnails>
+                {files.map((file, index) => (
+                    <button
+                        type="button"
+                        aria-label={getLabel(index)}
+                        aria-pressed={index === position}
+                        onClick={() => goTo(index)}
+                        key={file.name}
+                    >
+                        <FilePreview
+                            upload={file}
+                            videoProps={{ controls: false, muted: true, onLoadedMetadata: showBackdropFrame }}
+                            shouldHideData
+                        />
+                    </button>
+                ))}
+            </Thumbnails>
         </>
     )
 }
