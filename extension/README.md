@@ -28,7 +28,7 @@ Merging a change to the extension's code into `main` creates the GitHub release 
 - **Version:** it comes from the last `extension-v*` tag. `package.json` only sets the starting point.
 - **Review still pending on Chrome:** the new version replaces it.
 
-Repository secrets: `CHROME_PUBLISHER_ID`, `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL`, `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY`, `FIREFOX_JWT_ISSUER` and `FIREFOX_JWT_SECRET`.
+Repository secrets: `CHROME_PUBLISHER_ID`, `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL`, `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY`, `FIREFOX_API_KEY` and `FIREFOX_API_SECRET`.
 
 ## Logo and store images
 

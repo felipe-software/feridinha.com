@@ -62,6 +62,6 @@ jobs:
         env:
           FIREFOX_CHANNEL: listed
           FIREFOX_EXTENSION_ID: extension@feridinha.com
-          FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
-          FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
+          FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_API_KEY }}
+          FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_API_SECRET }}
         run: bunx wxt submit --firefox-zip .output/*-firefox.zip --firefox-sources-zip .output/*-sources.zip
