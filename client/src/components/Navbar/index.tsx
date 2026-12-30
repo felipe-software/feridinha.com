@@ -114,7 +114,7 @@ function NavBar_({
     const t = useTranslations("Nav")
 
     const user = useUserData()
-    const { locales, wordmark } = useSite()
+    const { wordmark } = useSite()
     const isLoggedIn = useIsLoggedIn()
 
     const handleMenu = () => {
@@ -146,7 +146,7 @@ function NavBar_({
 
     return (
         <Nav>
-            {locales.length > 1 && <LocaleSelector locale={locale} onChange={handleLocaleChange} />}
+            <LocaleSelector locale={locale} onChange={handleLocaleChange} />
             <Link href="/" className="logo" aria-label={wordmark}>
                 <LogoText
                     aria-hidden="true"

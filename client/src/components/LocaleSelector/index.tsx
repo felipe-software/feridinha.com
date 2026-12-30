@@ -1,7 +1,9 @@
 "use client"
 
+import useSite from "@/hooks/useSite"
 import type { AppLocale } from "@/i18n/config"
 import { usePathname } from "@/i18n/navigation"
+import { getCanonicalLocaleHref, getVisitorLocaleHref } from "@/i18n/switchLocale"
 import brazilFlag from "@discordapp/twemoji/dist/svg/1f1e7-1f1f7.svg"
 import unitedStatesFlag from "@discordapp/twemoji/dist/svg/1f1fa-1f1f8.svg"
 import type { StaticImageData } from "next/image"
@@ -38,7 +40,9 @@ export type LocaleSelectorProps = {
 export function LocaleSelector({ locale, onChange }: LocaleSelectorProps) {
     const t = useTranslations("Nav")
     const pathname = usePathname()
+    const site = useSite()
     const [isOpen, setIsOpen] = useState(false)
+    const getLocaleHref = isOpen ? getVisitorLocaleHref : getCanonicalLocaleHref
     const trigger = useRef<HTMLButtonElement | null>(null)
 
     useEffect(() => {
@@ -58,7 +62,8 @@ export function LocaleSelector({ locale, onChange }: LocaleSelectorProps) {
 
     const handleSelect = (event: MouseEvent<HTMLAnchorElement>, targetLocale: AppLocale) => {
         const opensElsewhere = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
-        if (opensElsewhere) return
+        const leavesSite = !site.locales.includes(targetLocale)
+        if (opensElsewhere || leavesSite) return
 
         event.preventDefault()
         setIsOpen(false)
@@ -117,7 +122,8 @@ export function LocaleSelector({ locale, onChange }: LocaleSelectorProps) {
                             return (
                                 <OptionLink
                                     key={languageLocale}
-                                    href={pathname}
+                                    href={getLocaleHref({ site, locale: languageLocale, pathname })}
+                                    hrefLang={languageLocale}
                                     locale={languageLocale}
                                     lang={languageLocale}
                                     onClick={(event) => handleSelect(event, languageLocale)}

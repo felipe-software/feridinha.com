@@ -6,7 +6,7 @@ import { metadata as deleteMetadata } from "@/app/[locale]/delete/layout"
 import { metadata as muralMetadata } from "@/app/[locale]/mural/layout"
 import { SEO_REDIRECTS } from "@/config/seoRedirects"
 import { getSiteByHost, SITES } from "@/config/sites"
-import { getLocaleSwitchHref } from "@/i18n/switchLocale"
+import { getCanonicalLocaleHref, getLocaleSwitchHref, getVisitorLocaleHref } from "@/i18n/switchLocale"
 import {
     buildPageMetadata,
     getSitemapEntries,
@@ -205,6 +205,17 @@ describe("SEO redirects and localized external documents", () => {
             "/tutorial?source=sharex&step=2",
         )
         expect(getLocaleSwitchHref("/faq", "")).toBe("/faq")
+    })
+
+    test("the closed language menu links to the other domain and the open one follows the visitor", () => {
+        const english = { site: SITES.feridinha, locale: "en", pathname: "/faq" } as const
+        const portuguese = { site: SITES.thelittlef, locale: "pt-BR", pathname: "/faq" } as const
+
+        expect(getCanonicalLocaleHref(english)).toBe("https://thelittlef.com/faq")
+        expect(getVisitorLocaleHref(english)).toBe("/faq")
+        expect(getCanonicalLocaleHref({ ...english, locale: "pt-BR" })).toBe("/faq")
+        expect(getCanonicalLocaleHref(portuguese)).toBe("https://feridinha.com/faq")
+        expect(getVisitorLocaleHref(portuguese)).toBe("https://feridinha.com/pt-BR/faq")
     })
 
     test("static terms pages declare localized canonical and hreflang metadata", async () => {

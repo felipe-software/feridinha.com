@@ -60,6 +60,11 @@ export const SITES: Record<SiteId, Site> = {
     }),
 }
 
+export const LOCALE_SITES: Record<AppLocale, Site> = {
+    "pt-BR": SITES.feridinha,
+    en: SITES.thelittlef,
+}
+
 export const getSiteByHost = (host: string | null | undefined): Site => {
     const hostname = host?.split(":")[0].toLowerCase() ?? ""
     return hostname.split(".").includes("thelittlef") ? SITES.thelittlef : SITES.feridinha
