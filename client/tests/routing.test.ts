@@ -482,8 +482,8 @@ describe("site chosen by country and language", () => {
             ["Portuguese in Brazil", { url: `${feridinha}/faq`, country: "BR", language: "pt-BR" }, null],
             ["Portuguese abroad", { url: `${feridinha}/faq`, country: "PT", language: "pt-PT" }, null],
             ["English in Brazil", { url: `${feridinha}/en/faq`, country: "BR", language: "en-US" }, null],
-            ["English abroad", { url: `${feridinha}/faq?a=1`, country: "US", language: "en-US" }, `${thelittlef}/faq?a=1`],
-            ["English URL abroad", { url: `${feridinha}/en/faq`, country: "US" }, `${thelittlef}/faq`],
+            ["English abroad", { url: `${feridinha}/faq?a=1`, country: "US", language: "en-US" }, null],
+            ["English URL abroad", { url: `${feridinha}/en/faq`, country: "US" }, null],
             ["Brazil on The Little F", { url: `${thelittlef}/faq`, country: "BR", language: "en-US" }, `${feridinha}/faq`],
             ["Portuguese on The Little F", { url: `${thelittlef}/`, country: "PT", language: "pt-PT" }, `${feridinha}/`],
             ["English abroad on The Little F", { url: `${thelittlef}/`, country: "US", language: "en-US" }, null],
@@ -497,26 +497,36 @@ describe("site chosen by country and language", () => {
         }
     })
 
-    test("choosing English with a Portuguese browser abroad does not loop", () => {
-        const location = visit({ url: `${feridinha}/en`, country: "PT", language: "pt-PT", cookie: english })
-        expect(location).toBe(`${thelittlef}/?lang=en`)
-        expect(visit({ url: location!, country: "PT", language: "pt-PT" })).toBeNull()
-        expect(visit({ url: `${thelittlef}/faq`, country: "PT", language: "pt-PT", cookie: english })).toBeNull()
+    test("feridinha.com never sends visitors to The Little F", () => {
+        for (const country of ["BR", "US", "PT", "XX"]) {
+            for (const language of ["en-US", "pt-BR", "fr-FR"]) {
+                for (const path of ["/", "/en", "/en/faq", "/faq?a=1"]) {
+                    const input = { url: `${feridinha}${path}`, country, language, cookie: english }
+                    expect(visit(input), `${country}:${language}:${path}`).toBeNull()
+                }
+            }
+        }
+    })
+
+    test("choosing English keeps a Portuguese browser on The Little F", () => {
+        const portugal = { country: "PT", language: "pt-PT" }
+        expect(visit({ url: `${thelittlef}/?lang=en`, ...portugal })).toBeNull()
+        expect(visit({ url: `${thelittlef}/faq`, cookie: english, ...portugal })).toBeNull()
     })
 
     test("never moves sessions, the extension welcome, the app account page or unknown countries", () => {
-        const abroad = { country: "US", language: "en-US" }
-        expect(visit({ url: `${feridinha}/dashboard`, cookie: "fd_session=x", ...abroad })).toBeNull()
-        expect(visit({ url: `${feridinha}/`, cookie: "Token=x", ...abroad })).toBeNull()
-        expect(visit({ url: `${feridinha}/?extension`, ...abroad })).toBeNull()
-        expect(visit({ url: `${feridinha}/en/delete-account`, ...abroad })).toBeNull()
-        expect(visit({ url: `${feridinha}/`, method: "POST", ...abroad })).toBeNull()
-        expect(visit({ url: `${feridinha}/`, country: "XX", language: "en-US" })).toBeNull()
-        expect(visit({ url: `${feridinha}/`, language: "en-US" })).toBeNull()
+        const brazil = { country: "BR", language: "pt-BR" }
+        expect(visit({ url: `${thelittlef}/dashboard`, cookie: "fd_session=x", ...brazil })).toBeNull()
+        expect(visit({ url: `${thelittlef}/`, cookie: "Token=x", ...brazil })).toBeNull()
+        expect(visit({ url: `${thelittlef}/?extension`, ...brazil })).toBeNull()
+        expect(visit({ url: `${thelittlef}/en/delete-account`, ...brazil })).toBeNull()
+        expect(visit({ url: `${thelittlef}/`, method: "POST", ...brazil })).toBeNull()
+        expect(visit({ url: `${thelittlef}/`, country: "XX", language: "pt-BR" })).toBeNull()
+        expect(visit({ url: `${thelittlef}/`, language: "pt-BR" })).toBeNull()
     })
 
     test("never redirects to a third domain", () => {
-        const location = visit({ url: `${feridinha}/en//evil.com`, country: "US", language: "en-US" })
-        expect(new URL(location!).host).toBe("thelittlef.com")
+        const location = visit({ url: `${thelittlef}/en//evil.com`, country: "BR", language: "pt-BR" })
+        expect(new URL(location!).host).toBe("feridinha.com")
     })
 })
