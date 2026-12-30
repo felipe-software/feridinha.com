@@ -518,11 +518,24 @@ describe("site chosen by country and language", () => {
         const brazil = { country: "BR", language: "pt-BR" }
         expect(visit({ url: `${thelittlef}/dashboard`, cookie: "fd_session=x", ...brazil })).toBeNull()
         expect(visit({ url: `${thelittlef}/`, cookie: "Token=x", ...brazil })).toBeNull()
-        expect(visit({ url: `${thelittlef}/?extension`, ...brazil })).toBeNull()
+        expect(visit({ url: `${thelittlef}/extension`, ...brazil })).toBeNull()
         expect(visit({ url: `${thelittlef}/en/delete-account`, ...brazil })).toBeNull()
         expect(visit({ url: `${thelittlef}/`, method: "POST", ...brazil })).toBeNull()
         expect(visit({ url: `${thelittlef}/`, country: "XX", language: "pt-BR" })).toBeNull()
         expect(visit({ url: `${thelittlef}/`, language: "pt-BR" })).toBeNull()
+    })
+
+    test("the old extension link opens the extension page of the same site", () => {
+        const cases = [
+            [`${feridinha}/?extension`, `${feridinha}/extension`],
+            [`${feridinha}/en?extension`, `${feridinha}/en/extension`],
+            [`${feridinha}/en/?extension`, `${feridinha}/en/extension`],
+            [`${thelittlef}/?extension&lang=en`, `${thelittlef}/extension?lang=en`],
+        ]
+        for (const [url, expected] of cases) {
+            const request = new NextRequest(url, { headers: { "cf-ipcountry": "BR", "accept-language": "pt-BR" } })
+            expect(proxy(request).headers.get("location"), url).toBe(expected)
+        }
     })
 
     test("never redirects to a third domain", () => {

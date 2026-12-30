@@ -1,7 +1,6 @@
 "use client"
 
-import { Suspense, useEffect } from "react"
-import ExtensionModalOpener from "@/components/ExtensionModal/ExtensionModalOpener"
+import { useEffect } from "react"
 import Banner from "@/components/landing/Banner"
 import Cards from "@/components/landing/Cards"
 import FeaturesBox from "@/components/landing/FeaturesBox"
@@ -24,9 +23,6 @@ export default function HomePageClient({ initialReviews, initialUploadLimit }: H
     }, [])
     return (
         <div className={styles.pageContainer} key="tutorial" style={{ viewTransitionName: "page-content" }}>
-            <Suspense>
-                <ExtensionModalOpener />
-            </Suspense>
             <div
                 className={styles.wrapper}
                 style={{
