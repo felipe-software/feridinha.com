@@ -13,6 +13,7 @@ import Tooltip from "@/components/Tooltip"
 import { useIsLoggedIn } from "@/hooks/useSession"
 import useSite from "@/hooks/useSite"
 import useUserData from "@/hooks/useUserData"
+import { EXTENSION_PATH } from "@/lib/links"
 import { AnimatePresence, motion } from "motion/react"
 import { useLocale, useTranslations } from "next-intl"
 import { memo, useEffect, useState } from "react"
@@ -29,7 +30,8 @@ const LinkBase = ({
 }) => {
     const router = useRouter()
     const pathname = usePathname()
-    const isActive = pathname === path || pathname.startsWith(path + "/")
+    const isHomeBehindExtension = path === "/" && pathname === EXTENSION_PATH
+    const isActive = pathname === path || pathname.startsWith(path + "/") || isHomeBehindExtension
 
     return (
         <Link

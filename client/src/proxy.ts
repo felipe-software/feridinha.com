@@ -4,14 +4,14 @@ import { POSTHOG_PROXY_PATH } from "@/config/posthog"
 import { COUNTRY_HEADER, getRequestLocale, isSupportedLocale, LOCALE_COOKIE } from "@/i18n/config"
 import { getSiteByHost } from "@/config/sites"
 import { SITE_ROUTING } from "@/i18n/routing"
-import { getSiteRedirect, hasEnglishParam } from "@/lib/siteRedirect"
+import { getLegacyExtensionRedirect, getSiteRedirect, hasEnglishParam } from "@/lib/siteRedirect"
 
 const handleI18nRouting = createMiddleware(SITE_ROUTING.feridinha)
 const handleTheLittleFRouting = createMiddleware(SITE_ROUTING.thelittlef)
 
 const LOCALE_COOKIE_OPTIONS = { sameSite: "lax", maxAge: 60 * 60 * 24 * 365, path: "/" } as const
 
-const redirectToSite = (url: URL) => {
+const redirectWithoutCache = (url: URL) => {
     const response = NextResponse.redirect(url)
     response.headers.set("cache-control", "private, no-store")
     return response
@@ -32,9 +32,12 @@ const forwardWithoutCookies = (request: NextRequest) => {
 export function proxy(request: NextRequest) {
     if (request.nextUrl.pathname.startsWith(`${POSTHOG_PROXY_PATH}/`)) return forwardWithoutCookies(request)
 
+    const extensionRedirect = getLegacyExtensionRedirect(request)
+    if (extensionRedirect) return redirectWithoutCache(extensionRedirect)
+
     const site = getSiteByHost(request.headers.get("host") ?? request.nextUrl.host)
     const siteRedirect = getSiteRedirect(site, request)
-    if (siteRedirect) return redirectToSite(siteRedirect)
+    if (siteRedirect) return redirectWithoutCache(siteRedirect)
     if (site.id === "thelittlef") return handleTheLittleF(request)
 
     const localeCookie = request.cookies.get(LOCALE_COOKIE)?.value
