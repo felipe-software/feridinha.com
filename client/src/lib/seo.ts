@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { SITES, type Site } from "@/config/sites"
+import { LOCALE_SITES, type Site } from "@/config/sites"
 import type { AppLocale } from "@/i18n/config"
 
 export type SeoLocale = AppLocale
@@ -78,16 +78,11 @@ const TERMS_PATHS: Record<SeoLocale, string> = {
     en: "/terms-of-service.html",
 }
 
-const CANONICAL_SITES: Record<SeoLocale, Site> = {
-    "pt-BR": SITES.feridinha,
-    en: SITES.thelittlef,
-}
-
 const absoluteUrl = (pathname: string, site: Site) => new URL(pathname, site.url).toString()
 
 const getLanguageUrls = (paths: Record<SeoLocale, string>) => {
-    const ptUrl = absoluteUrl(paths["pt-BR"], CANONICAL_SITES["pt-BR"])
-    const enUrl = absoluteUrl(paths.en, CANONICAL_SITES.en)
+    const ptUrl = absoluteUrl(paths["pt-BR"], LOCALE_SITES["pt-BR"])
+    const enUrl = absoluteUrl(paths.en, LOCALE_SITES.en)
 
     return {
         "pt-BR": ptUrl,
