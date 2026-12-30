@@ -58,7 +58,8 @@ const Nav = styled.nav`
         gap: 1.5rem;
         align-items: center;
         height: 100%;
-        width: 15rem;
+        width: max-content;
+        min-width: 15rem;
 
         svg {
             fill: #f8f8f8;

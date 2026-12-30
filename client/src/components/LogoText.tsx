@@ -16,7 +16,7 @@ const Container = styled(motion.span)`
     font-size: 2rem;
 
     &::before {
-        content: "Feridinha.com";
+        content: attr(data-text) "™";
         display: block;
         visibility: hidden;
         pointer-events: none;
@@ -266,6 +266,7 @@ export const LogoText = memo(
                 // onMouseEnter={onMouseEnter}
                 {...props}
                 ref={ref}
+                data-text={props.children}
                 // @ts-ignore
                 onMouseMove={onMouseMove}
                 onMouseLeave={() => {

@@ -2,9 +2,26 @@ import createMiddleware from "next-intl/middleware"
 import { NextRequest, NextResponse } from "next/server"
 import { POSTHOG_PROXY_PATH } from "@/config/posthog"
 import { COUNTRY_HEADER, getRequestLocale, isSupportedLocale, LOCALE_COOKIE } from "@/i18n/config"
-import { routing } from "@/i18n/routing"
+import { getSiteByHost } from "@/config/sites"
+import { SITE_ROUTING } from "@/i18n/routing"
+import { getSiteRedirect, hasEnglishParam } from "@/lib/siteRedirect"
 
-const handleI18nRouting = createMiddleware(routing)
+const handleI18nRouting = createMiddleware(SITE_ROUTING.feridinha)
+const handleTheLittleFRouting = createMiddleware(SITE_ROUTING.thelittlef)
+
+const LOCALE_COOKIE_OPTIONS = { sameSite: "lax", maxAge: 60 * 60 * 24 * 365, path: "/" } as const
+
+const redirectToSite = (url: URL) => {
+    const response = NextResponse.redirect(url)
+    response.headers.set("cache-control", "private, no-store")
+    return response
+}
+
+const handleTheLittleF = (request: NextRequest) => {
+    const response = handleTheLittleFRouting(request)
+    if (hasEnglishParam(request)) response.cookies.set(LOCALE_COOKIE, "en", LOCALE_COOKIE_OPTIONS)
+    return response
+}
 
 const forwardWithoutCookies = (request: NextRequest) => {
     const headers = new Headers(request.headers)
@@ -14,6 +31,11 @@ const forwardWithoutCookies = (request: NextRequest) => {
 
 export function proxy(request: NextRequest) {
     if (request.nextUrl.pathname.startsWith(`${POSTHOG_PROXY_PATH}/`)) return forwardWithoutCookies(request)
+
+    const site = getSiteByHost(request.headers.get("host") ?? request.nextUrl.host)
+    const siteRedirect = getSiteRedirect(site, request)
+    if (siteRedirect) return redirectToSite(siteRedirect)
+    if (site.id === "thelittlef") return handleTheLittleF(request)
 
     const localeCookie = request.cookies.get(LOCALE_COOKIE)?.value
     const pathnameLocale = request.nextUrl.pathname.split("/")[1]
@@ -28,15 +50,7 @@ export function proxy(request: NextRequest) {
 
         request.cookies.set(LOCALE_COOKIE, detectedLocale)
         const response = handleI18nRouting(request)
-        response.cookies.set(
-            LOCALE_COOKIE,
-            detectedLocale,
-            {
-                sameSite: "lax",
-                maxAge: 60 * 60 * 24 * 365,
-                path: "/",
-            },
-        )
+        response.cookies.set(LOCALE_COOKIE, detectedLocale, LOCALE_COOKIE_OPTIONS)
         return response
     }
 

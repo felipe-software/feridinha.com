@@ -1,8 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { NextRequest } from "next/server"
 import { proxy } from "@/proxy"
-import robots from "@/app/robots"
-import sitemap from "@/app/sitemap"
+import { SITES } from "@/config/sites"
 import {
     DEFAULT_LOCALE,
     getBrowserLocale,
@@ -13,6 +12,7 @@ import {
     type AppLocale,
 } from "@/i18n/config"
 import { routing } from "@/i18n/routing"
+import { getSitemapEntries } from "@/lib/seo"
 
 type LocaleInput = {
     localeCookie?: string | null
@@ -414,23 +414,109 @@ describe("locale URL routing", () => {
         expect(response.headers.get("link")).toBeNull()
     })
 
-    test("publishes Portuguese and English sitemap alternates", () => {
-        const entries = sitemap()
-        const faq = entries.find((entry) => entry.url === "https://feridinha.com/faq")
-
-        expect(faq?.alternates?.languages).toEqual({
+    test("each domain publishes its own URLs with cross-domain alternates", () => {
+        const languages = {
             "pt-BR": "https://feridinha.com/faq",
-            en: "https://feridinha.com/en/faq",
-            "x-default": "https://feridinha.com/faq",
+            pt: "https://feridinha.com/faq",
+            en: "https://thelittlef.com/faq",
+            "x-default": "https://thelittlef.com/faq",
+        }
+
+        expect(getSitemapEntries(SITES.feridinha)).toContainEqual({
+            url: "https://feridinha.com/faq",
+            alternates: { languages },
         })
-        expect(entries.find((entry) => entry.url === "https://feridinha.com/")?.alternates?.languages).toEqual({
-            "pt-BR": "https://feridinha.com/",
-            en: "https://feridinha.com/en",
-            "x-default": "https://feridinha.com/",
+        expect(getSitemapEntries(SITES.thelittlef)).toContainEqual({
+            url: "https://thelittlef.com/faq",
+            alternates: { languages },
         })
     })
+})
 
-    test("advertises the localized sitemap to crawlers", () => {
-        expect(robots().sitemap).toBe("https://feridinha.com/sitemap.xml")
+describe("thelittlef.com routing", () => {
+    const requestTheLittleF = (pathname: string) =>
+        proxy(
+            new NextRequest(new URL(pathname, "https://thelittlef.com"), {
+                headers: { "cf-ipcountry": "US", "accept-language": "en-US" },
+            }),
+        )
+
+    test("always serves English without a prefix", () => {
+        for (const [pathname, target] of [["/", "/en"], ["/faq", "/en/faq"]]) {
+            const response = requestTheLittleF(pathname)
+            expect(response.status).toBe(200)
+            expect(response.headers.get("x-middleware-rewrite")).toBe(`https://thelittlef.com${target}`)
+        }
+    })
+
+    test("drops a redundant English prefix", () => {
+        expect(requestTheLittleF("/en/faq").headers.get("location")).toBe("https://thelittlef.com/faq")
+    })
+})
+
+describe("site chosen by country and language", () => {
+    type Visit = {
+        url: string
+        country?: string
+        language?: string
+        cookie?: string
+        method?: string
+    }
+
+    const visit = ({ url, country, language, cookie, method = "GET" }: Visit) => {
+        const headers = new Headers()
+        if (country) headers.set("cf-ipcountry", country)
+        if (language) headers.set("accept-language", language)
+        if (cookie) headers.set("cookie", cookie)
+        const location = proxy(new NextRequest(url, { headers, method })).headers.get("location")
+        const isOtherSite = location && new URL(location).host !== new URL(url).host
+        return isOtherSite ? location : null
+    }
+
+    const feridinha = "https://feridinha.com"
+    const thelittlef = "https://thelittlef.com"
+    const english = `${LOCALE_COOKIE}=en`
+
+    test("follows the language and country table", () => {
+        const cases: Array<[string, Visit, string | null]> = [
+            ["Portuguese in Brazil", { url: `${feridinha}/faq`, country: "BR", language: "pt-BR" }, null],
+            ["Portuguese abroad", { url: `${feridinha}/faq`, country: "PT", language: "pt-PT" }, null],
+            ["English in Brazil", { url: `${feridinha}/en/faq`, country: "BR", language: "en-US" }, null],
+            ["English abroad", { url: `${feridinha}/faq?a=1`, country: "US", language: "en-US" }, `${thelittlef}/faq?a=1`],
+            ["English URL abroad", { url: `${feridinha}/en/faq`, country: "US" }, `${thelittlef}/faq`],
+            ["Brazil on The Little F", { url: `${thelittlef}/faq`, country: "BR", language: "en-US" }, `${feridinha}/faq`],
+            ["Portuguese on The Little F", { url: `${thelittlef}/`, country: "PT", language: "pt-PT" }, `${feridinha}/`],
+            ["English abroad on The Little F", { url: `${thelittlef}/`, country: "US", language: "en-US" }, null],
+        ]
+        for (const [name, input, expected] of cases) expect(visit(input), name).toBe(expected)
+    })
+
+    test("crawlers without a language stay on the site they asked for", () => {
+        for (const url of [`${feridinha}/`, `${feridinha}/faq`, `${thelittlef}/`, `${thelittlef}/faq`]) {
+            expect(visit({ url, country: "US" }), url).toBeNull()
+        }
+    })
+
+    test("choosing English with a Portuguese browser abroad does not loop", () => {
+        const location = visit({ url: `${feridinha}/en`, country: "PT", language: "pt-PT", cookie: english })
+        expect(location).toBe(`${thelittlef}/?lang=en`)
+        expect(visit({ url: location!, country: "PT", language: "pt-PT" })).toBeNull()
+        expect(visit({ url: `${thelittlef}/faq`, country: "PT", language: "pt-PT", cookie: english })).toBeNull()
+    })
+
+    test("never moves sessions, the extension welcome, the app account page or unknown countries", () => {
+        const abroad = { country: "US", language: "en-US" }
+        expect(visit({ url: `${feridinha}/dashboard`, cookie: "fd_session=x", ...abroad })).toBeNull()
+        expect(visit({ url: `${feridinha}/`, cookie: "Token=x", ...abroad })).toBeNull()
+        expect(visit({ url: `${feridinha}/?extension`, ...abroad })).toBeNull()
+        expect(visit({ url: `${feridinha}/en/delete-account`, ...abroad })).toBeNull()
+        expect(visit({ url: `${feridinha}/`, method: "POST", ...abroad })).toBeNull()
+        expect(visit({ url: `${feridinha}/`, country: "XX", language: "en-US" })).toBeNull()
+        expect(visit({ url: `${feridinha}/`, language: "en-US" })).toBeNull()
+    })
+
+    test("never redirects to a third domain", () => {
+        const location = visit({ url: `${feridinha}/en//evil.com`, country: "US", language: "en-US" })
+        expect(new URL(location!).host).toBe("thelittlef.com")
     })
 })

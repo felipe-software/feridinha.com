@@ -1,0 +1,24 @@
+{
+  "Landing": {
+    "banner": {
+      "title": "What are you waiting for to <break></break> start using The Little F?"
+    }
+  },
+  "UploadBox": {
+    "socialLinkTooltip": "New: paste a TikTok, Instagram, Reddit or X/Twitter link. The Little F downloads the media and creates an upload link for you."
+  },
+  "DeleteAccount": {
+    "title": "Delete your account on The Little F",
+    "help": "Can't sign in? Ask us to delete it by email at <email>tos@thelittlef.com</email>."
+  },
+  "Mural": {
+    "contentPlaceholder": "Content: The Little F, Twitter, Reddit, Instagram or YouTube link"
+  },
+  "Faq": {
+    "storyTitle": "Why is the site called The Little F?",
+    "storyBody1": "<site>TheLittleF.com</site> is the English home of Feridinha.com, a website created by developer <author>@Feridinha</author> in 2021. The little F stands for Feridinha.",
+    "storyBody3": "Every project under the <brand>Feridinha™</brand> name was created without any financial interest and <strong>will always be free for everyone.</strong>",
+    "contactBody": "You can message me on Discord (<discord>@Feridinha</discord>), Twitter (<twitter>@FeridinhaDev</twitter>) (<email>faq@thelittlef.com</email>)",
+    "reportBody": "If you have found a file that does not comply with the site's Terms of Use (TOS), email me at <email>tos@thelittlef.com</email> or contact me directly through <discord>Discord</discord>."
+  }
+}

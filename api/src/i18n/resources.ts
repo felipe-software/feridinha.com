@@ -43,6 +43,8 @@ export const resources = {
                 sessionRequired: "Entre na sua conta para excluí-la; uma chave de API não basta",
             },
             upload: {
+                createdBy: "Criado por @{{name}}",
+                createdByAnonymous: "Criado por usuário anônimo",
                 processedUploadError: "Ocorreu um erro ao processar seu upload",
                 fileDeleted: "Arquivo deletado com sucesso",
                 invalidDeleteLink: "Link de deleção inválido",
@@ -159,6 +161,8 @@ export const resources = {
                 sessionRequired: "Sign in to delete your account; an API key is not enough",
             },
             upload: {
+                createdBy: "Created by @{{name}}",
+                createdByAnonymous: "Created by an anonymous user",
                 processedUploadError: "An error occurred while processing your upload",
                 fileDeleted: "File deleted successfully",
                 invalidDeleteLink: "Invalid deletion link",

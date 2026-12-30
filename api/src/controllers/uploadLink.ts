@@ -1,6 +1,6 @@
 import cryptography from "@/config/cryptography";
-import env from "@/config/env";
 import logger from "@/config/logger";
+import { getRequestSite } from "@/config/sites";
 import constants from "@/constants";
 import { saveUserUploadAndAchievements } from "@/controllers/upload";
 import { ExternalImportError, externalPostImporter } from "@/services/external-post/importer";
@@ -35,6 +35,7 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
     const captureError = (stage: LinkUploadStage, error: unknown) => {
         logger.error({ msg: "Falha ao importar link externo", stage, platform, link, error });
         posthog.capture(userId, "upload_error", {
+            site: getRequestSite(req).id,
             upload_source: "social_link",
             client,
             platform,
@@ -46,6 +47,7 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
     if (!platform) {
         logger.warn({ msg: "Link externo não suportado", link });
         posthog.capture(userId, "upload_error", {
+            site: getRequestSite(req).id,
             upload_source: "social_link",
             client,
             link,
@@ -143,6 +145,7 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
 
         const time = performance.now() - startedAt;
         posthog.capture(userId, "upload_success", {
+            site: getRequestSite(req).id,
             upload_source: "social_link",
             client,
             platform,
@@ -152,10 +155,11 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
             processing_time_ms: time,
         });
 
+        const { clientUrl, filesUrl } = getRequestSite(req);
         return res.send({
             success: true,
-            message: `${env.IMAGE_PREFIX_URL}${uploadName.filename}`,
-            delete: `${env.CLIENT_URL}/delete/${deleteCode}`,
+            message: `${filesUrl}${uploadName.filename}`,
+            delete: `${clientUrl}/delete/${deleteCode}`,
             filename: uploadName.filename,
             code: "new_upload_created",
             mimeType: media.contentType,

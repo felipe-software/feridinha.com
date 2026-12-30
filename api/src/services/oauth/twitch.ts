@@ -8,8 +8,8 @@ const twitchAdapter: OAuthProviderAdapter = {
     redirectUri: env.TWITCH_REDIRECT_URL,
     getAuthorizationUrl: twitch.getRedirectUrl,
 
-    async exchangeCode(code) {
-        const data = await twitch.fetchAuthDataFromCallback(code);
+    async exchangeCode(code, redirectUri) {
+        const data = await twitch.fetchAuthDataFromCallback(code, redirectUri);
         return { accessToken: data.access_token };
     },
 

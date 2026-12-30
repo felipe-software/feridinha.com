@@ -18,6 +18,7 @@ import { GERAL_COMMUNITY_ID } from "@/services/muralCommunity";
 import { Prisma } from "@prisma/client";
 import { tryP } from "@/utils/promises";
 import logger from "@/config/logger";
+import { getRequestSite } from "@/config/sites";
 import posthog from "@/services/posthog";
 
 const createPost: RequestHandler = async (req, res) => {
@@ -34,7 +35,11 @@ const createPost: RequestHandler = async (req, res) => {
     if (importErr) {
         const { stage, cause } = importErr as ExternalImportError;
         logger.error({ msg: "Erro ao importar conteúdo externo", stage, error: cause, link: body.link });
-        posthog.capture(user.id, "mural_post_error", { platform: linkPlatform, error_stage: stage });
+        posthog.capture(user.id, "mural_post_error", {
+            platform: linkPlatform,
+            error_stage: stage,
+            site: getRequestSite(req).id,
+        });
         return res.error(req.t(stage === "parse" ? "mural.parseLinkError" : "mural.fetchLinkError"));
     }
     const { parsed: content, media } = imported;
@@ -70,7 +75,7 @@ const createPost: RequestHandler = async (req, res) => {
         post.processedContent = cdnUrl;
     }
 
-    posthog.capture(user.id, "mural_post_created", { platform: linkPlatform });
+    posthog.capture(user.id, "mural_post_created", { platform: linkPlatform, site: getRequestSite(req).id });
 
     return res.success<$ApiMuralListItem>(req.t("mural.postCreated"), {
         ...post,

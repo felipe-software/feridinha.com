@@ -32,7 +32,6 @@ export function formatDatePtBr(date: Date): string {
         .replace("/", "/") // Ensure consistent spacing
 }
 
-export const cdnUrl = process.env.NEXT_PUBLIC_STATIC_URL || ""
 // ClassValue
 
 import { clsx } from "clsx"

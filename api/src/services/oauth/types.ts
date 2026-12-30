@@ -19,8 +19,8 @@ export interface OAuthNativeLogin {
 export interface OAuthProviderAdapter {
     provider: OAuthProvider;
     redirectUri: string;
-    getAuthorizationUrl: (state: string) => string;
-    exchangeCode: (code: string) => Promise<OAuthToken>;
+    getAuthorizationUrl: (state: string, redirectUri?: string) => string;
+    exchangeCode: (code: string, redirectUri?: string) => Promise<OAuthToken>;
     fetchProfile: (accessToken: string) => Promise<OAuthProfile>;
     native?: OAuthNativeLogin;
 }

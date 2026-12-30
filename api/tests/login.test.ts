@@ -432,7 +432,7 @@ describe("Login Routes", () => {
                 expect(capturedEvents).toEqual([{
                     distinctId: account.userId,
                     event: "user_signed_up",
-                    properties: { oauth_provider: provider },
+                    properties: { oauth_provider: provider, site: "feridinha" },
                 }]);
 
                 const second = await finishProviderCallback(provider);
@@ -452,12 +452,12 @@ describe("Login Routes", () => {
                     {
                         distinctId: account.userId,
                         event: "user_signed_up",
-                        properties: { oauth_provider: provider },
+                        properties: { oauth_provider: provider, site: "feridinha" },
                     },
                     {
                         distinctId: account.userId,
                         event: "user_logged_in",
-                        properties: { oauth_provider: provider },
+                        properties: { oauth_provider: provider, site: "feridinha" },
                     },
                 ]);
             } finally {

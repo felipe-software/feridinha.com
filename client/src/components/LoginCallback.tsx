@@ -1,6 +1,7 @@
 "use client"
 
 import useToken from "@/hooks/useToken"
+import useSite from "@/hooks/useSite"
 import useUserDataStore from "@/hooks/useUserDataStore"
 import { useRouter } from "@/i18n/navigation"
 import Cookies from "js-cookie"
@@ -13,6 +14,7 @@ import { useUserDataQuery } from "@/hooks/queries/useUserDataQuery"
 
 const LoginCallback = () => {
     const router = useRouter()
+    const { cookieDomain } = useSite()
     const setToken = useToken((state) => state.setToken)
     const { setUserData } = useUserDataStore()
     const t = useTranslations("Auth")
@@ -40,7 +42,7 @@ const LoginCallback = () => {
             const tokenCookie = Cookies.get("Token")
             if (tokenCookie) {
                 Cookies.remove("Token", {
-                    domain: process.env.NEXT_PUBLIC_COOKIE_DOMAIN,
+                    domain: cookieDomain,
                     path: "/",
                 })
 
@@ -51,7 +53,7 @@ const LoginCallback = () => {
         }
 
         checkAndSetupSession()
-    }, [setToken, t])
+    }, [cookieDomain, setToken, t])
 
     useEffect(() => {
         if (!callbackToken || sessionQuery.isFetching) return

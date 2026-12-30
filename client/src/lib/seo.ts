@@ -1,16 +1,13 @@
 import type { Metadata } from "next"
+import { SITES, type Site } from "@/config/sites"
 import type { AppLocale } from "@/i18n/config"
-
-export const SITE_URL = new URL("https://feridinha.com")
-export const SOCIAL_IMAGE_PATH = "/banner.png"
 
 export type SeoLocale = AppLocale
 export type PublicSeoPage = "home" | "faq" | "tutorial" | "deleteAccount"
 
-export type SeoPageConfig = {
+type SeoPageConfig = {
     title: string
     description: string
-    pathname: string
 }
 
 export const NO_INDEX_ROBOTS: Metadata["robots"] = {
@@ -22,89 +19,117 @@ export const NO_INDEX_ROBOTS: Metadata["robots"] = {
     },
 }
 
-const PAGE_CONFIG: Record<SeoLocale, Record<PublicSeoPage, SeoPageConfig>> = {
-    "pt-BR": {
-        home: {
-            title: "Feridinha - Upload de arquivo grátis",
-            description: "Faça upload de arquivos de até 100MB gratuitamente. Rápido, fácil e seguro.",
-            pathname: "/",
+const getPageConfig = (
+    page: PublicSeoPage,
+    locale: SeoLocale,
+    name: string,
+): SeoPageConfig => {
+    const pages: Record<SeoLocale, Record<PublicSeoPage, SeoPageConfig>> = {
+        "pt-BR": {
+            home: {
+                title: `${name} - Upload de arquivo grátis`,
+                description: "Faça upload de arquivos de até 100MB gratuitamente. Rápido, fácil e seguro.",
+            },
+            faq: {
+                title: `Dúvidas sobre Upload de Arquivos | ${name}`,
+                description: `Respostas sobre uploads, exclusão de arquivos, privacidade e funcionamento do ${name}.`,
+            },
+            tutorial: {
+                title: `Upload com Chatterino e ShareX | ${name}`,
+                description: "Aprenda a configurar uploads no Chatterino, ShareX, DankChat e outros aplicativos.",
+            },
+            deleteAccount: {
+                title: `Excluir conta | ${name}`,
+                description: `Exclua sua conta do ${name} e todos os dados ligados a ela.`,
+            },
         },
-        faq: {
-            title: "Dúvidas sobre Upload de Arquivos | Feridinha",
-            description: "Respostas sobre uploads, exclusão de arquivos, privacidade e funcionamento do Feridinha.",
-            pathname: "/faq",
+        en: {
+            home: {
+                title: `${name} - Free File Upload`,
+                description: "Upload files up to 100MB for free. Fast, easy and secure.",
+            },
+            faq: {
+                title: `File Upload FAQ | ${name}`,
+                description: `Answers about file uploads, deletion, privacy and how ${name} works.`,
+            },
+            tutorial: {
+                title: `File Upload Setup for Chatterino and ShareX | ${name}`,
+                description: "Learn how to configure file uploads for Chatterino, ShareX, DankChat and other apps.",
+            },
+            deleteAccount: {
+                title: `Delete Account | ${name}`,
+                description: `Delete your ${name} account and all the data linked to it.`,
+            },
         },
-        tutorial: {
-            title: "Upload com Chatterino e ShareX | Feridinha",
-            description: "Aprenda a configurar uploads no Chatterino, ShareX, DankChat e outros aplicativos.",
-            pathname: "/tutorial",
-        },
-        deleteAccount: {
-            title: "Excluir conta | Feridinha",
-            description: "Exclua sua conta do Feridinha e todos os dados ligados a ela.",
-            pathname: "/delete-account",
-        },
-    },
-    en: {
-        home: {
-            title: "Feridinha - Free File Upload",
-            description: "Upload files up to 100MB for free. Fast, easy and secure.",
-            pathname: "/en",
-        },
-        faq: {
-            title: "File Upload FAQ | Feridinha",
-            description: "Answers about file uploads, deletion, privacy and how Feridinha works.",
-            pathname: "/en/faq",
-        },
-        tutorial: {
-            title: "File Upload Setup for Chatterino and ShareX | Feridinha",
-            description: "Learn how to configure file uploads for Chatterino, ShareX, DankChat and other apps.",
-            pathname: "/en/tutorial",
-        },
-        deleteAccount: {
-            title: "Delete Account | Feridinha",
-            description: "Delete your Feridinha account and all the data linked to it.",
-            pathname: "/en/delete-account",
-        },
-    },
-}
-
-const PAGE_PATHS: Record<PublicSeoPage, Record<SeoLocale, string>> = {
-    home: { "pt-BR": "/", en: "/en" },
-    faq: { "pt-BR": "/faq", en: "/en/faq" },
-    tutorial: { "pt-BR": "/tutorial", en: "/en/tutorial" },
-    deleteAccount: { "pt-BR": "/delete-account", en: "/en/delete-account" },
-}
-
-const absoluteUrl = (pathname: string) => new URL(pathname, SITE_URL).toString()
-
-export const getTermsUrl = (locale: SeoLocale) =>
-    locale === "en" ? "/termos-de-servico-en.html" : "/termos-de-servico.html"
-
-export const buildPageMetadata = (page: PublicSeoPage, locale: SeoLocale): Metadata => {
-    const config = PAGE_CONFIG[locale][page]
-    const canonical = absoluteUrl(config.pathname)
-    const ptUrl = absoluteUrl(PAGE_PATHS[page]["pt-BR"])
-    const enUrl = absoluteUrl(PAGE_PATHS[page].en)
-    const image = {
-        url: SOCIAL_IMAGE_PATH,
-        width: 620,
-        height: 349,
-        alt: locale === "pt-BR"
-            ? "Feridinha — upload de arquivos grátis"
-            : "Feridinha — free file upload",
     }
+
+    return pages[locale][page]
+}
+
+const PAGE_PATHS: Record<PublicSeoPage, string> = {
+    home: "/",
+    faq: "/faq",
+    tutorial: "/tutorial",
+    deleteAccount: "/delete-account",
+}
+
+const TERMS_PATHS: Record<SeoLocale, string> = {
+    "pt-BR": "/termos-de-servico.html",
+    en: "/terms-of-service.html",
+}
+
+const CANONICAL_SITES: Record<SeoLocale, Site> = {
+    "pt-BR": SITES.feridinha,
+    en: SITES.thelittlef,
+}
+
+const absoluteUrl = (pathname: string, site: Site) => new URL(pathname, site.url).toString()
+
+const getLanguageUrls = (paths: Record<SeoLocale, string>) => {
+    const ptUrl = absoluteUrl(paths["pt-BR"], CANONICAL_SITES["pt-BR"])
+    const enUrl = absoluteUrl(paths.en, CANONICAL_SITES.en)
+
+    return {
+        "pt-BR": ptUrl,
+        pt: ptUrl,
+        en: enUrl,
+        "x-default": enUrl,
+    }
+}
+
+const getPageUrls = (page: PublicSeoPage) =>
+    getLanguageUrls({ "pt-BR": PAGE_PATHS[page], en: PAGE_PATHS[page] })
+
+export const getSitemapEntries = (site: Site) => {
+    const [locale] = site.locales
+    const pages = [getPageUrls("home"), getPageUrls("faq"), getPageUrls("tutorial"), getLanguageUrls(TERMS_PATHS)]
+
+    return pages.map((languages) => ({ url: languages[locale], alternates: { languages } }))
+}
+
+export const getTermsUrl = (locale: SeoLocale, site: Site) => {
+    const isEnglishOnFeridinha = locale === "en" && site.id === "feridinha"
+    return isEnglishOnFeridinha ? "/termos-de-servico-en.html" : TERMS_PATHS[locale]
+}
+
+const getSocialImage = (locale: SeoLocale, { name, socialImage }: Site) => ({
+    url: socialImage.path,
+    width: socialImage.width,
+    height: socialImage.height,
+    alt: locale === "pt-BR" ? `${name} — upload de arquivos grátis` : `${name} — free file upload`,
+})
+
+export const buildPageMetadata = (page: PublicSeoPage, locale: SeoLocale, site: Site): Metadata => {
+    const config = getPageConfig(page, locale, site.name)
+    const languages = getPageUrls(page)
+    const canonical = languages[locale]
 
     return {
         title: config.title,
         description: config.description,
         alternates: {
             canonical,
-            languages: {
-                "pt-BR": ptUrl,
-                en: enUrl,
-                "x-default": ptUrl,
-            },
+            languages,
         },
         robots: {
             index: true,
@@ -117,85 +142,76 @@ export const buildPageMetadata = (page: PublicSeoPage, locale: SeoLocale): Metad
         openGraph: {
             type: "website",
             url: canonical,
-            siteName: "Feridinha",
+            siteName: site.name,
             title: config.title,
             description: config.description,
             locale: locale === "pt-BR" ? "pt_BR" : "en_US",
             alternateLocale: locale === "pt-BR" ? ["en_US"] : ["pt_BR"],
-            images: [image],
+            images: [getSocialImage(locale, site)],
         },
         twitter: {
             card: "summary_large_image",
             title: config.title,
             description: config.description,
-            images: [SOCIAL_IMAGE_PATH],
+            images: [site.socialImage.path],
         },
     }
 }
 
-export const buildRootMetadata = (locale: SeoLocale): Metadata => {
-    const description = PAGE_CONFIG[locale].home.description
+export const buildRootMetadata = (locale: SeoLocale, site: Site): Metadata => {
+    const { description } = getPageConfig("home", locale, site.name)
 
     return {
-        metadataBase: SITE_URL,
-        title: "Feridinha",
+        metadataBase: new URL(site.url),
+        title: site.name,
         description,
-        applicationName: "Feridinha",
-        authors: [{ name: "Feridinha", url: SITE_URL }],
-        creator: "Feridinha",
-        publisher: "Feridinha",
+        applicationName: site.name,
+        authors: [{ name: site.name, url: site.url }],
+        creator: site.name,
+        publisher: site.name,
         icons: {
             icon: "/favicon.png",
             apple: "/favicon.png",
         },
-        manifest: "/site.webmanifest",
+        manifest: site.manifest,
         robots: NO_INDEX_ROBOTS,
         openGraph: {
             type: "website",
-            siteName: "Feridinha",
-            title: "Feridinha",
+            siteName: site.name,
+            title: site.name,
             description,
             locale: locale === "pt-BR" ? "pt_BR" : "en_US",
             alternateLocale: locale === "pt-BR" ? ["en_US"] : ["pt_BR"],
-            images: [
-                {
-                    url: SOCIAL_IMAGE_PATH,
-                    width: 620,
-                    height: 349,
-                    alt: locale === "pt-BR"
-                        ? "Feridinha — upload de arquivos grátis"
-                        : "Feridinha — free file upload",
-                },
-            ],
+            images: [getSocialImage(locale, site)],
         },
         twitter: {
             card: "summary_large_image",
-            title: "Feridinha",
+            title: site.name,
             description,
-            images: [SOCIAL_IMAGE_PATH],
+            images: [site.socialImage.path],
         },
     }
 }
 
-export const buildSiteJsonLd = (locale: SeoLocale) => ({
+export const buildSiteJsonLd = (site: Site) => ({
     "@context": "https://schema.org",
     "@graph": [
         {
             "@type": "WebSite",
-            "@id": absoluteUrl("/#website"),
-            name: "Feridinha",
-            url: absoluteUrl(locale === "en" ? "/en" : "/"),
-            inLanguage: ["pt-BR", "en"],
-            publisher: { "@id": absoluteUrl("/#organization") },
+            "@id": absoluteUrl("/#website", site),
+            name: site.name,
+            url: absoluteUrl("/", site),
+            inLanguage: [...site.locales],
+            publisher: { "@id": absoluteUrl("/#organization", site) },
         },
         {
             "@type": "Organization",
-            "@id": absoluteUrl("/#organization"),
-            name: "Feridinha",
-            url: absoluteUrl("/"),
+            "@id": absoluteUrl("/#organization", site),
+            name: site.name,
+            url: absoluteUrl("/", site),
             logo: {
                 "@type": "ImageObject",
-                url: absoluteUrl("/favicon.png"),
+                url: absoluteUrl("/favicon.png", site),
             },
         },
     ],

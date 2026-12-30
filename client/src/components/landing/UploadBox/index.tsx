@@ -1,6 +1,7 @@
 import Tooltip from "@/components/Tooltip"
 import useTokenStore from "@/hooks/useToken"
 import { useIsLoggedIn } from "@/hooks/useSession"
+import useSite from "@/hooks/useSite"
 import useUserData from "@/hooks/useUserData"
 import ResultPage, { UploadItem } from "@/components/landing/UploadBox/ResultPage"
 import SocialLinkForm from "@/components/landing/UploadBox/SocialLinkForm"
@@ -21,6 +22,7 @@ const GUEST_UPLOAD_LIMIT_MB = 15
 export default function UploadBox({ initialUploadLimit }: { initialUploadLimit?: number }) {
     const t = useTranslations("UploadBox")
     const locale = useLocale() as AppLocale
+    const site = useSite()
     const [uploads, setUploads] = useState<UploadItem[]>([])
     const [isResultOpen, setResultOpen] = useState(false)
     const fileRef = useRef<HTMLInputElement>(null)
@@ -304,7 +306,7 @@ export default function UploadBox({ initialUploadLimit }: { initialUploadLimit?:
                             <p>
                                 {t.rich("uploadAgreement", {
                                     terms: (chunks) => (
-                                        <a href={getTermsUrl(locale)} target="_blank">
+                                        <a href={getTermsUrl(locale, site)} target="_blank">
                                             {chunks}
                                         </a>
                                     ),

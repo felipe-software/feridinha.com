@@ -3,7 +3,8 @@ import { FilePreview } from "@/components/FilePreview"
 import { TooltipImage } from "@/components/Tooltip"
 import { Upload } from "@/hooks/useUserDataStore"
 import { UploadViewNavigation } from "@/components/dashboard/UploadsView/UploadViewNavigation"
-import { cdnUrl, formatFileSize } from "@/utils"
+import useSite from "@/hooks/useSite"
+import { formatFileSize } from "@/utils"
 import {
     ColumnDef,
     flexRender,
@@ -28,6 +29,7 @@ export const UploadsViewTable = ({
 }) => {
     const t = useTranslations("Dashboard")
     const format = useFormatter()
+    const { filesUrl } = useSite()
     const [sorting, setSorting] = useState<SortingState>([
         { id: "createdAt", desc: false },
     ])
@@ -46,7 +48,7 @@ export const UploadsViewTable = ({
                 cell: (props) => {
                     const content = props.getValue() as string
                     return (
-                        <a href={`${cdnUrl}/${content}`} target="_blank">
+                        <a href={`${filesUrl}/${content}`} target="_blank">
                             {content}
                         </a>
                     )
@@ -101,7 +103,7 @@ export const UploadsViewTable = ({
                 // enableSorting: false
             },
         ],
-        [data, format, t]
+        [data, filesUrl, format, t]
     )
 
     const table = useReactTable({

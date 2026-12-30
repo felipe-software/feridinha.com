@@ -7,6 +7,7 @@ import Loading from "@/components/Loading"
 import { BasePageContainer } from "@/components/PageTransition"
 import { BaseBox } from "@/components/dashboard/styles"
 import apiService from "@/services/api"
+import useSite from "@/hooks/useSite"
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 import { useRouter } from "@/i18n/navigation"
@@ -62,6 +63,7 @@ const Box = styled(BaseBox)`
 
 export default function DeletePage() {
     const t = useTranslations("Delete")
+    const { toSiteUrl } = useSite()
     const params = useParams()
     const secretId = params.secretId as string
     const [isLoading, setIsLoading] = useState(false)
@@ -103,7 +105,7 @@ export default function DeletePage() {
                 <p>
                     {t("description")}{" "}
                     <a
-                        href="https://f.feridinha.com/deleted.png"
+                        href={toSiteUrl("https://f.feridinha.com/deleted.png")}
                         target="_blank"
                     >
                         placeholder.
