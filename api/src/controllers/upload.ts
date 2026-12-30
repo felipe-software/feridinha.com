@@ -170,6 +170,7 @@ const handleUpload: RequestHandler = async (req, res) => {
         });
 
         posthog.capture(userId, "upload_success", {
+            site: getRequestSite(req).id,
             file_size: file.size,
             file_extension: path.extname(file.originalFilename ?? uploadName.filename),
             processing_time_ms: time,
@@ -202,6 +203,7 @@ const handleUpload: RequestHandler = async (req, res) => {
         });
     } catch (err: any) {
         posthog.capture(userId, "upload_error", {
+            site: getRequestSite(req).id,
             error_code: err.code ?? "unknown",
             ...(file && {
                 file_size: file.size,

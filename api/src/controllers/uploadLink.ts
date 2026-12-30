@@ -35,6 +35,7 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
     const captureError = (stage: LinkUploadStage, error: unknown) => {
         logger.error({ msg: "Falha ao importar link externo", stage, platform, link, error });
         posthog.capture(userId, "upload_error", {
+            site: getRequestSite(req).id,
             upload_source: "social_link",
             client,
             platform,
@@ -46,6 +47,7 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
     if (!platform) {
         logger.warn({ msg: "Link externo não suportado", link });
         posthog.capture(userId, "upload_error", {
+            site: getRequestSite(req).id,
             upload_source: "social_link",
             client,
             link,
@@ -143,6 +145,7 @@ const handleLinkUpload: RequestHandler = async (req, res) => {
 
         const time = performance.now() - startedAt;
         posthog.capture(userId, "upload_success", {
+            site: getRequestSite(req).id,
             upload_source: "social_link",
             client,
             platform,

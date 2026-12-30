@@ -235,7 +235,7 @@ const oauthCallback: RequestHandler = async (req, res) => {
             posthog.capture(
                 oauthUser.id,
                 isNewUser ? "user_signed_up" : "user_logged_in",
-                { oauth_provider: provider.slug, client: "app" },
+                { oauth_provider: provider.slug, client: "app", site: getRequestSite(req).id },
             );
             return redirectToApp(res, { ticket });
         }
@@ -244,7 +244,7 @@ const oauthCallback: RequestHandler = async (req, res) => {
         posthog.capture(
             oauthUser.id,
             isNewUser ? "user_signed_up" : "user_logged_in",
-            { oauth_provider: provider.slug },
+            { oauth_provider: provider.slug, site: getRequestSite(req).id },
         );
         const { clientUrl, cookieDomain } = getRequestSite(req);
         res.cookie("Token", appSession.token, {
@@ -292,7 +292,7 @@ const completeNativeLogin: RequestHandler = async (req, res) => {
         posthog.capture(
             user.id,
             isNewUser ? "user_signed_up" : "user_logged_in",
-            { oauth_provider: slug, client: "app" },
+            { oauth_provider: slug, client: "app", site: getRequestSite(req).id },
         );
         return res.success(null, { token }, "oauth_app_login_completed");
     } catch (error) {
