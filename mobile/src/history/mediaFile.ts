@@ -1,5 +1,5 @@
 import type { MediaFile, MediaKind } from "app-media"
-import { CDN_URL } from "@/config"
+import { THUMB_URL } from "@/config"
 import { getLocalFile } from "@/history/localFiles"
 import { getMediaKind } from "@/history/mediaKind"
 import type { Upload } from "@/history/types"
@@ -14,7 +14,7 @@ const files = new WeakMap<Upload, MediaFile>()
 const getThumb = (name: string, kind: MediaKind) => {
     if (kind === "file") return undefined
     const options = kind === "image" ? IMAGE_THUMB : VIDEO_THUMB
-    return `${CDN_URL}/${options}/${getUploadUrl(name)}`
+    return `${THUMB_URL}/${options}/${THUMB_URL}/${name}`
 }
 
 const createFile = ({ name, mimeType }: Upload): MediaFile => {
