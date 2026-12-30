@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
 import type { AppLocale } from "@/i18n/config"
 import { buildPageMetadata, serializeJsonLd } from "@/lib/seo"
+import { getRequestSite } from "@/lib/requestSite"
 import FaqPageClient from "./_page-client"
 
 type FaqPageProps = {
@@ -16,7 +17,7 @@ const deletedAnswerKeys = ["deletedBody1", "deletedBody2", "deletedBody3"] as co
 
 export async function generateMetadata({ params }: FaqPageProps): Promise<Metadata> {
     const { locale } = await params
-    return buildPageMetadata("faq", locale)
+    return buildPageMetadata("faq", locale, await getRequestSite())
 }
 
 export default async function FaqPage({ params }: FaqPageProps) {

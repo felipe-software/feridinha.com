@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { SITES } from "@/config/sites";
 import { previewHandler } from "@/handlers/preview";
 import { cacheService } from "@/services/cache";
 import cloudflare, { acceptAnyStatus, purgeCacheFromCdn } from "@/services/cloudflare";
@@ -41,9 +42,12 @@ describe("Cloudflare cache purge", () => {
             },
         };
         expect(await purgeCacheFromCdn("file.png", client as never, false)).toBe(success);
-        expect(calls).toHaveLength(1);
-        expect(calls[0][0]).toContain("/purge_cache");
-        expect(calls[0][1]).toEqual({ files: [expect.stringContaining("/file.png")] });
+        expect(calls).toEqual(
+            Object.values(SITES).map(({ cdnUrl }) => [
+                expect.stringContaining("/purge_cache"),
+                { files: [`${cdnUrl}/file.png`] },
+            ]),
+        );
     });
 });
 

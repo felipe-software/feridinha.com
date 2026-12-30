@@ -7,6 +7,7 @@ import { ReactNode, useRef, useState } from "react"
 import { TDProps } from "react-html-props"
 import { Instance } from "tippy.js"
 import { Container, Table } from "./styles"
+import useSite from "@/hooks/useSite"
 import useUserDataStore from "@/hooks/useUserDataStore"
 import { useWindowSize } from "usehooks-ts"
 import { useTranslations } from "next-intl"
@@ -101,6 +102,7 @@ export const Sharex = () => {
     const tutorialKey = useTutorialApiKey()
     const user = useUserDataStore()
     const tokenStore = useTokenStore()
+    const { wordmark } = useSite()
     const t = useTranslations("Tutorial")
 
     const handleDownload = async () => {
@@ -122,7 +124,7 @@ export const Sharex = () => {
 
         const jsonContent = {
             Version: "14.0.1",
-            Name: `Feridinha.com (${userLabel})`,
+            Name: `${wordmark} (${userLabel})`,
             DestinationType: "ImageUploader, FileUploader",
             RequestMethod: "POST",
             RequestURL: `${window.location.origin}/upload`,
@@ -143,7 +145,7 @@ export const Sharex = () => {
 
         fakeLinkRef.current.href = URL.createObjectURL(blob)
 
-        fakeLinkRef.current.download = `Feridinha.com Sharex (${userLabel}).sxcu`
+        fakeLinkRef.current.download = `${wordmark} Sharex (${userLabel}).sxcu`
         fakeLinkRef.current.click()
     }
 
@@ -183,6 +185,7 @@ export const Sharex = () => {
 
 export default function Chatterino() {
     const windowSize = useWindowSize()
+    const { assetsUrl, url } = useSite()
     const placement = windowSize.width > 800 ? "right" : "auto"
     const t = useTranslations("Tutorial")
 
@@ -198,7 +201,7 @@ export default function Chatterino() {
                 <tbody>
                     <tr>
                         <td>{t("requestUrl")}</td>
-                        <Data text={"https://feridinha.com/upload"} />
+                        <Data text={`${url}/upload`} />
                     </tr>
                     <tr>
                         <td>{t("formField")}</td>
@@ -225,7 +228,7 @@ export default function Chatterino() {
             </Table>
             <a
                 onClick={(e) => e.stopPropagation()}
-                href="https://c.feridinha.com/HNPDQ.mp4"
+                href={`${assetsUrl}/HNPDQ.mp4`}
                 target="_blank"
             >
                 {t("tutorialVideo")}

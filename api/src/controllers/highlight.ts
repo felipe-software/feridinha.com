@@ -1,4 +1,5 @@
 import env from "@/config/env";
+import { getRequestSite } from "@/config/sites";
 import database from "@/services/database";
 import { getHighlightLikes } from "@/services/highlightLikes";
 import posthog from "@/services/posthog";
@@ -36,6 +37,7 @@ const suggestHighlight: RequestHandler = async (req, res) => {
             name,
             mimeType,
             credit,
+            site: getRequestSite(req).id,
         });
     }
 
@@ -48,7 +50,10 @@ const getLikes: RequestHandler = async (_req, res) => {
 
 const likeHighlight: RequestHandler = (req, res) => {
     const { name, distinctId, isLiked } = req.body as z.infer<typeof likeHighlightSchema>;
-    posthog.capture(distinctId, isLiked ? "highlight_liked" : "highlight_unliked", { name });
+    posthog.capture(distinctId, isLiked ? "highlight_liked" : "highlight_unliked", {
+        name,
+        site: getRequestSite(req).id,
+    });
     res.success(null);
 };
 

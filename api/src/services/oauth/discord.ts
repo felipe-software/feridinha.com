@@ -82,11 +82,11 @@ const createDiscordOAuthProvider = ({
     provider: OAuthProvider.DISCORD,
     redirectUri,
 
-    getAuthorizationUrl(state) {
+    getAuthorizationUrl(state, siteRedirectUri = redirectUri) {
         const url = new URL("https://discord.com/oauth2/authorize");
         url.search = new URLSearchParams({
             client_id: clientId,
-            redirect_uri: redirectUri,
+            redirect_uri: siteRedirectUri,
             response_type: "code",
             scope: "identify",
             state,
@@ -94,12 +94,12 @@ const createDiscordOAuthProvider = ({
         return url.toString();
     },
 
-    async exchangeCode(code) {
+    async exchangeCode(code, siteRedirectUri = redirectUri) {
         const accessToken = await fetchAccessToken({
             code,
             client_id: clientId,
             client_secret: clientSecret,
-            redirect_uri: redirectUri,
+            redirect_uri: siteRedirectUri,
         });
         return { accessToken };
     },

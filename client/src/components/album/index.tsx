@@ -1,7 +1,8 @@
 import Loading from "@/components/Loading"
 import { useAlbumQuery } from "@/hooks/useAlbumQuery"
 import { PageContainer } from "@/components/dashboard/styles"
-import { cdnUrl, formatFileSize } from "@/utils"
+import useSite from "@/hooks/useSite"
+import { formatFileSize } from "@/utils"
 import { motion } from "motion/react"
 
 import { useParams } from "next/navigation"
@@ -101,12 +102,13 @@ const Container = styled(PageContainer)`
 
 const AlbumItem = ({ upload }: { upload: Upload }) => {
     const type = getFileType(upload.mimeType)
+    const { filesUrl } = useSite()
 
     return (
         <div className="item" key={upload.name}>
             <div className="title">
                 <a
-                    href={`${cdnUrl}/${upload.name}`}
+                    href={`${filesUrl}/${upload.name}`}
                     target="_blank"
                 >
                     {upload.name}
@@ -116,7 +118,7 @@ const AlbumItem = ({ upload }: { upload: Upload }) => {
             {type === "image" && (
                 <div className="preview-wrapper">
                     <img
-                        src={`${cdnUrl}/${upload.name}`}
+                        src={`${filesUrl}/${upload.name}`}
                         alt={upload.name}
                         className="preview"
                     />
@@ -126,7 +128,7 @@ const AlbumItem = ({ upload }: { upload: Upload }) => {
             {type === "video" && (
                 <div className="preview-wrapper">
                     <video
-                        src={`${cdnUrl}/${upload.name}`}
+                        src={`${filesUrl}/${upload.name}`}
                         controls={true}
                         className="preview"
                     />

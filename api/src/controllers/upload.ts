@@ -1,6 +1,7 @@
 import cryptography from "@/config/cryptography";
-import env, { myEnv } from "@/config/env";
+import { myEnv } from "@/config/env";
 import logger from "@/config/logger";
+import { getRequestSite } from "@/config/sites";
 import constants from "@/constants";
 import achievements from "@/handlers/achievements";
 import { cacheService } from "@/services/cache";
@@ -155,11 +156,12 @@ const handleUpload: RequestHandler = async (req, res) => {
         if (!deleteCode) return res.error(req.t("upload.processedUploadError"));
 
         const time = performance.now() - req.perfomanceStart;
+        const { clientUrl, filesUrl } = getRequestSite(req);
 
         res.send({
             success: true,
-            message: `${env.IMAGE_PREFIX_URL}${uploadName.filename}`,
-            delete: `${env.CLIENT_URL}/delete/${deleteCode}`,
+            message: `${filesUrl}${uploadName.filename}`,
+            delete: `${clientUrl}/delete/${deleteCode}`,
             filename: uploadName.filename,
             code: "new_upload_created",
             mimeType: mimetype.lookup(uploadName.filename),
@@ -168,6 +170,7 @@ const handleUpload: RequestHandler = async (req, res) => {
         });
 
         posthog.capture(userId, "upload_success", {
+            site: getRequestSite(req).id,
             file_size: file.size,
             file_extension: path.extname(file.originalFilename ?? uploadName.filename),
             processing_time_ms: time,
@@ -200,6 +203,7 @@ const handleUpload: RequestHandler = async (req, res) => {
         });
     } catch (err: any) {
         posthog.capture(userId, "upload_error", {
+            site: getRequestSite(req).id,
             error_code: err.code ?? "unknown",
             ...(file && {
                 file_size: file.size,

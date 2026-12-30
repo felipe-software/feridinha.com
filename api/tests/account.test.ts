@@ -97,7 +97,12 @@ describe("DELETE /account", () => {
             {
                 distinctId: user.id,
                 event: "account_deleted",
-                properties: { deleted_name: deletedName, file_count: 2, files: [upload.name, muralFile] },
+                properties: {
+                    deleted_name: deletedName,
+                    file_count: 2,
+                    files: [upload.name, muralFile],
+                    site: "feridinha",
+                },
             },
         ]);
 

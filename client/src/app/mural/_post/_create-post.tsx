@@ -3,6 +3,7 @@ import { createMuralPostFormSchema } from "@/app/mural/_validations"
 import { Button } from "@/components/Button"
 import { useCreatePostMutation } from "@/hooks/mutations/usePostMutations"
 import { useModalStore } from "@/hooks/useModalStore"
+import useSite from "@/hooks/useSite"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useLocale, useTranslations } from "next-intl"
 import { useCallback, useMemo } from "react"
@@ -91,6 +92,7 @@ const CreatePostWrapper = styled.div`
 export const CreatePostForm = ({ communityId }: { communityId: string }) => {
     const t = useTranslations("Mural")
     const locale = useLocale() as AppLocale
+    const site = useSite()
     const createPostMutation = useCreatePostMutation()
     const modalStore = useModalStore()
     const formSchema = useMemo(
@@ -153,7 +155,7 @@ export const CreatePostForm = ({ communityId }: { communityId: string }) => {
                 <p className="text-white">
                     {t.rich("createPostAgreement", {
                         terms: (chunks) => (
-                            <a href={getTermsUrl(locale)} target="_blank" className="text-dracula-cyan">
+                            <a href={getTermsUrl(locale, site)} target="_blank" className="text-dracula-cyan">
                                 {chunks}
                             </a>
                         ),

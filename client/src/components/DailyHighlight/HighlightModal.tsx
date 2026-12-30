@@ -1,6 +1,7 @@
 import { Art, ModalContainer, PrimaryButton, Steps } from "@/components/DailyHighlight/styles"
 import { NETWORKS } from "@/components/landing/FeaturesBox/ExtensionDemo/networks"
 import { useModalStore } from "@/hooks/useModalStore"
+import useSite from "@/hooks/useSite"
 import { useTranslations } from "next-intl"
 import { FaHandPointer } from "react-icons/fa6"
 import { LuStar, LuX } from "react-icons/lu"
@@ -10,6 +11,7 @@ const [TURTLE, DUCK, WALKING_DUCK, CONCERT] = NETWORKS.map(({ poster }) => poste
 
 const HighlightModal = () => {
     const t = useTranslations("DailyHighlight")
+    const { assetsUrl } = useSite()
     const setModalPage = useModalStore((state) => state.setPage)
     const close = () => setModalPage(null)
 
@@ -38,7 +40,7 @@ const HighlightModal = () => {
             <Steps>
                 <li>
                     <Art className="upload" aria-hidden="true">
-                        <img src={WALKING_DUCK} alt="" />
+                        <img src={`${assetsUrl}/${WALKING_DUCK}`} alt="" />
                     </Art>
                     <div>
                         <h2>{t("uploadStep")}</h2>
@@ -59,7 +61,7 @@ const HighlightModal = () => {
                 <li>
                     <Art className="picks" aria-hidden="true">
                         {[CONCERT, DUCK, TURTLE].map((poster) => (
-                            <img src={poster} alt="" key={poster} />
+                            <img src={`${assetsUrl}/${poster}`} alt="" key={poster} />
                         ))}
                         <FaHandPointer />
                     </Art>

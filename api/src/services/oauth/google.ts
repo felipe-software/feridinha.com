@@ -77,11 +77,11 @@ const createGoogleOAuthProvider = ({
     provider: OAuthProvider.GOOGLE,
     redirectUri,
 
-    getAuthorizationUrl(state) {
+    getAuthorizationUrl(state, siteRedirectUri = redirectUri) {
         const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
         url.search = new URLSearchParams({
             client_id: clientId,
-            redirect_uri: redirectUri,
+            redirect_uri: siteRedirectUri,
             response_type: "code",
             scope: "openid profile",
             state,
@@ -90,7 +90,7 @@ const createGoogleOAuthProvider = ({
         return url.toString();
     },
 
-    async exchangeCode(code) {
+    async exchangeCode(code, siteRedirectUri = redirectUri) {
         try {
             const response = await axios.post(
                 "https://oauth2.googleapis.com/token",
@@ -98,7 +98,7 @@ const createGoogleOAuthProvider = ({
                     code,
                     client_id: clientId,
                     client_secret: clientSecret,
-                    redirect_uri: redirectUri,
+                    redirect_uri: siteRedirectUri,
                     grant_type: "authorization_code",
                 }),
                 {

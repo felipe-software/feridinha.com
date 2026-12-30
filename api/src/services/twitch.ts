@@ -5,11 +5,11 @@ import axios, { AxiosError, AxiosResponse } from "axios"
 import { z } from "zod"
 axios.defaults.headers.common["Accept-Encoding"] = "gzip"
 
-const getRedirectUrl = (state: string) =>
+const getRedirectUrl = (state: string, redirectUri = env.TWITCH_REDIRECT_URL) =>
     [
         "https://id.twitch.tv/oauth2/authorize",
         `?response_type=code&client_id=${env.TWITCH_CLIENT_ID}`,
-        `&redirect_uri=${env.TWITCH_REDIRECT_URL}&scope=&state=${state}`,
+        `&redirect_uri=${redirectUri}&scope=&state=${state}`,
     ].join("")
 
 export const twitchCallbackSchema = z
@@ -54,7 +54,10 @@ export interface TwitchColorUser {
     color?: string
 }
 
-const fetchAuthDataFromCallback = async (code: string): Promise<TwitchAuthData> => {
+const fetchAuthDataFromCallback = async (
+    code: string,
+    redirectUri = env.TWITCH_REDIRECT_URL,
+): Promise<TwitchAuthData> => {
     const response = await axios({
         method: "post",
         url: `https://id.twitch.tv/oauth2/token`,
@@ -63,7 +66,7 @@ const fetchAuthDataFromCallback = async (code: string): Promise<TwitchAuthData> 
             client_secret: env.TWITCH_SECRET,
             code: code,
             grant_type: "authorization_code",
-            redirect_uri: `${env.TWITCH_REDIRECT_URL}`,
+            redirect_uri: redirectUri,
         },
     })
         .then((response: AxiosResponse<TwitchAuthData>): TwitchAuthData => response.data)

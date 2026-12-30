@@ -3,8 +3,9 @@ import { ButtonIcon } from "@/components/ButtonIcon"
 import { originIcons } from "@/components/dashboard/originIcons"
 import Tooltip from "@/components/Tooltip"
 import useMediaUrl from "@/hooks/useMediaUrl"
+import useSite from "@/hooks/useSite"
 import { Upload } from "@/hooks/useUserDataStore"
-import { cdnUrl, formatFileSize } from "@/utils"
+import { formatFileSize } from "@/utils"
 import { useFormatter, useTranslations } from "next-intl"
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { DivProps, ImgProps, VideoProps } from "react-html-props"
@@ -292,7 +293,8 @@ export const FilePreviewGrid = ({
     const videoRef = useRef<HTMLVideoElement>(null)
 
     const type = useMemo(() => getFileType(upload.mimeType), [upload.mimeType])
-    const url = useMemo(() => `${cdnUrl}/${upload.name}`, [upload.name])
+    const { filesUrl } = useSite()
+    const url = useMemo(() => `${filesUrl}/${upload.name}`, [filesUrl, upload.name])
     const mediaUrl = useMediaUrl(upload)
     const OriginIcon = upload.origin && originIcons[upload.origin]
 

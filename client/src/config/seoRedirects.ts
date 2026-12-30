@@ -13,4 +13,9 @@ export const SEO_REDIRECTS = [
         destination: "/termos-de-servico-en.html",
         permanent: true,
     },
+    {
+        source: "/terms-of-service",
+        destination: "/terms-of-service.html",
+        permanent: true,
+    },
 ] as const

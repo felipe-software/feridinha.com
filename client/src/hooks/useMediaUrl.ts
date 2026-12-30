@@ -1,7 +1,6 @@
-import { cdnUrl } from "@/utils"
+import useSite from "@/hooks/useSite"
 import { useMemo } from "react"
 
-const DIRECT_CDN_URL = process.env.NEXT_PUBLIC_CDN_URL || cdnUrl
 const RECENT_UPLOAD_MS = 60_000
 
 interface MediaUpload {
@@ -9,13 +8,16 @@ interface MediaUpload {
     createdAt?: string
 }
 
-const useMediaUrl = ({ name, createdAt }: MediaUpload) =>
-    useMemo(() => {
+const useMediaUrl = ({ name, createdAt }: MediaUpload) => {
+    const { cdnUrl, filesUrl } = useSite()
+
+    return useMemo(() => {
         const isOld =
             createdAt !== undefined &&
             Date.now() - new Date(createdAt).getTime() >= RECENT_UPLOAD_MS
 
-        return `${isOld ? DIRECT_CDN_URL : cdnUrl}/${name}`
-    }, [name, createdAt])
+        return `${isOld ? cdnUrl : filesUrl}/${name}`
+    }, [name, createdAt, cdnUrl, filesUrl])
+}
 
 export default useMediaUrl

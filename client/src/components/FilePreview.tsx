@@ -2,7 +2,8 @@ import { ButtonIcon } from "@/components/ButtonIcon"
 import { getFileType } from "@/components/FilePreviewGrid"
 
 import useMediaUrl from "@/hooks/useMediaUrl"
-import { cdnUrl, formatFileSize } from "@/utils"
+import useSite from "@/hooks/useSite"
+import { formatFileSize } from "@/utils"
 import { useTranslations } from "next-intl"
 import { useInView } from "motion/react"
 import { useEffect, useRef, useState } from "react"
@@ -69,7 +70,8 @@ export const FileUploadRenderer = ({
     const t = useTranslations("Album")
 
     const invalidType = type === "invalid"
-    const url = `${cdnUrl}/${upload.name}`
+    const { filesUrl } = useSite()
+    const url = `${filesUrl}/${upload.name}`
     const mediaUrl = useMediaUrl(upload)
     return (
         <>
@@ -150,7 +152,8 @@ export const FilePreview = ({
     const type = getFileType(upload.mimeType)
 
     const invalidType = type === "invalid"
-    const url = `${cdnUrl}/${upload.name}`
+    const { filesUrl } = useSite()
+    const url = `${filesUrl}/${upload.name}`
     const mediaUrl = useMediaUrl(upload)
 
     useEffect(() => {

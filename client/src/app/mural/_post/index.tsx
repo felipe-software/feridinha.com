@@ -8,6 +8,7 @@ import dayjs from "dayjs"
 import "dayjs/locale/en"
 import "dayjs/locale/pt-br"
 import relativeTime from "dayjs/plugin/relativeTime"
+import useSite from "@/hooks/useSite"
 import { useLocale, useTranslations } from "next-intl"
 import { LuBan, LuCircleCheck, LuExternalLink, LuSword } from "react-icons/lu"
 import styled from "styled-components"
@@ -78,6 +79,7 @@ export const MuralPostItem = ({ item, isModerator }: { item: $ApiMuralListItem; 
     const moderateMutation = usePostModerationMutation()
     const locale = useLocale()
     const t = useTranslations("Mural")
+    const { toSiteUrl } = useSite()
     dayjs.locale(locale === "pt-BR" ? "pt-br" : "en")
 
     return (
@@ -105,9 +107,9 @@ export const MuralPostItem = ({ item, isModerator }: { item: $ApiMuralListItem; 
             </div>
             <div className="h-fit w-full bg-dracula-base/50 flex justify-center rounded-sm">
                 {item.contentType === "VIDEO" ? (
-                    <PostPlayer src={item.processedContent!} />
+                    <PostPlayer src={toSiteUrl(item.processedContent!)} />
                 ) : (
-                    <img className="h-full max-h-100 object-fit rounded-xs" src={item.processedContent!} />
+                    <img className="h-full max-h-100 object-fit rounded-xs" src={toSiteUrl(item.processedContent!)} />
                 )}
             </div>
 
