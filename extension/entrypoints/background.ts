@@ -1,11 +1,20 @@
-import { API_URL, ONBOARDING_URL } from "@/utils/config"
+import type { Site } from "@/utils/config"
 import { fetchFile } from "@/utils/downloadFile"
 import type { FileRequest, ImportRequest, ImportResult, OpenRequest } from "@/utils/messages"
+import { getSession, getSiteByLanguage, removeToken, saveSession } from "@/utils/site"
 
-const openOnboarding = () => browser.tabs.create({ url: ONBOARDING_URL })
+const openOnboarding = async () => {
+    const { site } = await getSession()
+    await browser.tabs.create({ url: site.onboardingUrl })
+}
 
-const requestImport = (link: string, token?: string) =>
-    fetch(`${API_URL}/upload/link`, {
+const startOnboarding = async () => {
+    await saveSession({ site: getSiteByLanguage(browser.i18n.getUILanguage()).id })
+    await openOnboarding()
+}
+
+const requestImport = (link: string, site: Site, token?: string) =>
+    fetch(`${site.apiUrl}/upload/link`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -15,16 +24,15 @@ const requestImport = (link: string, token?: string) =>
         body: JSON.stringify({ link, client: "extension" }),
     })
 
-const getToken = async () => (await browser.storage.local.get<{ token?: string }>("token")).token
-
 const importLink = async (link: string, isPrivate: boolean): Promise<ImportResult> => {
-    const token = isPrivate ? undefined : await getToken()
-    const response = await requestImport(link, token)
+    const session = await getSession()
+    const token = isPrivate ? undefined : session.token
+    const response = await requestImport(link, session.site, token)
 
     if (response.status === 401 && token) {
-        await browser.storage.local.remove("token")
+        await removeToken()
         await openOnboarding()
-        return { error: browser.i18n.getMessage("sessionExpired") }
+        return { error: browser.i18n.getMessage("sessionExpired", session.site.domain) }
     }
 
     const body = await response.json()
@@ -33,7 +41,7 @@ const importLink = async (link: string, isPrivate: boolean): Promise<ImportResul
 
 export default defineBackground(() => {
     browser.runtime.onInstalled.addListener(({ reason }) => {
-        if (reason === "install") openOnboarding()
+        if (reason === "install") startOnboarding()
     })
     browser.action.onClicked.addListener(() => openOnboarding())
     browser.runtime.onMessage.addListener((request: ImportRequest | OpenRequest | FileRequest, sender, sendResponse) => {
@@ -42,7 +50,7 @@ export default defineBackground(() => {
             return
         }
         if ("fileName" in request) {
-            fetchFile(request.fileName)
+            fetchFile(request)
                 .catch(() => null)
                 .then(sendResponse)
             return true

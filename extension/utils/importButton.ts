@@ -3,6 +3,7 @@ import { createIcon, type IconState } from "@/utils/icon"
 import type { ImportRequest, ImportResult, OpenRequest } from "@/utils/messages"
 import type { Platform } from "@/utils/platforms"
 import { getSettings } from "@/utils/settings"
+import { getSiteMessage } from "@/utils/siteName"
 
 const RESET_DELAY = 2500
 const MIN_LOADING_TIME = 900
@@ -48,7 +49,7 @@ const importLink = async (link: string) => {
 
 const saveFile = (url: string) =>
     downloadFile(url).catch(() => {
-        throw new Error(browser.i18n.getMessage("downloadError"))
+        throw new Error(getSiteMessage("downloadError"))
     })
 
 const openLink = (openUrl: string) => {
@@ -98,7 +99,7 @@ export const createImportButton = (
     text?.remove()
 
     let state: IconState
-    const setState = (next: IconState, label: string = browser.i18n.getMessage(next)) => {
+    const setState = (next: IconState, label: string = getSiteMessage(next)) => {
         state = next
         root.dataset.feridinha = next
         animateTo(next)
@@ -120,7 +121,7 @@ export const createImportButton = (
             if (autoCopy) await copyText(url)
             if (autoDownload) await saveFile(url)
             await loadingShown
-            setState("done", browser.i18n.getMessage(autoCopy ? "done" : "doneWithoutCopy"))
+            setState("done", getSiteMessage(autoCopy ? "done" : "doneWithoutCopy"))
             if (autoOpen) openLink(url)
         } catch (error) {
             setState("error", (error instanceof Error && error.message) || undefined)

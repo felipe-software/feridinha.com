@@ -1,8 +1,9 @@
 # extension
 
-Adds a Feridinha button to posts, reels and stories on X, Instagram, TikTok and Reddit. It imports the media and copies the link.
-Uploads go to the account signed in at feridinha.com, or are anonymous.
-Installing opens feridinha.com/?extension, which connects the account. The same page opens when the session expires, from the toolbar icon and from the browser's "Options" entry.
+Adds a Feridinha (or The Little F) button to posts, reels and stories on X, Instagram, TikTok and Reddit. It imports the media and copies the link.
+Uploads go to the account signed in at feridinha.com or thelittlef.com, or are anonymous.
+Installing opens `/extension/installed`, which connects the account: on feridinha.com for browsers in Portuguese, on thelittlef.com for the rest. The same page opens when the session expires, from the toolbar icon and from the browser's "Options" entry.
+thelittlef.com sends visitors in Brazil to feridinha.com, so the site where that page ends up is the one the extension stores. Its API, links, account and name are used from then on. Signing in at the other site only switches it when no account is connected, or on that page.
 It also holds the settings: copy the link automatically (on by default), download the file automatically and open the link after uploading.
 
 ```bash

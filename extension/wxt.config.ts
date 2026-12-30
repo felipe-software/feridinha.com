@@ -1,16 +1,16 @@
 import { defineConfig } from "wxt"
-import { API_URL } from "./utils/config"
+import { SITES } from "./utils/config"
 
 export default defineConfig({
     manifestVersion: 3,
     zip: { excludeSources: ["store/**"] },
-    manifest: {
-        name: "__MSG_name__",
+    manifest: ({ browser }) => ({
+        name: browser === "firefox" ? "__MSG_nameFirefox__" : "__MSG_name__",
         description: "__MSG_description__",
         default_locale: "en",
         action: {},
         permissions: ["storage", "clipboardWrite"],
-        host_permissions: [`${API_URL}/*`],
+        host_permissions: Object.values(SITES).map(({ apiUrl }) => `${apiUrl}/*`),
         browser_specific_settings: {
             gecko: {
                 id: "extension@feridinha.com",
@@ -21,5 +21,5 @@ export default defineConfig({
             },
             gecko_android: { strict_min_version: "142.0" },
         },
-    },
+    }),
 })
