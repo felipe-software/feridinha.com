@@ -514,23 +514,32 @@ describe("site chosen by country and language", () => {
         expect(visit({ url: `${thelittlef}/faq`, cookie: english, ...portugal })).toBeNull()
     })
 
-    test("never moves sessions, the extension welcome, the app account page or unknown countries", () => {
+    test("never moves sessions, the app account page or unknown countries", () => {
         const brazil = { country: "BR", language: "pt-BR" }
         expect(visit({ url: `${thelittlef}/dashboard`, cookie: "fd_session=x", ...brazil })).toBeNull()
         expect(visit({ url: `${thelittlef}/`, cookie: "Token=x", ...brazil })).toBeNull()
-        expect(visit({ url: `${thelittlef}/extension`, ...brazil })).toBeNull()
         expect(visit({ url: `${thelittlef}/en/delete-account`, ...brazil })).toBeNull()
         expect(visit({ url: `${thelittlef}/`, method: "POST", ...brazil })).toBeNull()
         expect(visit({ url: `${thelittlef}/`, country: "XX", language: "pt-BR" })).toBeNull()
         expect(visit({ url: `${thelittlef}/`, language: "pt-BR" })).toBeNull()
     })
 
+    test("the extension page follows the visitor's country unless they chose a site", () => {
+        const url = `${thelittlef}/extension/installed`
+        const brazil = { country: "BR", language: "en-US" }
+        expect(visit({ url, ...brazil })).toBe(`${feridinha}/extension/installed`)
+        expect(visit({ url, country: "US", language: "en-US" })).toBeNull()
+        expect(visit({ url, cookie: "fd_session=x", ...brazil })).toBeNull()
+        expect(visit({ url, cookie: english, ...brazil })).toBeNull()
+        expect(visit({ url: `${url}?lang=en`, ...brazil })).toBeNull()
+    })
+
     test("the old extension link opens the extension page of the same site", () => {
         const cases = [
-            [`${feridinha}/?extension`, `${feridinha}/extension`],
-            [`${feridinha}/en?extension`, `${feridinha}/en/extension`],
-            [`${feridinha}/en/?extension`, `${feridinha}/en/extension`],
-            [`${thelittlef}/?extension&lang=en`, `${thelittlef}/extension?lang=en`],
+            [`${feridinha}/?extension`, `${feridinha}/extension/installed`],
+            [`${feridinha}/en?extension`, `${feridinha}/en/extension/installed`],
+            [`${feridinha}/en/?extension`, `${feridinha}/en/extension/installed`],
+            [`${thelittlef}/?extension&lang=en`, `${thelittlef}/extension/installed?lang=en`],
         ]
         for (const [url, expected] of cases) {
             const request = new NextRequest(url, { headers: { "cf-ipcountry": "BR", "accept-language": "pt-BR" } })

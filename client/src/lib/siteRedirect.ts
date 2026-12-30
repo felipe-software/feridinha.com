@@ -13,7 +13,6 @@ const LANGUAGE_PARAM = "lang"
 const EXTENSION_PARAM = "extension"
 const OAUTH_COOKIE = "Token"
 const UNKNOWN_COUNTRY = "XX"
-const PATHS_ON_EVERY_SITE = [DELETE_ACCOUNT_PATH, EXTENSION_PATH]
 
 const isPortugueseBrowser = (acceptLanguage: string | null) =>
     Boolean(acceptLanguage) && getBrowserLocale(acceptLanguage) === "pt-BR"
@@ -32,8 +31,8 @@ const getVisitor = (request: NextRequest) => ({
 const mustStay = (request: NextRequest) => {
     const isPageRequest = ["GET", "HEAD"].includes(request.method)
     const isLoggedIn = request.cookies.has(SESSION_COOKIE) || request.cookies.has(OAUTH_COOKIE)
-    const isOnEverySite = PATHS_ON_EVERY_SITE.includes(getPathWithoutLocale(request))
-    return !isPageRequest || isLoggedIn || isOnEverySite
+    const isAppAccountPage = getPathWithoutLocale(request) === DELETE_ACCOUNT_PATH
+    return !isPageRequest || isLoggedIn || isAppAccountPage
 }
 
 const buildFeridinhaUrl = (request: NextRequest) => {
