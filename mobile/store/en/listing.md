@@ -1,17 +1,17 @@
-# Feridinha
+# The Little F: Media Downloader
 
 Save posts from X, Instagram, TikTok and Reddit and copy the file right away.
 
-Feridinha saves posts from X, Instagram, TikTok and Reddit straight from the Android Share menu.
+The Little F saves posts from X, Instagram, TikTok and Reddit straight from the Android Share menu.
 
 How it works:
 1. On the post, tap Share.
-2. Pick Feridinha.
-3. The photo or video goes to your gallery and to Feridinha.
+2. Pick The Little F.
+3. The photo or video goes to your gallery and to The Little F.
 
 After saving, you can:
 • Copy the file and paste it right into a chat
-• Copy the Feridinha link
+• Copy the The Little F link
 • Share it with another app
 
 Other ways to save:
@@ -26,4 +26,4 @@ When you sign in:
 
 It also works without an account, with files up to 15MB. You can sign in with Google, Discord or Twitch.
 
-Only save content that is yours or that you have permission to use. Feridinha is not affiliated with X, Instagram, TikTok or Reddit.
+Only save content that is yours or that you have permission to use. The Little F is not affiliated with X, Instagram, TikTok or Reddit.

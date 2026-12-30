@@ -15,7 +15,7 @@ android {
     targetSdk = 36
     versionCode 1
     versionName "0.1.0"
-    resourceConfigurations += ["en", "pt"]
+    resourceConfigurations += ["en", "en-rBR", "pt"]
   }
   signingConfigs {
     debug {

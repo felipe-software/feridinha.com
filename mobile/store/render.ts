@@ -16,7 +16,7 @@ const getSettle = ({ width, height }: typeof SCREENSHOT) => `(async () => {
     if (innerWidth !== ${width} || innerHeight !== ${height}) throw new Error(innerWidth + "x" + innerHeight)
 })()`
 
-const LANGUAGES = ["pt_BR", "en"]
+const LANGUAGES = ["pt_BR", "en", "en_BR"]
 const page = pathToFileURL(path.join(import.meta.dir, "index.html"))
 await using view = new Bun.WebView({ ...SCREENSHOT, backend: "chrome" })
 await view.navigate(page.href)

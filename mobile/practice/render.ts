@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url"
 
 const SIZE = { width: 1080, height: 1080 }
 const FOLDERS = ["../android/app/src/main/assets/practice", "../../client/public/app"]
-const LANGUAGES = ["pt", "en"]
+const LANGUAGES = ["pt", "en", "en-little-f"]
 const SETTLE = `(async () => {
     await document.fonts.ready
     await Promise.all([...document.images].map((image) => image.decode()))

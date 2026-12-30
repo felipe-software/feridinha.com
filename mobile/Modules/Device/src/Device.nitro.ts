@@ -6,6 +6,7 @@ export * from "#nitro/Device"
 
 @Android({ language: "kotlin", implementation: { className: "HybridDevice" } })
 export declare class Device extends HybridObject {
+    static readonly appName: string
     static readonly languageTag: string
     static readonly isMotionReduced: boolean
 
