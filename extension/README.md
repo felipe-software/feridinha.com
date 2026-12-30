@@ -1,8 +1,9 @@
 # extension
 
-Adds a Feridinha button to posts, reels and stories on X, Instagram, TikTok and Reddit. It imports the media and copies the link.
-Uploads go to the account signed in at feridinha.com, or are anonymous.
-Installing opens feridinha.com/?extension, which connects the account. The same page opens when the session expires, from the toolbar icon and from the browser's "Options" entry.
+Adds a Feridinha (or The Little F) button to posts, reels and stories on X, Instagram, TikTok and Reddit. It imports the media and copies the link.
+Uploads go to the account signed in at feridinha.com or thelittlef.com, or are anonymous.
+Installing opens `/extension/installed`, which connects the account: on feridinha.com for browsers in Portuguese, on thelittlef.com for the rest. The same page opens when the session expires, from the toolbar icon and from the browser's "Options" entry.
+thelittlef.com sends visitors in Brazil to feridinha.com, so the site where that page ends up is the one the extension stores. Its API, links, account and name are used from then on. Signing in at the other site only switches it when no account is connected, or on that page.
 It also holds the settings: copy the link automatically (on by default), download the file automatically and open the link after uploading.
 
 ```bash
@@ -36,3 +37,4 @@ The logo lives here too: `utils/logo.ts` holds the F and `utils/logoBadge.ts` th
 After changing either one, run `bun run build:logo` in `client/` to regenerate every PNG, ICO and SVG of the site, the extension and the app.
 
 Store listing images are in `store/`: 1280x800 screenshots per language (Chrome and Firefox), plus the 440x280 and 1400x560 Chrome promo tiles. Chrome accepts at most five screenshots, so `6-settings.jpg` has to replace one there.
+Chrome shows the same promo tiles in every language, so they are in English with the name The Little F. `bun store/promo/render.ts` draws both from the HTML in `store/promo/`, with the photos, fonts and icons of `../mobile/store`. Set `BUN_CHROME_PATH` when Chrome isn't found.

@@ -1,6 +1,12 @@
 # store
 
-Google Play banner (1024x500) and screenshots (1080x1920). The final images are in `pt_BR/` and `en/`, in the order they go to the listing. Open `index.html` to see the source, or `index.html?lang=en` for English.
+Google Play banner (1024x500) and screenshots (1080x1920). Open `index.html` to see the source, or `index.html?lang=en` and `index.html?lang=en_BR` for English. The final images are in one folder per listing, in the order they go to the store:
+
+| Folder   | Brand        | Where it goes on Google Play                                                              |
+| -------- | ------------ | ----------------------------------------------------------------------------------------- |
+| `en/`    | The Little F | Default listing, in English                                                               |
+| `pt_BR/` | Feridinha    | Portuguese translation of the default listing, and the custom listing that targets Brazil |
+| `en_BR/` | Feridinha    | English translation of the custom listing that targets Brazil                             |
 
 ```bash
 bun store/render.ts   # renders every language
@@ -10,7 +16,7 @@ The export uses the installed Chrome. Set `BUN_CHROME_PATH` when it isn't found.
 
 - `app.js` and `app.css` redraw the app from `src/components`, in the same dp sizes. Update them when the app changes.
 - `texts.js` has the text of each language. Use the same words as `src/i18n`.
-- `en/listing.md` is the English text of the listing: name, short description and full description.
+- `en/listing.md` and `en_BR/listing.md` are the English texts of each listing: name (30 characters at most), short description and full description.
 - `data-ui` picks the app screen and the other `data-*` fill it.
 
 ## Photos

@@ -1,4 +1,5 @@
 <resources>
+  <string name="app_name">Feridinha</string>
   <string name="tile_label">Salvar link</string>
   <string name="shortcut_label">Salvar</string>
 </resources>

@@ -1,3 +1,4 @@
-import { ONBOARDING_URL } from "@/utils/config"
+import { getSession } from "@/utils/site"
 
-location.replace(ONBOARDING_URL)
+document.title = browser.runtime.getManifest().name
+getSession().then(({ site }) => location.replace(site.onboardingUrl))

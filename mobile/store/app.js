@@ -1,5 +1,6 @@
 const ROOT = document.currentScript.src.replace(/app\.js.*$/, "")
 const LOGO = `${ROOT}../src/icons/logo.svg`
+const LAUNCHER = `${ROOT}../android/app/src/main/res/mipmap-xxxhdpi/ic_launcher`
 
 const SIGNALS =
     '<svg viewBox="0 0 50 14"><g fill="currentColor"><path d="M12 1v12H0Z"/><path d="M23 3.2a10 10 0 0 0-7.6 0L23 13l7.6-9.8A10 10 0 0 0 23 3.2Z" transform="translate(-1)"/><rect x="36" y="1" width="8" height="12.5" rx="2"/></g></svg>'
@@ -111,7 +112,7 @@ const TARGETS = [
 
 const drawTarget = (name) =>
     name === "feridinha"
-        ? `<div class="target is-feridinha"><i><img src="${LOGO}" alt="" /></i>Feridinha</div>`
+        ? `<div class="target is-feridinha"><i><img src="${LOGO}" alt="" /></i>${TEXT.brand}</div>`
         : `<div class="target"><i>${ICONS[name]}</i><u></u></div>`
 
 const drawShareList = () =>
@@ -133,6 +134,9 @@ const drawAlbum = ({ name, count, animals }) =>
         .split(" ")
         .map((animal) => `<img src="${ROOT}cutouts/${animal}.webp" alt="" />`)
         .join("")}<b>${TEXT[name]}<small>${count}</small></b></div>`
+
+const drawBrand = () =>
+    `<i>${["background", "foreground"].map((layer) => `<img src="${LAUNCHER}_${layer}.png" alt="" />`).join("")}</i>${TEXT.brand}`
 
 const drawPop = ({ photo }) => {
     const { x, y, size } = CUTOUT
@@ -156,5 +160,6 @@ const UI = {
     shareList: drawShareList,
     actions: drawActionRow,
     album: drawAlbum,
+    brand: drawBrand,
     pop: drawPop,
 }

@@ -1,12 +1,13 @@
+import { Device } from "app-device"
 import { LIMIT_MB, SITE_URL } from "@/config"
 
 export const en = {
     loading: "Saving",
     done: "Saved",
     copied: "Copied",
-    error: "Couldn't save to Feridinha",
+    error: `Couldn't save to ${Device.appName}`,
     unsupported: "This isn't a post from X, Instagram, TikTok or Reddit",
-    noConnection: "No connection to Feridinha",
+    noConnection: `No connection to ${Device.appName}`,
     limit: "This one only fits with an account",
     login: "Sign in",
     loginWithTwitch: "Continue with Twitch",
@@ -44,9 +45,9 @@ export const en = {
     onboardingButton: "Tap share",
     onboardingDragRow: "Swipe to the end",
     onboardingMore: "Tap the three dots",
-    onboardingFindApp: "Find Feridinha",
+    onboardingFindApp: `Find ${Device.appName}`,
     onboardingPractice: "Your turn",
-    onboardingChoose: "Choose Feridinha",
+    onboardingChoose: `Choose ${Device.appName}`,
     onboardingDone: "That’s it",
     onboardingLogin: "Just sign in",
     continueAnonymously: "Continue without an account",
