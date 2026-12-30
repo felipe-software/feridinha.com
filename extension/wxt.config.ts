@@ -1,5 +1,5 @@
 import { defineConfig } from "wxt"
-import { API_URL } from "./utils/config"
+import { SITES } from "./utils/config"
 
 export default defineConfig({
     manifestVersion: 3,
@@ -10,7 +10,7 @@ export default defineConfig({
         default_locale: "en",
         action: {},
         permissions: ["storage", "clipboardWrite"],
-        host_permissions: [`${API_URL}/*`],
+        host_permissions: Object.values(SITES).map(({ apiUrl }) => `${apiUrl}/*`),
         browser_specific_settings: {
             gecko: {
                 id: "extension@feridinha.com",

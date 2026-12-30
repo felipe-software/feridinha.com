@@ -4,11 +4,11 @@
     "description": {
         "message": "Save videos and photos from X, Instagram, TikTok and Reddit to The Little F in one click and get a link ready to share."
     },
-    "idle": { "message": "Save to The Little F" },
-    "loading": { "message": "Saving to The Little F" },
+    "idle": { "message": "Save to $1" },
+    "loading": { "message": "Saving to $1" },
     "done": { "message": "Download complete. Link copied" },
     "doneWithoutCopy": { "message": "Download complete" },
-    "error": { "message": "Could not save to The Little F" },
-    "downloadError": { "message": "Saved to The Little F, but the download failed" },
-    "sessionExpired": { "message": "Your session expired. Log in again at feridinha.com" }
+    "error": { "message": "Could not save to $1" },
+    "downloadError": { "message": "Saved to $1, but the download failed" },
+    "sessionExpired": { "message": "Your session expired. Log in again at $1" }
 }

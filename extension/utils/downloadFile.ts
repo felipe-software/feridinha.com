@@ -1,21 +1,21 @@
-import { FILES_URL } from "@/utils/config"
+import { SITES } from "@/utils/config"
 import type { FileRequest } from "@/utils/messages"
+import { getSiteByHost } from "@/utils/site"
 
 const REVOKE_DELAY = 60_000
 
-export const fetchFile = async (fileName: string) => {
-    const response = await fetch(`${FILES_URL}/${fileName}`)
+export const fetchFile = async ({ fileName, siteId }: FileRequest) => {
+    const response = await fetch(`${SITES[siteId].filesUrl}/${fileName}`)
     return response.ok ? response.blob() : null
 }
 
-const getFile = (fileName: string): Promise<Blob | null> => {
-    const request: FileRequest = { fileName }
-    return import.meta.env.FIREFOX ? browser.runtime.sendMessage(request) : fetchFile(fileName)
-}
+const getFile = (request: FileRequest): Promise<Blob | null> =>
+    import.meta.env.FIREFOX ? browser.runtime.sendMessage(request) : fetchFile(request)
 
 export const downloadFile = async (url: string) => {
-    const fileName = new URL(url).pathname.split("/").at(-1)!
-    const file = await getFile(fileName)
+    const { hostname, pathname } = new URL(url)
+    const fileName = pathname.split("/").at(-1)!
+    const file = await getFile({ fileName, siteId: getSiteByHost(hostname).id })
     if (!file) throw new Error()
 
     const anchor = document.createElement("a")

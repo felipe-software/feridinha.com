@@ -1,4 +1,7 @@
-export const observePage = (scan: () => void) => {
+import { loadSiteName } from "@/utils/siteName"
+
+export const observePage = async (scan: () => void) => {
+    await loadSiteName()
     let isScheduled = false
     const schedule = () => {
         if (!browser.runtime?.id) return observer.disconnect()
