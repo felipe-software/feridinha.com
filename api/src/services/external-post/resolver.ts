@@ -30,6 +30,11 @@ export function toProxyUrl(url: string, proxyBase: string): string {
     return parsed.toString();
 }
 
+const getMediaIndex = (link: string) => {
+    const index = new URL(link).searchParams.get("img_index") ?? "";
+    return /^[1-9]\d?$/.test(index) ? Number(index) : undefined;
+};
+
 const isImage = (media: ExternalMediaDownload) => media.contentType.startsWith("image/");
 
 const isImageLabeledAsVideo: ExternalSource["isVideoCover"] = (parsed, media) =>
@@ -37,7 +42,9 @@ const isImageLabeledAsVideo: ExternalSource["isVideoCover"] = (parsed, media) =>
 
 function getInstagramSources(link: string): ExternalSource[] {
     const shortcode = link.match(externalPostRegexes.instagram)?.groups?.shortcode;
-    const instagramUrl = shortcode ? `https://www.instagram.com/p/${shortcode}/` : link;
+    const mediaIndex = getMediaIndex(link);
+    const query = mediaIndex ? `?img_index=${mediaIndex}` : "";
+    const instagramUrl = shortcode ? `https://www.instagram.com/p/${shortcode}/${query}` : link;
 
     return INSTAGRAM_PROXIES.map(({ domain, labelsImagesCorrectly }): ExternalSource => ({
         url: toProxyUrl(instagramUrl, domain),
@@ -62,7 +69,7 @@ export function getExternalSources(link: string, platform: ExternalPlatform): Ex
         url: toProxyUrl(link, domain),
         headers: PROXY_HEADERS,
         trustedPrivateHosts: platform === "reddit" ? [new URL(PROXY_DOMAINS.reddit).hostname] : undefined,
-        parse: (html) => parseHtml(platform, html),
+        parse: (html) => parseHtml(platform, html, getMediaIndex(link)),
         isVideoCover: () => false,
     });
     const proxySource = getProxySource(PROXY_DOMAINS[platform]);

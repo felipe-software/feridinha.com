@@ -1,0 +1,14 @@
+{
+    "name": { "message": "Feridinha: baixar de redes sociais (X, Instagram, TikTok, Reddit)" },
+    "nameFirefox": { "message": "Feridinha: baixar vídeos de redes sociais" },
+    "description": {
+        "message": "Salve vídeos e fotos do X, Instagram, TikTok e Reddit no Feridinha com um clique e receba um link pronto para compartilhar."
+    },
+    "idle": { "message": "Salvar no $1" },
+    "loading": { "message": "Salvando no $1" },
+    "done": { "message": "Download concluído. Link copiado" },
+    "doneWithoutCopy": { "message": "Download concluído" },
+    "error": { "message": "Não foi possível salvar no $1" },
+    "downloadError": { "message": "Salvo no $1, mas o download falhou" },
+    "sessionExpired": { "message": "Sua sessão expirou. Entre de novo no $1" }
+}

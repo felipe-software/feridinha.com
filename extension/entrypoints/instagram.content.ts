@@ -1,3 +1,4 @@
+import { findClosestTo, findIndexSafely, getCenter } from "@/utils/carousel"
 import "@/utils/importButton.css"
 import { createImportButton, hasImportButton } from "@/utils/importButton"
 import { getInstagramLink } from "@/utils/links"
@@ -7,6 +8,7 @@ import { INSTAGRAM } from "@/utils/platforms"
 
 const SHARE_SELECTOR = `svg polygon[points^="11.698 20.334"], svg path[d^="M13.973 20.046"]`
 const COMMENT_OR_SAVE_SELECTOR = `svg path[d^="M20.656 17.008"], svg polygon[points^="20 21 12 13.44"], svg path[d^="M20 22a.999"]`
+const CAROUSEL_SELECTOR = "ul:has(> li[style*=translateX])"
 const MAX_BAR_DEPTH = 4
 
 const findAncestor = (element: Element, matches: (ancestor: Element) => boolean, maxDepth = Infinity) => {
@@ -20,17 +22,31 @@ const findAncestor = (element: Element, matches: (ancestor: Element) => boolean,
 
 const isStoryPage = () => /^\/stories\/(?!highlights\/)/.test(location.pathname)
 
+const findMediaIndex = (shareButton: Element) => {
+    const carousel = shareButton.closest("article, [role=dialog], main")?.querySelector(CAROUSEL_SELECTOR)
+    const frame = carousel && findAncestor(carousel, (ancestor) => getComputedStyle(ancestor).overflowX !== "visible")
+    if (!frame) return
+
+    const slides = [...carousel.children].filter((slide) => slide.querySelector("img, video"))
+    const slide = findClosestTo(getCenter(frame), slides)
+    if (!slide) return
+    const offset = new DOMMatrix(getComputedStyle(slide).transform).m41
+    return Math.round(Math.abs(offset) / slide.getBoundingClientRect().width) + 1
+}
+
 const findPostLink = (button: Element, shareButton: Element) => {
     const mediaId = requestMediaId(shareButton)
-    if (mediaId)
-        return getInstagramLink(isStoryPage() ? `${location.pathname}/${mediaId}` : `/p/${toShortcode(mediaId)}`)
+    if (mediaId && isStoryPage()) return getInstagramLink(`${location.pathname}/${mediaId}`)
 
-    const pageLink = getInstagramLink(location.pathname)
+    const mediaIndex = findIndexSafely(() => findMediaIndex(shareButton))
+    if (mediaId) return getInstagramLink(`/p/${toShortcode(mediaId)}`, mediaIndex)
+
+    const pageLink = getInstagramLink(location.pathname, mediaIndex)
     if (pageLink || isStoryPage()) return pageLink
 
     const permalinks = "a[href*='/p/']:has(time), a[href*='/reel/']:has(time)"
     const post = findAncestor(button, (ancestor) => !!ancestor.querySelector(permalinks))
-    return getInstagramLink(post?.querySelector(permalinks)?.getAttribute("href") ?? "")
+    return getInstagramLink(post?.querySelector(permalinks)?.getAttribute("href") ?? "", mediaIndex)
 }
 
 const getOptions = (group: Element) => [...group.children].filter((child) => child.querySelector("svg"))

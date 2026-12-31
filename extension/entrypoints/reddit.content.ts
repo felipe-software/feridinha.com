@@ -1,3 +1,4 @@
+import { findClosestTo, findIndexSafely, getCenter } from "@/utils/carousel"
 import styles from "@/utils/importButton.css?inline"
 import { createImportButton, hasImportButton } from "@/utils/importButton"
 import { getRedditLink } from "@/utils/links"
@@ -7,6 +8,13 @@ import { REDDIT } from "@/utils/platforms"
 const MEDIA_POST_SELECTOR = ["image", "video", "gif", "gallery"]
     .map((type) => `shreddit-post[post-type="${type}"]`)
     .join()
+
+const findMediaIndex = (post: Element) => {
+    const gallery = post.querySelector("gallery-carousel")
+    if (!gallery) return
+    const page = findClosestTo(getCenter(gallery), [...gallery.querySelectorAll(`li[slot^="page-"]`)])
+    return page && Number(page.slot.replace("page-", ""))
+}
 
 const createTemplate = (comments: Element) => {
     const template = document.createElement("button")
@@ -18,11 +26,11 @@ const createTemplate = (comments: Element) => {
 
 const addButtons = () => {
     for (const post of document.querySelectorAll(MEDIA_POST_SELECTOR)) {
-        const link = getRedditLink(post.getAttribute("permalink") ?? "")
+        const permalink = post.getAttribute("permalink") ?? ""
         const root = post.shadowRoot
         const comments = root?.querySelector(`[data-action-bar-action="comments"]:has(svg)`)
         const share = root?.querySelector(`slot[name="share-button"]`)
-        if (!link || !root || !comments || !share || hasImportButton(root)) continue
+        if (!getRedditLink(permalink) || !root || !comments || !share || hasImportButton(root)) continue
 
         const style = document.createElement("style")
         style.textContent = styles
@@ -36,7 +44,9 @@ const addButtons = () => {
         }
         for (const [name, value] of Object.entries(attributes)) tooltip.setAttribute(name, value)
         const setLabel = (label: string) => tooltip.setAttribute("content", label)
-        tooltip.append(createImportButton(createTemplate(comments), REDDIT, () => link, setLabel))
+        const getMediaIndex = () => findIndexSafely(() => findMediaIndex(post))
+        const getLink = () => getRedditLink(permalink, getMediaIndex())
+        tooltip.append(createImportButton(createTemplate(comments), REDDIT, getLink, setLabel))
         share.after(style, tooltip)
     }
 }

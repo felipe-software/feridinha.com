@@ -1,0 +1,117 @@
+@font-face {
+    font-family: "Inter Medium";
+    src: url("inter-500.woff2") format("woff2");
+}
+
+body {
+    width: 1280px;
+    height: 800px;
+}
+
+.network {
+    position: absolute;
+    top: 324px;
+    left: 76px;
+}
+
+.network h1 {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin: 0;
+    font-size: 88px;
+    line-height: 82px;
+}
+
+.network h1 svg {
+    width: 82px;
+    height: 82px;
+}
+
+.network p,
+.tweet {
+    font-family: "Inter Medium", sans-serif;
+    font-weight: 500;
+}
+
+.tweet b {
+    font-family: "Inter", sans-serif;
+}
+
+.network p {
+    margin-top: 32px;
+    font-size: 28px;
+    line-height: 34px;
+}
+
+.tweet {
+    position: absolute;
+    top: 45px;
+    left: 678px;
+    display: flex;
+    gap: 15px;
+    width: 490px;
+    height: 588px;
+    padding: 20px;
+    border-radius: 22px;
+    background: #000;
+    box-shadow: 0 30px 60px var(--shadow);
+    font-size: 18px;
+    line-height: 27px;
+}
+
+.tweet .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.tweet small {
+    color: var(--muted);
+    font-size: inherit;
+}
+
+.tweet .media {
+    width: 387px;
+    height: 430px;
+    margin: 11px 0 20px;
+    border-radius: 18px;
+    object-fit: cover;
+}
+
+.tweet footer {
+    display: flex;
+    gap: 50px;
+    color: var(--muted);
+    font-size: 16px;
+}
+
+.tweet footer span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tweet footer svg {
+    width: 23px;
+    height: 23px;
+}
+
+.lens {
+    top: 436px;
+    left: 891px;
+    width: 313px;
+    height: 313px;
+}
+
+.lens .bar {
+    top: 71px;
+    height: 174px;
+    padding-right: 20px;
+}
+
+.lens .button {
+    width: 104px;
+    height: 104px;
+}
