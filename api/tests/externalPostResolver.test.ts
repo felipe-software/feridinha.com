@@ -46,6 +46,18 @@ describe("externalPostResolver", () => {
         ]);
     });
 
+    test("pede aos proxies do Instagram o item escolhido do carrossel", () => {
+        const getUrls = (query: string) =>
+            getExternalSources(`https://www.instagram.com/p/ABC_12-3/?${query}`, "instagram").map(({ url }) => url);
+
+        expect(getUrls("igsh=test&img_index=2")).toEqual([
+            "https://www.oginstagram.com/p/ABC_12-3/?img_index=2",
+            "https://www.zzinstagram.com/p/ABC_12-3/?img_index=2",
+            "https://www.uuinstagram.com/p/ABC_12-3/?img_index=2",
+        ]);
+        expect(getUrls("img_index=2/../x")[0]).toBe("https://www.oginstagram.com/p/ABC_12-3/");
+    });
+
     test("mantém o caminho do Story nos proxies", () => {
         expect(getExternalSources(INSTAGRAM_STORY_URL, "instagram").map((source) => source.url)).toEqual([
             "https://www.oginstagram.com/stories/story.user/1234567890123456789/",
