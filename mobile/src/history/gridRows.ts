@@ -65,7 +65,7 @@ export const FILTER_ROW = { type: "filters", key: "filters" } as const
 type Home = {
     uploads: Upload[]
     sendingIds: string[]
-    albums: Album[]
+    albums?: Album[]
     filter: Filter
     size: number
     filterHeight: number
@@ -80,7 +80,7 @@ const getFilteredItems = ({ uploads, filter, size, noMatchHeight }: Home): GridI
 
 export const getHomeItems = (home: Home) => {
     const { uploads, sendingIds, albums, filter, size, filterHeight } = home
-    const shelf: GridItem[] = albums.length ? [{ type: "shelf", key: "albums", data: albums }] : []
+    const shelf: GridItem[] = albums ? [{ type: "shelf", key: "albums", data: albums }] : []
     const filters: GridItem = { ...FILTER_ROW, height: filterHeight, data: null }
     const files = filter === "all" ? toItems(getSections(uploads, sendingIds), size) : getFilteredItems(home)
     return [...shelf, filters, ...files]

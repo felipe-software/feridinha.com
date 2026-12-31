@@ -1,4 +1,4 @@
-import { LIMIT_MB, SITE_URL } from "@/config"
+import { DOMAIN, LIMIT_MB, SITE_URL } from "@/config"
 import type { en } from "@/i18n/en"
 
 export const pt: typeof en = {
@@ -71,10 +71,15 @@ export const pt: typeof en = {
     deleteAccountTitle: "Excluir sua conta?",
     deleteAccountWarning: "Seu nome, sua foto e seus logins são apagados na hora. Seus arquivos, álbuns e histórico de uploads são apagados em até 48h. Isso não pode ser desfeito.",
     deleteAccountError: "Não deu para excluir sua conta, tente de novo",
+    sourceCode: "Código-fonte",
+    licenses: "Licenças de código aberto",
+    licenseKinds: { icons: "Ícones", font: "Fonte", library: "Biblioteca" },
     back: "Voltar",
     today: "Hoje",
     yesterday: "Ontem",
     untitledAlbum: "Sem nome",
+    noAlbums: "Nenhum álbum ainda",
+    createAlbum: `Crie o primeiro em ${DOMAIN}`,
     emptyHistory: "Nada salvo ainda",
     loggedOutHistory: "Entre para ver seu histórico",
     historyError: "Não deu para carregar seu histórico",

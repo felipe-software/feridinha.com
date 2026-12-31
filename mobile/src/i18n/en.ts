@@ -1,5 +1,5 @@
 import { Device } from "app-device"
-import { LIMIT_MB, SITE_URL } from "@/config"
+import { DOMAIN, LIMIT_MB, SITE_URL } from "@/config"
 
 export const en = {
     loading: "Saving",
@@ -71,10 +71,15 @@ export const en = {
     deleteAccountTitle: "Delete your account?",
     deleteAccountWarning: "Your name, picture and logins are deleted right away. Your files, albums and upload history are deleted within 48 hours. This can't be undone.",
     deleteAccountError: "Couldn't delete your account, try again",
+    sourceCode: "Source code",
+    licenses: "Open source licenses",
+    licenseKinds: { icons: "Icons", font: "Font", library: "Library" },
     back: "Back",
     today: "Today",
     yesterday: "Yesterday",
     untitledAlbum: "Untitled",
+    noAlbums: "No albums yet",
+    createAlbum: `Create your first one at ${DOMAIN}`,
     emptyHistory: "Nothing saved yet",
     loggedOutHistory: "Sign in to see your history",
     historyError: "Couldn't load your history",
