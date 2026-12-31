@@ -30,7 +30,6 @@ const suggestHighlight: RequestHandler = async (req, res) => {
         data: { uploadName: name, userId, credit },
         skipDuplicates: true,
     });
-    if (user) await achievements.handleUpdate(user, { context: "highlight" });
 
     const isNew = count > 0;
     if (isNew) {
@@ -42,6 +41,7 @@ const suggestHighlight: RequestHandler = async (req, res) => {
             site: getRequestSite(req).id,
         });
     }
+    if (user) await achievements.handleUpdate(user, { context: "highlight" });
 
     res.success(req.t("highlight.suggested"), null, "highlight_suggested");
 };
