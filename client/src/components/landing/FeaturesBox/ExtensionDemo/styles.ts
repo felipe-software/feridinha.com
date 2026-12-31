@@ -1,6 +1,5 @@
 import styled, { css, keyframes } from "styled-components"
 
-const MEDIUM = "@media (max-width: 51.875rem)"
 const NARROW = "@media (max-width: 39rem)"
 const SIDE_BY_SIDE = "@media (min-width: 61rem)"
 const GLIDE = "cubic-bezier(0.65, 0, 0.35, 1)"
@@ -100,10 +99,8 @@ const networkLayouts = css`
     }
 `
 
-export const Showcase = styled.div<{ $letter: { x: number; y: number } }>`
+export const Showcase = styled.div`
     ${networkLayouts}
-    --letter-x: ${({ $letter }) => $letter.x}px;
-    --letter-y: ${({ $letter }) => $letter.y}px;
     --zoom: 1;
     --baseline: 9rem;
     --shift: calc(var(--baseline) - var(--height) / 2);
@@ -111,8 +108,7 @@ export const Showcase = styled.div<{ $letter: { x: number; y: number } }>`
     --spot-y: calc(var(--height) / 2 - var(--button-y) + var(--shift));
 
     ${SIDE_BY_SIDE} {
-        --lift: clamp(0rem, var(--navbar-height) + 47.25rem - 100svh, 8rem);
-        --baseline: calc(14.25rem - var(--lift));
+        --baseline: calc(14.25rem - var(--lift, 0rem));
     }
 
     ${NARROW} {
@@ -120,7 +116,7 @@ export const Showcase = styled.div<{ $letter: { x: number; y: number } }>`
         --baseline: 13.75rem;
     }
 
-    &[data-open="true"] ~ :not([data-extension-stores]) {
+    &[data-open="true"] ~ * {
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.35s;
@@ -144,11 +140,13 @@ export const Slogan = styled.h1`
     z-index: 1;
     --slogan-hole: 0rem;
     mask-image: radial-gradient(
-        circle at calc(50% + var(--letter-x)) calc(50% + var(--letter-y)),
         transparent calc(var(--slogan-hole) - 10rem),
         black var(--slogan-hole)
     );
-    transition: --slogan-hole 0.8s 0.3s linear;
+    translate: 0 calc(-1 * var(--slogan-lift));
+    transition:
+        --slogan-hole 0.8s 0.3s linear,
+        translate 0.4s;
 
     ${OPEN} {
         --slogan-hole: 50rem;
@@ -172,7 +170,7 @@ export const Frame = styled.div`
     border-radius: calc(1.5rem / var(--zoom));
     background-color: var(--base-dark);
     color: var(--foreground);
-    translate: -50% -50%;
+    translate: -50% calc(-50% - var(--slogan-lift));
     transition:
         width 0.9s ${GLIDE},
         height 0.9s ${GLIDE},
@@ -482,8 +480,7 @@ export const ImportSpot = styled.div`
     height: 3.5rem;
     pointer-events: none;
     opacity: 0;
-    translate: calc(-50% + var(--letter-x) / var(--zoom)) -50%;
-    transform: translateY(calc(var(--letter-y) / var(--zoom)));
+    translate: -50% -50%;
     transition:
         translate 0.95s ${GLIDE},
         transform 0.95s ${GLIDE},
@@ -666,224 +663,5 @@ export const Cursor = styled.div`
 
     &[data-pressing="true"] {
         animation: ${press} 0.4s;
-    }
-`
-
-export const Dock = styled.div`
-    position: absolute;
-    z-index: 2;
-    top: calc(50% + var(--baseline) + 0.75rem);
-    left: 50%;
-    display: flex;
-    align-items: center;
-    gap: 1.125rem;
-    padding: 0.5rem;
-    border-radius: 1.25rem;
-    background-color: var(--base-dark);
-    opacity: 0;
-    pointer-events: none;
-    translate: -50% 1.25rem;
-    transition:
-        opacity 0.3s,
-        translate 0.3s;
-
-    ${NARROW} {
-        flex-direction: column;
-        gap: 0.25rem;
-        padding: 0.375rem;
-    }
-
-    ${OPEN} {
-        opacity: 1;
-        pointer-events: auto;
-        translate: -50% 0;
-        transition:
-            opacity 0.4s 0.55s,
-            translate 0.6s 0.55s ${SPRING};
-    }
-
-    .logos {
-        position: relative;
-        display: flex;
-
-        ${NARROW} {
-            align-self: stretch;
-        }
-
-        &::before {
-            content: "";
-            position: absolute;
-            inset: 0 auto 0 0;
-            width: 25%;
-            border-radius: 0.75rem;
-            background-color: var(--foreground);
-            translate: calc(var(--index) * 100%);
-            transition: translate 0.85s 0.1s ${SPRING};
-        }
-    }
-
-    span {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 2.875rem;
-        height: 2.875rem;
-        color: var(--foreground);
-        font-size: 1.4375rem;
-        transition: color 0.3s 0.2s;
-
-        &[data-active="true"] {
-            color: var(--base-dark);
-        }
-
-        ${NARROW} {
-            flex: 1;
-            height: 2.25rem;
-            font-size: 1.1875rem;
-        }
-    }
-
-    .install,
-    .stores {
-        display: flex;
-        align-items: center;
-    }
-
-    .install {
-        height: 3.25rem;
-        border-radius: 0.875rem;
-        background-color: color-mix(in srgb, var(--extension-purple) 88%, var(--base-dark));
-
-        ${NARROW} {
-            height: 2.875rem;
-        }
-    }
-
-    .stores {
-        height: 100%;
-        padding-right: 0.375rem;
-
-        &::before {
-            content: "";
-            width: 0.0625rem;
-            height: 1.625rem;
-            background-color: color-mix(in srgb, var(--foreground) 45%, transparent);
-        }
-
-        a {
-            padding-inline: 0.625rem;
-            font-size: 1.5rem;
-
-            &:first-child {
-                padding-left: 0.875rem;
-            }
-        }
-    }
-
-    a {
-        display: flex;
-        align-items: center;
-        height: 100%;
-        padding-inline: 1.5rem 1.125rem;
-        border-radius: 0.875rem;
-        color: var(--foreground);
-        font-size: 1.0625rem;
-        font-weight: 700;
-        white-space: nowrap;
-        text-decoration: none;
-        transition: background-color 0.2s;
-
-        &:hover {
-            background-color: color-mix(in srgb, var(--foreground) 16%, transparent);
-        }
-
-        &:active {
-            background-color: color-mix(in srgb, var(--foreground) 28%, transparent);
-        }
-
-        &:focus-visible {
-            outline: 0.15rem solid var(--foreground);
-            outline-offset: -0.25rem;
-        }
-
-        ${NARROW} {
-            padding-inline: 1rem 0.75rem;
-            font-size: 0.9375rem;
-        }
-    }
-`
-
-const appear = keyframes`
-    from {
-        opacity: 0;
-    }
-`
-
-export const Stores = styled.div`
-    position: absolute;
-    top: calc(100% + 9.5rem);
-    left: 50%;
-    display: flex;
-    gap: 0.75rem;
-    translate: -50% 0;
-    animation: ${appear} 0.4s;
-
-    ${MEDIUM} {
-        top: calc(100% + 15.5rem);
-    }
-
-    ${NARROW} {
-        top: calc(100% + 22rem);
-        flex-direction: column;
-        width: 100%;
-    }
-
-    a {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.625rem;
-        height: 3.25rem;
-        padding-inline: 1.25rem;
-        border-radius: var(--border-radius-l);
-        background-color: var(--base-dark);
-        color: var(--foreground);
-        font-size: 1.0625rem;
-        font-weight: 600;
-        white-space: nowrap;
-        text-decoration: none;
-        transition: transform 0.2s;
-
-        &:hover {
-            transform: scale(1.05);
-        }
-
-        &:active {
-            transform: scale(0.97);
-        }
-
-        &:focus-visible {
-            outline: 0.15rem solid var(--foreground);
-            outline-offset: 0.2rem;
-        }
-
-        ${NARROW} {
-            height: 4rem;
-            font-size: 1.25rem;
-        }
-    }
-
-    svg {
-        width: 1.375rem;
-        height: 1.375rem;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        &,
-        a {
-            transition: none;
-            animation: none;
-        }
     }
 `
