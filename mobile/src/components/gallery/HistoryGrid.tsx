@@ -4,6 +4,7 @@ import FilterRow from "@/components/filters/FilterRow"
 import AlbumShelf from "@/components/gallery/AlbumShelf"
 import CellRow from "@/components/gallery/CellRow"
 import DayTitle from "@/components/gallery/DayTitle"
+import EmptyShelf from "@/components/gallery/EmptyShelf"
 import HomeMessage from "@/components/gallery/HomeMessage"
 import { getDayLabel } from "@/history/dayLabel"
 import { FILTER_ROW, getCellKey, GRID_COMPARISONS, type GridItem, type GridRows } from "@/history/gridRows"
@@ -96,7 +97,10 @@ const HistoryGrid = ({ ref, group, items, topSpace = 0, bottomSpace, onScroll, o
                 onSettle: (settled) => scrollTo((rows) => findRow(rows, settled), 0.5),
             })
         return {
-            shelf: ({ item }) => <AlbumShelf albums={item.data} onOpen={(id) => latest.current.onOpenAlbum?.(id)} />,
+            shelf: ({ item }) => {
+                if (!item.data.length) return <EmptyShelf />
+                return <AlbumShelf albums={item.data} onOpen={(id) => latest.current.onOpenAlbum?.(id)} />
+            },
             filters: () => <FilterRow />,
             noMatch: () => <HomeMessage title={messages.emptyFilter} bottomSpace={12} />,
             day: ({ item }) => <DayTitle label={getDayLabel(item.data.day, item.data.today)} />,

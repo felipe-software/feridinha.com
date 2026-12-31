@@ -38,10 +38,10 @@ const GalleryHome = () => {
     const [albumId, setAlbumId] = useState<string>()
     const [filter, setFilter] = useState<Filter>("all")
 
-    const albums = useMemo(() => (history ? getAlbums(history) : []), [history])
+    const albums = useMemo(() => history && getAlbums(history), [history])
     const uploads = history?.uploads
     const bottomSpace = getDockSpace(bottom)
-    const shelfHeight = albums.length ? SHELF_HEIGHT : 0
+    const shelfHeight = albums ? SHELF_HEIGHT : 0
     const noMatchHeight = Math.max(0, height - top - shelfHeight - FILTER_ROW_HEIGHT - bottomSpace)
     const items = useMemo(
         () =>
@@ -56,8 +56,8 @@ const GalleryHome = () => {
             }),
         [albums, filter, noMatchHeight, sendingIds, uploads, width],
     )
-    const album = albums.find(({ id }) => id === albumId)
-    const hasFiles = Boolean(uploads?.length || sendingIds.length || albums.length)
+    const album = albums?.find(({ id }) => id === albumId)
+    const hasFiles = Boolean(uploads?.length || sendingIds.length || albums?.length)
     const hasGrid = hasFiles || filter !== "all"
 
     const closeAlbum = useCallback(() => setAlbumId(undefined), [])
