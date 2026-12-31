@@ -1,12 +1,13 @@
 import { Button } from "@/components/Button"
 import { LikeArea } from "@/components/DailyHighlight/LikeButton/styles"
-import { Photo, Showcase, Slogan } from "@/components/landing/FeaturesBox/ExtensionDemo/styles"
+import { Frame, Photo, Showcase, Slogan } from "@/components/landing/FeaturesBox/ExtensionDemo/styles"
 import Tooltip from "@/components/Tooltip"
 import { ModalBase } from "@/components/ViewFileModal"
+import { motion } from "motion/react"
 import styled, { keyframes } from "styled-components"
 
 const NARROW = "@media (max-width: 39rem)"
-export const MIN_RATIO = 1.406
+export const MIN_RATIO = 1.5
 const SPRING = "cubic-bezier(0.3, 1.2, 0.4, 1)"
 const HIGHLIGHT_PURPLE = "color-mix(in srgb, var(--extension-purple) 88%, var(--base-dark))"
 const MUTED = "color-mix(in srgb, var(--foreground) 66%, var(--base))"
@@ -17,23 +18,37 @@ const appear = keyframes`
     }
 `
 
-export const HighlightShowcase = styled(Showcase)<{ $ratio: number; $hasExtras: boolean }>`
+export const HighlightShowcase = styled(Showcase)<{ $hasExtras: boolean; $hasTabs: boolean }>`
+    --room: 0rem;
+    --nudge: calc(var(--room) / 2);
     --peek: ${({ $hasExtras }) => ($hasExtras ? "5.5rem" : "2rem")};
     --header: 4.75rem;
     --footer: 4.5rem;
     --side: 1rem;
     --photo-radius: 1rem;
     --height: 30rem;
-    --width: min(calc(20.75rem * ${({ $ratio }) => Math.max($ratio, MIN_RATIO)} + var(--peek)), 35rem);
+    --width: calc(35rem - var(--room));
 
     ${Slogan} {
         pointer-events: none;
     }
 
+    &[data-open="true"] ${Frame} {
+        translate: calc(-50% + var(--nudge)) calc(-50% + var(--shift));
+    }
+
+    @media (max-width: 75rem) {
+        --room: ${({ $hasTabs }) => ($hasTabs ? "5rem" : "0rem")};
+    }
+
     ${NARROW} {
-        --height: 24.5rem;
         --peek: 4.25rem;
-        --width: ${({ $hasExtras }) => ($hasExtras ? "min(21rem, calc((100vw - 2rem) / var(--zoom)))" : "18.5rem")};
+        --height: 24.5rem;
+        --room: ${({ $hasTabs }) => ($hasTabs ? "4.375rem" : "0rem")};
+        --width: min(
+            ${({ $hasExtras }) => ($hasExtras ? "21rem" : "18.5rem")},
+            calc((100vw - 2rem) / var(--zoom) - var(--room))
+        );
     }
 `
 
@@ -102,7 +117,7 @@ export const Heading = styled.div`
         white-space: nowrap;
 
         ${NARROW} {
-            font-size: 1.3125rem;
+            font-size: min(1.3125rem, 3.85vw);
         }
     }
 
@@ -116,81 +131,149 @@ export const Heading = styled.div`
     }
 `
 
-export const Tabs = styled.div<{ $index: number }>`
+export const DayPage = styled(motion.div)`
     position: absolute;
-    z-index: 2;
-    bottom: calc(50% - var(--baseline) + var(--height) + 0.75rem);
-    left: 50%;
+    inset: 0;
+`
+
+export const Tabs = styled.div<{ $index: number }>`
+    --tab-height: 3.25rem;
+    position: absolute;
+    top: calc(50% + var(--baseline) - var(--height) + 2.75rem);
+    right: calc(50% + var(--width) / 2 - var(--nudge) - 0.0625rem);
     display: flex;
-    padding: 0.375rem;
-    border-radius: 1.125rem;
-    background-color: var(--base-dark);
-    translate: -50%;
+    flex-direction: column;
+    transition: right 0.85s 0.1s ${SPRING};
     animation: ${appear} 0.4s 0.55s backwards;
 
     &::before {
         content: "";
         position: absolute;
-        inset: 0.375rem auto 0.375rem 0.375rem;
-        width: 6.75rem;
-        border-radius: 0.75rem;
-        background-color: var(--foreground);
-        translate: ${({ $index }) => $index * 100}%;
+        inset: -1rem 0 auto;
+        height: calc(var(--tab-height) + 2rem);
+        background:
+            radial-gradient(circle at 0 0, transparent 0.97rem, var(--base-dark) 1rem) top right / 1rem 1rem no-repeat,
+            radial-gradient(circle at 0 100%, transparent 0.97rem, var(--base-dark) 1rem) bottom right / 1rem 1rem
+                no-repeat;
+        translate: 0 calc(${({ $index }) => $index} * var(--tab-height));
+        transition: translate 0.5s ${SPRING};
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0 0 auto;
+        height: var(--tab-height);
+        border-radius: 1rem 0 0 1rem;
+        background-color: var(--base-dark);
+        translate: 0 calc(${({ $index }) => $index} * var(--tab-height));
         transition: translate 0.5s ${SPRING};
     }
 
     button {
         position: relative;
-        width: 6.75rem;
-        height: 2.75rem;
+        height: var(--tab-height);
+        padding-inline: 1.125rem;
         border: none;
-        border-radius: 0.75rem;
+        border-radius: 1rem;
         background: none;
-        color: var(--foreground);
-        font-size: 1.0625rem;
+        color: ${MUTED};
+        font-size: 1rem;
         font-weight: 700;
         text-align: center;
         cursor: pointer;
-        transition: color 0.2s 0.1s;
+        transition: color 0.2s;
 
+        &:hover,
         &[aria-pressed="true"] {
-            color: var(--base-dark);
+            color: var(--foreground);
         }
 
         &:focus-visible {
             outline: 0.15rem solid var(--purple-gradient);
+            outline-offset: -0.25rem;
+        }
+    }
+
+    ${NARROW} {
+        --tab-height: 2.75rem;
+
+        button {
+            width: var(--room);
+            padding-inline: 0;
+            font-size: 0.8125rem;
         }
     }
 `
 
-export const Footnote = styled.p`
-    position: absolute;
-    top: calc(50% + var(--baseline) + 1rem);
-    left: 50%;
-    color: ${MUTED};
-    font-size: 0.875rem;
-    white-space: nowrap;
-    translate: -50%;
-    animation: ${appear} 0.4s 0.55s backwards;
+// 32x32 pixel art: only multiples of 32px on screen keep its pixels even
+export const Badge = styled.img`
+    && {
+        flex: none;
+        width: calc(32px / var(--zoom, 1));
+        height: auto;
+        border-radius: 0.125rem;
+        image-rendering: pixelated;
+        filter: contrast(1.2) saturate(1.2);
+    }
 `
 
-export const LinkButton = styled.button`
-    border: none;
-    background: none;
-    color: var(--dracula-cyan);
-    font-size: inherit;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    cursor: pointer;
+export const BadgesButton = styled.button`
+    && {
+        position: absolute;
+        right: 1rem;
+        bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        height: 2.75rem;
+        border: none;
+        border-radius: var(--border-radius-m);
+        background: none;
+        color: var(--dracula-cyan);
+        font-size: 0.9375rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: right;
+        cursor: pointer;
+        animation: ${appear} 0.4s 0.55s backwards;
+    }
+
+    span {
+        padding-right: 0.5rem;
+        text-align: inherit;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+
+    .short {
+        display: none;
+    }
 
     &:hover {
-        text-decoration-thickness: 0.125rem;
+        color: var(--foreground);
     }
 
     &:focus-visible {
         outline: 0.15rem solid var(--foreground);
-        outline-offset: 0.125rem;
+        outline-offset: 0.25rem;
+    }
+
+    ${NARROW} {
+        && {
+            right: 0.75rem;
+            font-size: 0.8125rem;
+        }
+
+        .long {
+            display: none;
+        }
+
+        .short {
+            display: block;
+            max-width: 6.5rem;
+        }
     }
 `
 

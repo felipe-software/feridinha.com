@@ -119,6 +119,15 @@ describe("achievement orchestration", () => {
         expect((await database.user.findUniqueOrThrow({ where: { id: testUser.id } })).uploadCount).toBe(1);
     });
 
+    test("primeiro envio ao destaque libera só o aviãozinho, uma vez", async () => {
+        const findUser = () =>
+            database.user.findUniqueOrThrow({ where: { id: testUser.id }, include: { achievements: true } });
+        expect(await achievements.handleUpdate((await findUser()) as never, { context: "highlight" })).toEqual([
+            "highlight-sent",
+        ]);
+        expect(await achievements.handleUpdate((await findUser()) as never, { context: "highlight" })).toBeUndefined();
+    });
+
     test("conecta novas conquistas e não as reconecta", async () => {
         const user = await database.user.findUniqueOrThrow({
             where: { id: testUser.id },

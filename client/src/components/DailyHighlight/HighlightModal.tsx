@@ -1,3 +1,4 @@
+import HighlightBadges from "@/components/DailyHighlight/HighlightBadges"
 import { Art, ModalContainer, PrimaryButton, Steps } from "@/components/DailyHighlight/styles"
 import { NETWORKS } from "@/components/landing/FeaturesBox/ExtensionDemo/networks"
 import { useModalStore } from "@/hooks/useModalStore"
@@ -68,6 +69,15 @@ const HighlightModal = () => {
                     <div>
                         <h2>{t("pickStep")}</h2>
                         <p>{t("manualSelection")}</p>
+                    </div>
+                </li>
+                <li>
+                    <Art aria-hidden="true">
+                        <HighlightBadges />
+                    </Art>
+                    <div>
+                        <h2>{t("badgesStep")}</h2>
+                        <p>{t("badgesStepText")}</p>
                     </div>
                 </li>
             </Steps>
