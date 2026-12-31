@@ -94,7 +94,7 @@ describe("externalPostParser", () => {
             expect(result.contentUrl).toBe("https://preview.redd.it/image.png");
         });
 
-        test("escolhe a imagem pedida da galeria e rejeita uma que não existe", () => {
+        test("escolhe a imagem pedida da galeria e usa a primeira quando ela não existe", () => {
             const gallery = `
                 <meta property="og:image" content="https://i.redd.it/first.png">
                 <meta property="og:image" content="https://i.redd.it/second.png">
@@ -102,7 +102,7 @@ describe("externalPostParser", () => {
             `;
             expect(parseRedditHtml(gallery).contentUrl).toBe("https://i.redd.it/first.png");
             expect(parseRedditHtml(gallery, 2).contentUrl).toBe("https://i.redd.it/second.png");
-            expect(() => parseRedditHtml(gallery, 3)).toThrow();
+            expect(parseRedditHtml(gallery, 3).contentUrl).toBe("https://i.redd.it/first.png");
         });
     });
 

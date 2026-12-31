@@ -1,4 +1,4 @@
-import { findClosestTo, getCenter } from "@/utils/carousel"
+import { findClosestTo, findIndexSafely, getCenter } from "@/utils/carousel"
 import styles from "@/utils/importButton.css?inline"
 import { createImportButton, hasImportButton } from "@/utils/importButton"
 import { getRedditLink } from "@/utils/links"
@@ -44,7 +44,8 @@ const addButtons = () => {
         }
         for (const [name, value] of Object.entries(attributes)) tooltip.setAttribute(name, value)
         const setLabel = (label: string) => tooltip.setAttribute("content", label)
-        const getLink = () => getRedditLink(permalink, findMediaIndex(post))
+        const getMediaIndex = () => findIndexSafely(() => findMediaIndex(post))
+        const getLink = () => getRedditLink(permalink, getMediaIndex())
         tooltip.append(createImportButton(createTemplate(comments), REDDIT, getLink, setLabel))
         share.after(style, tooltip)
     }

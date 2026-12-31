@@ -1,4 +1,4 @@
-import { findClosestTo } from "@/utils/carousel"
+import { findClosestTo, findIndexSafely } from "@/utils/carousel"
 import "@/utils/importButton.css"
 import { createImportButton, hasImportButton } from "@/utils/importButton"
 import { getTweetLink } from "@/utils/links"
@@ -47,7 +47,7 @@ const findTweetLink = (article: Element | null) => {
     const permalink = article?.querySelector(PERMALINK_SELECTOR)?.getAttribute("href") ?? location.pathname
     const opened = location.pathname.match(/\/(?:photo|video)\/(\d+)/)
     const isOpened = opened && getTweetLink(permalink) === getTweetLink(location.pathname)
-    const visibleIndex = article ? findVisibleIndex(article) : undefined
+    const visibleIndex = article ? findIndexSafely(() => findVisibleIndex(article)) : undefined
     return getTweetLink(permalink, isOpened ? Number(opened[1]) : visibleIndex)
 }
 

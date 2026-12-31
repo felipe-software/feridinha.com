@@ -74,7 +74,8 @@ export function parseRedditHtml(html: string, mediaIndex?: number) {
     const metaTags = parseMetaTags(html);
     const videoUrl = getMeta(metaTags, "og:video:secure_url") ?? getMeta(metaTags, "og:video") ?? getMeta(metaTags, "twitter:player:stream");
 
-    const imageUrl = mediaIndex ? getMeta(metaTags, "og:image", mediaIndex - 1) : getMeta(metaTags, "twitter:image");
+    const chosenImageUrl = mediaIndex ? getMeta(metaTags, "og:image", mediaIndex - 1) : undefined;
+    const imageUrl = chosenImageUrl ?? getMeta(metaTags, "twitter:image");
     const title = getMeta(metaTags, "og:title") ?? getMeta(metaTags, "twitter:title");
     const description = getMeta(metaTags, "og:description");
 

@@ -1,4 +1,4 @@
-import { findClosestTo, getCenter } from "@/utils/carousel"
+import { findClosestTo, findIndexSafely, getCenter } from "@/utils/carousel"
 import "@/utils/importButton.css"
 import { createImportButton, hasImportButton } from "@/utils/importButton"
 import { getInstagramLink } from "@/utils/links"
@@ -38,7 +38,7 @@ const findPostLink = (button: Element, shareButton: Element) => {
     const mediaId = requestMediaId(shareButton)
     if (mediaId && isStoryPage()) return getInstagramLink(`${location.pathname}/${mediaId}`)
 
-    const mediaIndex = findMediaIndex(shareButton)
+    const mediaIndex = findIndexSafely(() => findMediaIndex(shareButton))
     if (mediaId) return getInstagramLink(`/p/${toShortcode(mediaId)}`, mediaIndex)
 
     const pageLink = getInstagramLink(location.pathname, mediaIndex)

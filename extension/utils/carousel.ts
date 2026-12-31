@@ -13,3 +13,12 @@ export const findClosestTo = (x: number, items: Element[]) =>
         const isCloser = !closest || getDistance(item, x) < getDistance(closest, x)
         return isCloser ? item : closest
     }, undefined)
+
+export const findIndexSafely = (findIndex: () => number | undefined) => {
+    try {
+        const index = findIndex()
+        return Number.isInteger(index) ? index : undefined
+    } catch {
+        return undefined
+    }
+}
