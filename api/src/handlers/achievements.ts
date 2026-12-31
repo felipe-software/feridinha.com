@@ -16,7 +16,9 @@ type AchievementIds =
     | "feature-suggester"
     | "video"
     | "audio"
-    | "png-master";
+    | "png-master"
+    | "highlight-sent"
+    | "highlight-picked";
 
 type UserPopulated = Prisma.UserGetPayload<{
     include: { uploads: false; achievements: true };
@@ -29,6 +31,9 @@ type MetadataType =
       }
     | {
           context: "login";
+      }
+    | {
+          context: "highlight";
       };
 
 interface BaseAchievement extends Omit<Achievement, "usersIds" | "secretUrl" | "publicUrl"> {
@@ -51,6 +56,8 @@ export const achievementsOrder: Record<AchievementIds, number> = {
     "og": 10,
     "bug-reporter": 11,
     "feature-suggester": 12,
+    "highlight-sent": 13,
+    "highlight-picked": 14,
 };
 
 export const baseAchievements: BaseAchievement[] = [
@@ -214,7 +221,22 @@ export const baseAchievements: BaseAchievement[] = [
         },
         runContext: "upload"
     },
-
+    {
+        id: "highlight-sent",
+        name: "Olha isso aqui!",
+        description: "Envie um arquivo para o destaque da comunidade",
+        hiddenDescription: "Envie um arquivo para o destaque da comunidade",
+        checker: () => true,
+        runContext: "highlight"
+    },
+    {
+        id: "highlight-picked",
+        name: "Escolhido a dedo",
+        description: "Tenha um arquivo escolhido para o destaque da comunidade",
+        hiddenDescription: "Tenha um arquivo escolhido para o destaque da comunidade",
+        checker: () => false,
+        runContext: "login"
+    },
 ];
 
 const handleUpdate = async (
@@ -259,6 +281,7 @@ const init = async () => {
                 id: achievement.id,
                 name: achievement.name,
                 description: achievement.description,
+                hiddenDescription: achievement.hiddenDescription,
             },
             update: {
                 description: achievement.description,

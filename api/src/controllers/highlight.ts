@@ -1,5 +1,6 @@
 import env from "@/config/env";
 import { getRequestSite } from "@/config/sites";
+import achievements from "@/handlers/achievements";
 import database from "@/services/database";
 import { getHighlightLikes } from "@/services/highlightLikes";
 import posthog from "@/services/posthog";
@@ -40,6 +41,7 @@ const suggestHighlight: RequestHandler = async (req, res) => {
             site: getRequestSite(req).id,
         });
     }
+    if (user) await achievements.handleUpdate(user, { context: "highlight" });
 
     res.success(req.t("highlight.suggested"), null, "highlight_suggested");
 };
