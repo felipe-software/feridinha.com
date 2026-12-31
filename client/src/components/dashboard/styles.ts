@@ -308,11 +308,9 @@ export const AchievementsBox = styled(BaseBox)`
         flex-wrap: wrap;
         gap: 0.5rem;
         width: 100%;
-        justify-content: space-evenly;
         max-width: 30rem;
-        /* justify-content: space-between; */
         div {
-            width: calc(100% / 7);
+            width: calc((100% - 2.5rem) / 6);
         }
     }
 `

@@ -1,13 +1,5 @@
-import FittedMedia, { showBackdropFrame } from "@/components/DailyHighlight/FittedMedia"
-import {
-    Arrow,
-    CarouselPhoto,
-    PeekButton,
-    Slide,
-    Thumbnails,
-    Track,
-} from "@/components/DailyHighlight/HighlightCarousel/styles"
-import { FilePreview } from "@/components/FilePreview"
+import FittedMedia from "@/components/DailyHighlight/FittedMedia"
+import { Arrow, CarouselPhoto, PeekButton, Slide, Track } from "@/components/DailyHighlight/HighlightCarousel/styles"
 import type { DailyHighlight } from "@/hooks/useDailyHighlights"
 import { useTranslations } from "next-intl"
 import { useRef } from "react"
@@ -17,10 +9,9 @@ type HighlightCarouselProps = {
     files: DailyHighlight[]
     position: number
     onPositionChange: (position: number) => void
-    onRatio: (ratio: number) => void
 }
 
-const HighlightCarousel = ({ files, position, onPositionChange, onRatio }: HighlightCarouselProps) => {
+const HighlightCarousel = ({ files, position, onPositionChange }: HighlightCarouselProps) => {
     const t = useTranslations("DailyHighlight")
     const trackRef = useRef<HTMLDivElement>(null)
     const lastPosition = files.length - 1
@@ -43,65 +34,41 @@ const HighlightCarousel = ({ files, position, onPositionChange, onRatio }: Highl
     const getLabel = (index: number) => t("showHighlight", { position: index + 1, total: files.length })
 
     return (
-        <>
-            <CarouselPhoto>
-                <Track ref={trackRef} onScroll={handleScroll}>
-                    {files.map((file, index) => (
-                        <Slide key={file.name}>
-                            <FittedMedia
-                                file={file}
-                                isActive={index === position}
-                                hasControls={index === position}
-                                onRatio={index === 0 ? onRatio : undefined}
-                            />
-                            {index !== position && (
-                                <PeekButton
-                                    type="button"
-                                    tabIndex={-1}
-                                    aria-label={getLabel(index)}
-                                    onClick={() => goTo(index)}
-                                />
-                            )}
-                        </Slide>
-                    ))}
-                </Track>
-                <Arrow
-                    $side="left"
-                    type="button"
-                    aria-label={t("previous")}
-                    disabled={position === 0}
-                    onClick={() => goTo(position - 1)}
-                >
-                    <LuChevronLeft />
-                </Arrow>
-                <Arrow
-                    $side="right"
-                    type="button"
-                    aria-label={t("next")}
-                    disabled={position === lastPosition}
-                    onClick={() => goTo(position + 1)}
-                >
-                    <LuChevronRight />
-                </Arrow>
-            </CarouselPhoto>
-            <Thumbnails>
+        <CarouselPhoto>
+            <Track ref={trackRef} onScroll={handleScroll}>
                 {files.map((file, index) => (
-                    <button
-                        type="button"
-                        aria-label={getLabel(index)}
-                        aria-pressed={index === position}
-                        onClick={() => goTo(index)}
-                        key={file.name}
-                    >
-                        <FilePreview
-                            upload={file}
-                            videoProps={{ controls: false, muted: true, onLoadedMetadata: showBackdropFrame }}
-                            shouldHideData
-                        />
-                    </button>
+                    <Slide key={file.name}>
+                        <FittedMedia file={file} isActive={index === position} hasControls={index === position} />
+                        {index !== position && (
+                            <PeekButton
+                                type="button"
+                                tabIndex={-1}
+                                aria-label={getLabel(index)}
+                                onClick={() => goTo(index)}
+                            />
+                        )}
+                    </Slide>
                 ))}
-            </Thumbnails>
-        </>
+            </Track>
+            <Arrow
+                $side="left"
+                type="button"
+                aria-label={t("previous")}
+                disabled={position === 0}
+                onClick={() => goTo(position - 1)}
+            >
+                <LuChevronLeft />
+            </Arrow>
+            <Arrow
+                $side="right"
+                type="button"
+                aria-label={t("next")}
+                disabled={position === lastPosition}
+                onClick={() => goTo(position + 1)}
+            >
+                <LuChevronRight />
+            </Arrow>
+        </CarouselPhoto>
     )
 }
 
