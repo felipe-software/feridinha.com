@@ -35,7 +35,7 @@ for (const language of LANGUAGES) {
     await view.navigate(xPage.href)
     await view.evaluate(getSettle())
     const image = await view.screenshot({ format: "jpeg", quality: 92 })
-    const name = `${language}/4-x.jpg`
+    const name = `${language}/2-x.jpg`
     await Bun.write(path.join(import.meta.dir, "..", name), image)
     console.log(name)
 }
