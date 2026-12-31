@@ -37,5 +37,5 @@ Repository secrets: `CHROME_PUBLISHER_ID`, `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL`
 The logo lives here too: `utils/logo.ts` holds the F and `utils/logoBadge.ts` the cloud background. The site, the app and the animated icons draw from them.
 After changing either one, run `bun run build:logo` in `client/` to regenerate every PNG, ICO and SVG of the site, the extension and the app.
 
-Store listing images are in `store/`: 1280x800 screenshots per language (Chrome and Firefox), plus the 440x280 and 1400x560 Chrome promo tiles. Chrome accepts at most five screenshots, so `6-settings.jpg` has to replace one there.
-Chrome shows the same promo tiles in every language, so they are in English with the name The Little F. `bun store/promo/render.ts` draws both from the HTML in `store/promo/`, with the photos, fonts and icons of `../mobile/store`. Set `BUN_CHROME_PATH` when Chrome isn't found.
+Store listing images are in `store/`: 1280x800 screenshots per language (Chrome and Firefox), plus the 440x280 and 1400x560 Chrome promo tiles. The files are numbered in listing order: the general one, then Reddit, Instagram, X and TikTok. Chrome accepts at most five.
+Chrome shows the same promo tiles in every language, so they are in English with the name The Little F. `bun store/promo/render.ts` draws both, and the X screenshot, from the HTML in `store/promo/`, with the photos, fonts and icons of `../mobile/store`. Set `BUN_CHROME_PATH` when Chrome isn't found.
