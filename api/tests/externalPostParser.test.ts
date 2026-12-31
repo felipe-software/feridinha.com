@@ -93,6 +93,17 @@ describe("externalPostParser", () => {
             expect(result.contentType).toBe("IMAGE");
             expect(result.contentUrl).toBe("https://preview.redd.it/image.png");
         });
+
+        test("escolhe a imagem pedida da galeria e rejeita uma que não existe", () => {
+            const gallery = `
+                <meta property="og:image" content="https://i.redd.it/first.png">
+                <meta property="og:image" content="https://i.redd.it/second.png">
+                <meta name="twitter:image" content="https://i.redd.it/first.png">
+            `;
+            expect(parseRedditHtml(gallery).contentUrl).toBe("https://i.redd.it/first.png");
+            expect(parseRedditHtml(gallery, 2).contentUrl).toBe("https://i.redd.it/second.png");
+            expect(() => parseRedditHtml(gallery, 3)).toThrow();
+        });
     });
 
     describe("parseTwitterHtml", () => {

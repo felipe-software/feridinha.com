@@ -11,13 +11,13 @@ import { MuralPostType } from "@prisma/client";
 import { Parser } from "htmlparser2";
 
 function parseMetaTags(html: string) {
-    const metaTags = new Map<string, string>();
+    const metaTags = new Map<string, string[]>();
     const parser = new Parser({
         onopentag(name, attributes) {
             if (name !== "meta") return;
             for (const attribute of ["property", "name"]) {
                 const key = `${attribute}:${attributes[attribute]}`;
-                if (!metaTags.has(key)) metaTags.set(key, attributes.content ?? "");
+                metaTags.set(key, [...(metaTags.get(key) ?? []), attributes.content ?? ""]);
             }
         },
     });
@@ -25,9 +25,9 @@ function parseMetaTags(html: string) {
     return metaTags;
 }
 
-function getMeta(metaTags: Map<string, string>, tag: string): string | undefined {
+function getMeta(metaTags: Map<string, string[]>, tag: string, index = 0): string | undefined {
     const attribute = tag.startsWith("og:") ? "property" : "name";
-    return metaTags.get(`${attribute}:${tag}`) || undefined;
+    return metaTags.get(`${attribute}:${tag}`)?.[index] || undefined;
 }
 
 export function parseInstagramHtml(html: string, baseUrl: string) {
@@ -70,11 +70,11 @@ export function parseTikwmJson(json: string) {
     return tiktokParsedSchema.parse({ contentUrl: data?.play, title: data?.title, contentType: "VIDEO" });
 }
 
-export function parseRedditHtml(html: string) {
+export function parseRedditHtml(html: string, mediaIndex?: number) {
     const metaTags = parseMetaTags(html);
     const videoUrl = getMeta(metaTags, "og:video:secure_url") ?? getMeta(metaTags, "og:video") ?? getMeta(metaTags, "twitter:player:stream");
 
-    const imageUrl = getMeta(metaTags, "twitter:image");
+    const imageUrl = mediaIndex ? getMeta(metaTags, "og:image", mediaIndex - 1) : getMeta(metaTags, "twitter:image");
     const title = getMeta(metaTags, "og:title") ?? getMeta(metaTags, "twitter:title");
     const description = getMeta(metaTags, "og:description");
 
@@ -125,10 +125,10 @@ export function parseTwitterHtml(html: string) {
     });
 }
 
-export function parseHtml(platform: Exclude<ExternalPlatform, "instagram">, html: string) {
+export function parseHtml(platform: Exclude<ExternalPlatform, "instagram">, html: string, mediaIndex?: number) {
     switch (platform) {
         case "reddit":
-            return parseRedditHtml(html);
+            return parseRedditHtml(html, mediaIndex);
         case "tiktok":
             return parseTiktokHtml(html);
         case "twitter":
