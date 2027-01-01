@@ -214,8 +214,15 @@
     "sendText": "O melhor do dia é escolhido e aparece assim na página inicial:"
   },
   "ExtensionDemo": {
-    "install": "Instalar extensão",
-    "installOn": "Instalar no {browser}",
+    "stores": {
+      "Chrome": "Instalar no Chrome",
+      "Firefox": "Instalar no Firefox",
+      "Android": "Baixar na Play Store"
+    },
+    "headline": "O botão que baixa o post",
+    "install": "Instalar",
+    "about": "Baixe posts do X, Instagram, TikTok e Reddit com um clique.",
+    "devices": "Funciona no computador e no Android.",
     "twitter": {
       "author": "Tartarugas",
       "handle": "@tartarugas",

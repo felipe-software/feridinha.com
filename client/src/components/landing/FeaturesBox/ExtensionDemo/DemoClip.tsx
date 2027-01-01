@@ -17,7 +17,16 @@ const DemoClip = ({ src, poster, isActive, isPlaying }: DemoClipProps) => {
     }, [isActive, isPlaying])
 
     return (
-        <video ref={videoRef} src={src} poster={poster} preload="auto" muted loop playsInline data-active={isActive} />
+        <video
+            ref={videoRef}
+            src={src}
+            poster={poster}
+            preload={isActive ? "auto" : "none"}
+            muted
+            loop
+            playsInline
+            data-active={isActive}
+        />
     )
 }
 

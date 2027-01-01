@@ -1,4 +1,4 @@
-import { SESSION_COOKIE } from "@/config/cookies"
+import { EXTENSION_COOKIE, SESSION_COOKIE } from "@/config/cookies"
 import type { UserData } from "@/hooks/useUserDataStore"
 import type { Album, ApiKey, ApiResponse, HomeReviews } from "@/services/api"
 import { cookies, headers } from "next/headers"
@@ -36,6 +36,8 @@ const fetchDocumentData = async <T>(path: string): Promise<T | undefined> => {
 }
 
 export const hasSessionCookie = async () => (await cookies()).has(SESSION_COOKIE)
+
+export const hasExtensionCookie = async () => (await cookies()).has(EXTENSION_COOKIE)
 
 const fetchPrivateDocumentData = async <T>(path: string): Promise<T | undefined> => {
     if (!(await hasSessionCookie())) return undefined

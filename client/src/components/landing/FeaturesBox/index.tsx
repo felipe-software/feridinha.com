@@ -1,6 +1,5 @@
 "use client"
 import DailyHighlight from "@/components/DailyHighlight"
-import ExtensionDemo from "@/components/landing/FeaturesBox/ExtensionDemo"
 import Tilt from "@/components/Tilt"
 import useDailyHighlights from "@/hooks/useDailyHighlights"
 import { useTranslations } from "next-intl"
@@ -16,7 +15,7 @@ const cards: TypeCard[] = ["person-add", "dns", "data-object", "auto-awesome"]
 let isActive = true
 let currentInterval: any = null
 
-const FeaturesBox = () => {
+const FeaturesBox = ({ hasExtension = false }: { hasExtension?: boolean }) => {
     const t = useTranslations("Landing")
     const [currentActive, setCurrentActive] = useState<TypeCard | null>("person-add")
     const highlights = useDailyHighlights()
@@ -60,7 +59,7 @@ const FeaturesBox = () => {
             onMouseEnter={disableInterval}
             className={styles.wrapper}
         >
-            {highlights.length > 0 ? <DailyHighlight days={highlights} /> : <ExtensionDemo />}
+            <DailyHighlight days={highlights} hasExtension={hasExtension} />
             <div
                 className={`${cardStyles["card"]} ${cardStyles["card-person-add"]} ${
                     currentActive === "person-add" ? cardStyles["active"] : ""
