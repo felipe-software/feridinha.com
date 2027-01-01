@@ -1,7 +1,6 @@
 import { Android } from "nitro-core"
 import type { View } from "nitro-ui-renderer/hybrids"
 import type { TextEllipsis } from "./TextEllipsis"
-import type { TextFamily } from "./TextFamily"
 import type { TextRole } from "./TextRole"
 
 export * from "#nitro/StyledText"
@@ -10,11 +9,10 @@ export * from "#nitro/StyledText"
 export declare class StyledText extends View {
     public constructor()
 
-    static measureEms(text: string, family: TextFamily, weight: number): number
+    static measureEms(text: string, weight: number): number
 
     text: string
     color: number
-    family: TextFamily
     weight: number
     fontSize: number
     lineHeight?: number

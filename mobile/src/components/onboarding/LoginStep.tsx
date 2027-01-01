@@ -17,14 +17,16 @@ import { messages } from "@/i18n"
 import { finishLogin } from "@/onboarding/step"
 import { colors, fade } from "@/theme/colors"
 
-const MAX_LOGO_SIZE = 200
-const TITLE_SHARE = 0.26
+const MAX_LOGO_SIZE = 176
+const LOGO_GAP = 24
+const TITLE_SHARE = 0.18
 const TITLE_DELAY = 350
 
 const LoginStep = ({ link }: { link?: string }) => {
     const { top } = useSafeAreaInsets()
     const { height } = useWindowSize()
     const [stage, stageRef] = useFrame()
+    const [logo, logoRef] = useFrame()
     const [sheet, setSheet] = useState<"anonymous" | "code">()
 
     const leave = () => {
@@ -37,27 +39,34 @@ const LoginStep = ({ link }: { link?: string }) => {
     }
     const closeSheet = () => setSheet(undefined)
     const { pendingProvider, hasError, enter } = useLogin(finish)
+    const titleHeight = height * TITLE_SHARE
     const title = hasError ? messages.loginError : messages.onboardingLogin
 
     return (
         <View layout={{ flex: 1, overflow: "hidden" }} style={{ background: colors.baseDark }}>
-            {stage && !Device.isMotionReduced && <ClosingCircle y={top + stage.y + stage.height / 2} />}
+            {stage && logo && !Device.isMotionReduced && <ClosingCircle y={top + stage.y + logo.y + logo.height / 2} />}
             <View layout={{ flex: 1, paddingTop: top }}>
                 <StepLayout>
-                    <View ref={stageRef} layout={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+                    <View
+                        ref={stageRef}
+                        layout={{ flex: 1, alignItems: "center", justifyContent: "center", gap: LOGO_GAP }}
+                    >
                         {stage && (
-                            <LoginLogo
-                                size={Math.min(MAX_LOGO_SIZE, stage.height)}
-                                onLongPress={() => setSheet("code")}
-                            />
+                            <View ref={logoRef}>
+                                <LoginLogo
+                                    size={Math.max(0, Math.min(MAX_LOGO_SIZE, stage.height - titleHeight - LOGO_GAP))}
+                                    onLongPress={() => setSheet("code")}
+                                />
+                            </View>
                         )}
+                        <GrowingTitle
+                            key={title}
+                            isCentered
+                            text={title}
+                            maxHeight={titleHeight}
+                            delay={hasError ? 0 : TITLE_DELAY}
+                        />
                     </View>
-                    <GrowingTitle
-                        key={title}
-                        text={title}
-                        maxHeight={height * TITLE_SHARE}
-                        delay={hasError ? 0 : TITLE_DELAY}
-                    />
                     <View>
                         <ProviderButtons pendingProvider={pendingProvider} onPick={enter} />
                         <Touchable

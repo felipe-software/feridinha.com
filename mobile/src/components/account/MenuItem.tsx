@@ -16,24 +16,9 @@ const MenuItem = ({ icon, label, detail, onPress }: Props) => (
     >
         {icon && <Icon image={icon} size={22} />}
         <View layout={{ flexShrink: 1 }}>
-            <StyledText
-                role="hidden"
-                text={label}
-                family="system"
-                weight={500}
-                fontSize={14}
-                lineHeight={20}
-                tracking={0.1}
-            />
+            <StyledText role="hidden" text={label} fontSize={14} lineHeight={20} />
             {detail && (
-                <StyledText
-                    role="hidden"
-                    text={detail}
-                    family="system"
-                    color={colors.listMuted}
-                    fontSize={12}
-                    lineHeight={16}
-                />
+                <StyledText role="hidden" text={detail} color={colors.listMuted} fontSize={12} lineHeight={16} />
             )}
         </View>
     </Touchable>

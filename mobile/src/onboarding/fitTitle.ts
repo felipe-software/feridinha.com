@@ -14,7 +14,7 @@ const widths = new Map<string, number>()
 export const getTitleWidth = (text: string) => {
     const known = widths.get(text)
     if (known) return known
-    const width = StyledTextView.measureEms(text, "inter", TITLE_WEIGHT) + TITLE_TRACKING * (text.length - 1)
+    const width = StyledTextView.measureEms(text, TITLE_WEIGHT) + TITLE_TRACKING * (text.length - 1)
     widths.set(text, width)
     return width
 }

@@ -82,6 +82,7 @@ export const pt: typeof en = {
     createAlbum: "Segure um arquivo para selecionar e criar o primeiro",
     emptyHistory: "Nada salvo ainda",
     loggedOutHistory: "Entre para ver seu histórico",
+    loggedOutBenefits: `Seus arquivos por dia, em álbuns e com até ${LIMIT_MB.account}MB cada.`,
     historyError: "Não deu para carregar seu histórico",
     tooLarge: `Passa de ${LIMIT_MB.account}MB`,
     image: "Imagem",

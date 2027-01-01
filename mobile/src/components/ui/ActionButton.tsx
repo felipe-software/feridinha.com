@@ -3,7 +3,7 @@ import type { ImageLoader } from "nitro-ui-renderer/hybrids"
 import Icon from "@/components/ui/Icon"
 import { colors } from "@/theme/colors"
 
-const ICON_SIZE = 20
+const ICON_SIZE = 22
 
 type Props = { icon: ImageLoader; label: string; onPress: () => void; isPrimary?: boolean; isPending?: boolean }
 
@@ -19,7 +19,7 @@ const ActionButton = ({ icon, label, onPress, isPrimary, isPending = false }: Pr
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "center",
-            gap: 8,
+            gap: 10,
             paddingHorizontal: 16,
             paddingVertical: 8,
         }}
@@ -33,11 +33,10 @@ const ActionButton = ({ icon, label, onPress, isPrimary, isPending = false }: Pr
         <StyledText
             role="hidden"
             text={label}
-            family="system"
-            weight={500}
-            fontSize={14}
-            lineHeight={20}
-            tracking={0.1}
+            weight={700}
+            fontSize={17}
+            lineHeight={22}
+            maxScale={1.3}
             isCentered
             layout={{ flexShrink: 1 }}
         />

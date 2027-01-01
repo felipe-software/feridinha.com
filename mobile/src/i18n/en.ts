@@ -82,6 +82,7 @@ export const en = {
     createAlbum: "Hold a file to select it and create the first one",
     emptyHistory: "Nothing saved yet",
     loggedOutHistory: "Sign in to see your history",
+    loggedOutBenefits: `Your files by day, in albums, and up to ${LIMIT_MB.account}MB each.`,
     historyError: "Couldn't load your history",
     tooLarge: `Over ${LIMIT_MB.account}MB`,
     image: "Image",

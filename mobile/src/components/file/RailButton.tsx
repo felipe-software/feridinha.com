@@ -27,7 +27,6 @@ const RailButton = ({ icon, label, onPress, color = colors.surface, iconColor = 
         <StyledText
             role="hidden"
             text={label}
-            family="system"
             fontSize={12}
             lineHeight={16}
             maxScale={1.3}
