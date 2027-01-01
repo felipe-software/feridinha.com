@@ -55,7 +55,7 @@
         "pino-pretty": "^13.2.0",
         "posthog-node": "^5.74.0",
         "pretty-bytes": "^7.2.0",
-        "prisma": "^6.19.3",
+        "prisma": "^8.0.1",
         "strict-event-emitter": "^0.5.1",
         "zod": "^4.6.6"
     },
