@@ -9,6 +9,8 @@ interface JwtData extends JwtPayload {
     sessionId: string;
 }
 
+const RENEW_AFTER_SECONDS = 24 * 60 * 60;
+
 const secretKey = createSecretKey(env.JWT_SECRET, "utf-8");
 
 const createJwt = async (sessionId: string) => {
@@ -19,6 +21,12 @@ const createJwt = async (sessionId: string) => {
 const verifyJwt = async (token: string) => {
     const payload = jwt.verify(token, secretKey, { algorithms: ["HS256"] });
     return payload as JwtData;
+};
+
+const renewJwt = async (token: string) => {
+    const { sessionId, iat = 0 } = await verifyJwt(token);
+    const ageInSeconds = Date.now() / 1000 - iat;
+    return ageInSeconds > RENEW_AFTER_SECONDS ? createJwt(sessionId) : undefined;
 };
 
 const verify = async (token: string): Promise<AuthenticatedUser> => {
@@ -36,5 +44,5 @@ const verify = async (token: string): Promise<AuthenticatedUser> => {
     return user;
 };
 
-const session = { createJwt, verify };
+const session = { createJwt, renewJwt, verify };
 export default session;

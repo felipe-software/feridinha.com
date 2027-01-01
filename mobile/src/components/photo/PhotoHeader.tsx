@@ -3,18 +3,21 @@ import GlyphButton from "@/components/ui/GlyphButton"
 import { messages } from "@/i18n"
 import backIcon from "@/icons/solar/arrow-left-linear.svg"
 import infoIcon from "@/icons/solar/info-circle-linear.svg"
+import starIcon from "@/icons/solar/star-linear.svg"
 import trashIcon from "@/icons/solar/trash-bin-minimalistic-linear.svg"
 import { colors } from "@/theme/colors"
 
 type Props = {
     top: number
+    isOwn: boolean
     isDeleting: boolean
     onBack: () => void
+    onSuggest?: () => void
     onDetails: () => void
     onDelete: () => void
 }
 
-const PhotoHeader = ({ top, isDeleting, onBack, onDetails, onDelete }: Props) => (
+const PhotoHeader = ({ top, isOwn, isDeleting, onBack, onSuggest, onDetails, onDelete }: Props) => (
     <View
         layout={{
             position: "absolute",
@@ -29,13 +32,16 @@ const PhotoHeader = ({ top, isDeleting, onBack, onDetails, onDelete }: Props) =>
         }}
     >
         <GlyphButton icon={backIcon} label={messages.back} onPress={onBack} color={colors.surface} />
-        <View
-            layout={{ flexDirection: "row", paddingHorizontal: 6 }}
-            style={{ background: colors.surface, cornerRadius: 24 }}
-        >
-            <GlyphButton icon={infoIcon} label={messages.details} onPress={onDetails} />
-            <GlyphButton icon={trashIcon} label={messages.delete} isLoading={isDeleting} onPress={onDelete} />
-        </View>
+        {isOwn && (
+            <View
+                layout={{ flexDirection: "row", paddingHorizontal: 6 }}
+                style={{ background: colors.surface, cornerRadius: 24 }}
+            >
+                {onSuggest && <GlyphButton icon={starIcon} label={messages.suggest} onPress={onSuggest} />}
+                <GlyphButton icon={infoIcon} label={messages.details} onPress={onDetails} />
+                <GlyphButton icon={trashIcon} label={messages.delete} isLoading={isDeleting} onPress={onDelete} />
+            </View>
+        )}
     </View>
 )
 

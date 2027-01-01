@@ -125,7 +125,7 @@ export const Banner = styled.button`
     ${NARROW} {
         && {
             top: calc(50% + var(--baseline) + 1rem);
-            width: calc((100vw - 2rem) / var(--zoom));
+            width: 100%;
             padding: 1.125rem;
         }
 

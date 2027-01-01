@@ -50,4 +50,10 @@ const useTokenStore = create<TokenState>()(
     ),
 )
 
+export const saveRenewedToken = (renewedToken: string) => {
+    const { token, setToken } = useTokenStore.getState()
+    const isCurrentSession = Boolean(token) && Cookies.get(SESSION_COOKIE) === token
+    if (isCurrentSession) setToken(renewedToken)
+}
+
 export default useTokenStore

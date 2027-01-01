@@ -3,15 +3,18 @@ import { useMemo } from "react"
 import TitleLine from "@/components/onboarding/TitleLine"
 import { useWindowSize } from "@/hooks/useWindowSize"
 import { fitTitle } from "@/onboarding/fitTitle"
-import { ONBOARDING_PADDING } from "@/onboarding/layout"
+import { INTRO_TITLE_SHARE, ONBOARDING_PADDING } from "@/onboarding/layout"
 
-const FittedTitle = ({ text, maxHeight }: { text: string; maxHeight: number }) => {
+type Props = { text: string; maxHeight: number; isCentered?: boolean }
+
+const FittedTitle = ({ text, maxHeight, isCentered }: Props) => {
     const { width } = useWindowSize()
-    const lines = useMemo(() => fitTitle(text, width - ONBOARDING_PADDING * 2, maxHeight), [maxHeight, text, width])
+    const maxWidth = isCentered ? width * INTRO_TITLE_SHARE : width - ONBOARDING_PADDING * 2
+    const lines = useMemo(() => fitTitle(text, maxWidth, maxHeight), [maxHeight, maxWidth, text])
     return (
-        <Touchable role="group" label={text}>
+        <Touchable role="group" label={text} layout={{ alignItems: isCentered ? "center" : "stretch" }}>
             {lines.map((line) => (
-                <TitleLine key={line.text} {...line} />
+                <TitleLine key={line.text} {...line} isCentered={isCentered} />
             ))}
         </Touchable>
     )

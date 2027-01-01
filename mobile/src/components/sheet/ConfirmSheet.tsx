@@ -1,27 +1,34 @@
+import { StyledText } from "app-controls"
 import { View } from "nitro-ui-renderer"
+import type { ImageLoader } from "nitro-ui-renderer/hybrids"
 import ContentSheet from "@/components/sheet/ContentSheet"
 import SheetTitle from "@/components/sheet/SheetTitle"
 import ActionButton from "@/components/ui/ActionButton"
-import { getMediaKind } from "@/history/mediaKind"
-import type { Upload } from "@/history/types"
 import { messages } from "@/i18n"
 import closeIcon from "@/icons/solar/close-linear.svg"
-import trashIcon from "@/icons/solar/trash-bin-minimalistic-linear.svg"
 
-type Props = { upload: Upload; onDelete: () => void; onClosed: () => void }
+type Props = {
+    title: string
+    text?: string
+    icon: ImageLoader
+    label: string
+    onConfirm: () => void
+    onClosed: () => void
+}
 
-const DeleteSheet = ({ upload, onDelete, onClosed }: Props) => (
+const ConfirmSheet = ({ title, text, icon, label, onConfirm, onClosed }: Props) => (
     <ContentSheet onClosed={onClosed}>
         {(close) => {
             const confirm = () => {
                 close()
-                onDelete()
+                onConfirm()
             }
             return (
                 <>
-                    <SheetTitle text={messages.deleteTitles[getMediaKind(upload.mimeType)]} />
+                    <SheetTitle text={title} />
+                    {text && <StyledText text={text} fontSize={15} lineHeight={22} maxScale={1.3} />}
                     <View layout={{ gap: 8 }}>
-                        <ActionButton isPrimary icon={trashIcon} label={messages.delete} onPress={confirm} />
+                        <ActionButton isPrimary icon={icon} label={label} onPress={confirm} />
                         <ActionButton icon={closeIcon} label={messages.cancel} onPress={close} />
                     </View>
                 </>
@@ -30,4 +37,4 @@ const DeleteSheet = ({ upload, onDelete, onClosed }: Props) => (
     </ContentSheet>
 )
 
-export default DeleteSheet
+export default ConfirmSheet

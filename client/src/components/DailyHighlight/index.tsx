@@ -36,8 +36,9 @@ const DailyHighlight = ({ days, hasExtension }: DailyHighlightProps) => {
     return (
         <HighlightShowcase
             $hasExtras={files.length > 1}
-            $hasTabs={isOpen && hasTabs}
+            $hasTabs={hasTabs}
             data-tutorial="true"
+            data-highlight="true"
             data-open={isOpen}
         >
             <Slogan className="main-text no-select">{tLanding.rich("heroTitle", { f: (chunks) => chunks })}</Slogan>

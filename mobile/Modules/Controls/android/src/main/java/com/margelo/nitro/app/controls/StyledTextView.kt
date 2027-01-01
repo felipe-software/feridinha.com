@@ -43,7 +43,7 @@ internal class StyledTextView(context: Context) : View(context) {
     val isTextChanged = next.text != style.text
     style = next
     val size = scale(next.fontSize)
-    paint.typeface = TextFonts.find(next.family, next.weight)
+    paint.typeface = TextFonts.find(next.weight)
     paint.textSize = size
     paint.letterSpacing = next.tracking / next.fontSize
     content = next.lineHeight?.let { height ->

@@ -8,7 +8,7 @@ type Props = { title: string; progress?: number; isLong?: boolean }
 
 const StatusTitle = ({ title, progress, isLong }: Props) => {
     const isLoading = progress !== undefined
-    const text = { text: title, family: "system", weight: 700, maxScale: 1.3, ...(isLong ? LONG_SIZE : SIZE) } as const
+    const text = { text: title, weight: 700, maxScale: 1.3, ...(isLong ? LONG_SIZE : SIZE) } as const
     return (
         <View layout={{ alignSelf: "flex-start" }}>
             <StyledText {...text} isLive style={{ opacity: isLoading ? 0.45 : 1 }} />

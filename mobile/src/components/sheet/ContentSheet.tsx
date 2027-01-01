@@ -1,4 +1,4 @@
-import { useKeyboardInset, useSafeAreaInsets, useViewSize, View } from "nitro-ui-renderer"
+import { useSafeAreaInsets, useViewSize, View } from "nitro-ui-renderer"
 import { useState, type ReactNode } from "react"
 import BottomSheet from "@/components/sheet/BottomSheet"
 import { useWindowSize } from "@/hooks/useWindowSize"
@@ -10,7 +10,6 @@ type Props = { onClosed: () => void; children: (close: () => void) => ReactNode 
 const ContentSheet = ({ onClosed, children }: Props) => {
     const { top, bottom } = useSafeAreaInsets()
     const { height } = useWindowSize()
-    const keyboardInset = useKeyboardInset()
     const { ref, size } = useViewSize()
     const [isOpen, setIsOpen] = useState(true)
     const close = () => setIsOpen(false)
@@ -29,7 +28,7 @@ const ContentSheet = ({ onClosed, children }: Props) => {
                     gap: 22,
                     paddingTop: 44,
                     paddingHorizontal: 24,
-                    paddingBottom: bottom + keyboardInset + BOTTOM_SPACE,
+                    paddingBottom: bottom + BOTTOM_SPACE,
                 }}
             >
                 {children(close)}

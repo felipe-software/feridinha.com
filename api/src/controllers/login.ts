@@ -141,6 +141,7 @@ const startLink: RequestHandler = async (req, res) => {
     const ticket = await linkInitStore.create({
         provider: provider.adapter.provider,
         expectedUserId: req.session.user!.id,
+        isAppLink: req.body?.client === "app",
     });
     const redirectUrl = new URL(`/login/${provider.slug}/link/redirect`, getRedirectUri(req, provider.adapter));
     redirectUrl.searchParams.set("ticket", ticket);
@@ -161,6 +162,7 @@ const linkRedirect: RequestHandler = async (req, res) => {
         provider: provider.adapter.provider,
         intent: "link",
         expectedUserId: linkData.expectedUserId,
+        isAppLink: linkData.isAppLink,
     });
     res.cookie(OAUTH_STATE_COOKIE, state, {
         ...oauthCookieOptions(provider.slug),
@@ -196,8 +198,9 @@ const oauthCallback: RequestHandler = async (req, res) => {
         return res.status(400).error(req.t("auth.oauthStateInvalid"), "oauth_state_invalid");
     }
 
+    const isFromApp = Boolean(stateData.appChallenge || stateData.isAppLink);
     if (typeof req.query.error === "string") {
-        if (stateData.appChallenge) return redirectToApp(res, { error: "oauth_access_denied" });
+        if (isFromApp) return redirectToApp(res, { error: "oauth_access_denied" });
         return redirectWithOAuthError(req, res, "oauth_access_denied");
     }
     if (typeof req.query.code !== "string" || !req.query.code) {
@@ -220,6 +223,7 @@ const oauthCallback: RequestHandler = async (req, res) => {
                 providerProfileImage: profile.profileImage,
                 expectedUserId: stateData.expectedUserId,
             });
+            if (stateData.isAppLink) return redirectToApp(res, { ticket: completionTicket });
             return res.redirect(clientRedirect(req, "/dashboard", "oauth-link", completionTicket));
         }
 
@@ -257,7 +261,7 @@ const oauthCallback: RequestHandler = async (req, res) => {
         });
         return res.redirect(new URL("/", clientUrl).toString());
     } catch (error) {
-        if (stateData.appChallenge) return redirectToApp(res, { error: "oauth_upstream_error" });
+        if (isFromApp) return redirectToApp(res, { error: "oauth_upstream_error" });
         return sendProviderError(req, res, error);
     }
 };
@@ -278,16 +282,44 @@ const getNativeLogin: RequestHandler = (_req, res) => {
     res.success(null, getNativeLoginOptions());
 };
 
-const completeNativeLogin: RequestHandler = async (req, res) => {
+const resolveNativeProvider = (req: Request, res: Response) => {
     const { provider: slug, credential, verifier } = req.body as z.infer<typeof completeNativeLoginSchema>;
     const adapter = isOAuthProviderEnabled(slug) ? getOAuthProvider(slug) : null;
-    if (!adapter?.native) {
-        return res.status(503).error(req.t("auth.oauthProviderDisabled"), "oauth_provider_disabled");
+    const native = adapter?.native;
+    if (!native) {
+        res.status(503).error(req.t("auth.oauthProviderDisabled"), "oauth_provider_disabled");
+        return null;
     }
+    return { slug, provider: adapter.provider, fetchProfile: () => native.fetchProfile(credential, verifier) };
+};
+
+const startNativeLink: RequestHandler = async (req, res) => {
+    const native = resolveNativeProvider(req, res);
+    if (!native) return;
 
     try {
-        const profile = await adapter.native.fetchProfile(credential, verifier);
-        const { user, isNewUser } = await findOrCreateOAuthUser(adapter.provider, profile);
+        const profile = await native.fetchProfile();
+        const ticket = await linkCompletionStore.create({
+            provider: native.provider,
+            providerAccountId: profile.providerAccountId,
+            providerDisplayName: profile.displayName,
+            providerProfileImage: profile.profileImage,
+            expectedUserId: req.session.user!.id,
+        });
+        return res.success(null, { ticket }, "oauth_link_started");
+    } catch (error) {
+        return sendProviderError(req, res, error);
+    }
+};
+
+const completeNativeLogin: RequestHandler = async (req, res) => {
+    const native = resolveNativeProvider(req, res);
+    if (!native) return;
+    const { slug, provider } = native;
+
+    try {
+        const profile = await native.fetchProfile();
+        const { user, isNewUser } = await findOrCreateOAuthUser(provider, profile);
         const { token } = await createApplicationSession(user.id);
         posthog.capture(
             user.id,
@@ -689,6 +721,7 @@ const getSession: RequestHandler = async (req, res) => {
 
 const validateLogin: RequestHandler = async (req, res) => {
     const user = req.session.user!;
+    const { token } = req.session;
     await achievements.handleUpdate(user, { context: "login" });
     const [allAchievements, albums, uploads] = await Promise.all([
         database.achievement.findMany({}),
@@ -725,6 +758,7 @@ const validateLogin: RequestHandler = async (req, res) => {
             profileImage: account.profileImage ?? user.profileImage,
             isPrimary: account.provider === user.primaryOAuthProvider,
         })),
+        renewedToken: token && (await session.renewJwt(token)),
     });
 };
 
@@ -738,6 +772,7 @@ const loginController = {
     completeNativeLogin,
     completeCodeLogin,
     startLink,
+    startNativeLink,
     linkRedirect,
     completeLink,
     completeMerge,

@@ -58,6 +58,7 @@ class HybridPhotoDeck private constructor(files: List<MediaFile>, start: Int, in
 
   internal fun startPaging() {
     driver = PhotoDriver.PAGER
+    strip?.stopScroll()
     changeScrubbing(false)
   }
 
@@ -109,6 +110,8 @@ class HybridPhotoDeck private constructor(files: List<MediaFile>, start: Int, in
     isOpen = next
     update()
   }
+
+  internal fun unmute() = video.unmute()
 
   internal fun changeVisible(isVisible: Boolean) = video.changeVisible(isVisible)
 

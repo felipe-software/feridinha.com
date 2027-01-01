@@ -23,6 +23,7 @@ declare global {
             perfomanceEnd?: number;
             session: {
                 user?: AuthenticatedUser;
+                token?: string;
             };
             getIdentity: (req: ExpressRequest) => string;
             muralCommunity?: CommunityWithModeratorsId | CommunityWithModeratorsFull;

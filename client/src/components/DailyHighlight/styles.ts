@@ -44,11 +44,18 @@ export const HighlightShowcase = styled(Showcase)<{ $hasExtras: boolean; $hasTab
     ${NARROW} {
         --peek: 4.25rem;
         --height: 24.5rem;
-        --room: ${({ $hasTabs }) => ($hasTabs ? "4.375rem" : "0rem")};
-        --width: min(
-            ${({ $hasExtras }) => ($hasExtras ? "21rem" : "18.5rem")},
-            calc((100vw - 2rem) / var(--zoom) - var(--room))
-        );
+        --room: 0rem;
+        --tabs-height: ${({ $hasTabs }) => ($hasTabs ? "2.75rem" : "0rem")};
+        --baseline: calc((var(--height) + var(--tabs-height)) / 2);
+        --width: 100%;
+        display: flex;
+        align-items: center;
+        height: calc((var(--height) + var(--tabs-height)) * var(--zoom));
+        padding-inline: 2.5rem;
+
+        && ~ * {
+            display: none;
+        }
     }
 `
 
@@ -197,12 +204,35 @@ export const Tabs = styled.div<{ $index: number }>`
     }
 
     ${NARROW} {
-        --tab-height: 2.75rem;
+        --tab-height: var(--tabs-height);
+        --tab-width: 6rem;
+        top: 0;
+        right: auto;
+        left: 2rem;
+        flex-direction: row;
+
+        &::before {
+            inset: auto auto 0 -1rem;
+            width: calc(var(--tab-width) + 2rem);
+            height: 1rem;
+            background:
+                radial-gradient(circle at 0 0, transparent 0.97rem, var(--base-dark) 1rem) left / 1rem 1rem no-repeat,
+                radial-gradient(circle at 100% 0, transparent 0.97rem, var(--base-dark) 1rem) right / 1rem 1rem
+                    no-repeat;
+            translate: calc(${({ $index }) => $index} * var(--tab-width));
+        }
+
+        &::after {
+            inset: 0 auto auto 0;
+            width: var(--tab-width);
+            border-radius: 1rem 1rem 0 0;
+            translate: calc(${({ $index }) => $index} * var(--tab-width));
+        }
 
         button {
-            width: var(--room);
+            width: var(--tab-width);
             padding-inline: 0;
-            font-size: 0.8125rem;
+            font-size: 0.9375rem;
         }
     }
 `

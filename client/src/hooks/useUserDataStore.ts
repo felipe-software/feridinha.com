@@ -57,6 +57,7 @@ export interface UserData {
     readableLimit: number
     moderatedCommunities: { id: string; name: string }[]
     authProviders: LinkedAuthProvider[]
+    renewedToken?: string
 }
 
 interface UserDataState {
