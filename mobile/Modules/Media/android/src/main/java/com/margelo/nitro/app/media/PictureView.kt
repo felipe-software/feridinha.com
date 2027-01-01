@@ -2,6 +2,8 @@ package com.margelo.nitro.app.media
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.Matrix
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.Drawable
@@ -9,6 +11,21 @@ import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
+
+private const val BOOST = 1.2f
+private const val OFFSET = 127.5f * (1 - BOOST)
+
+// Same as `contrast(1.2) saturate(1.2)` on the site.
+private val PIXEL_ART_COLORS = ColorMatrixColorFilter(
+  ColorMatrix(
+    floatArrayOf(
+      BOOST, 0f, 0f, 0f, OFFSET,
+      0f, BOOST, 0f, 0f, OFFSET,
+      0f, 0f, BOOST, 0f, OFFSET,
+      0f, 0f, 0f, 1f, 0f,
+    ),
+  ).apply { postConcat(ColorMatrix().apply { setSaturation(BOOST) }) },
+)
 
 internal class PictureView(context: Context) : View(context) {
   var onReady: (Float) -> Unit = {}
@@ -19,6 +36,14 @@ internal class PictureView(context: Context) : View(context) {
       if (field == value) return
       field = value
       load()
+    }
+
+  var isPixelArt = false
+    set(value) {
+      if (field == value) return
+      field = value
+      picture?.let(::filter)
+      invalidate()
     }
 
   private val matrix = Matrix()
@@ -49,9 +74,15 @@ internal class PictureView(context: Context) : View(context) {
     if (next == null) return
     next.callback = this
     next.setBounds(0, 0, next.intrinsicWidth, next.intrinsicHeight)
+    filter(next)
     (next as? Animatable)?.start()
     fit()
     onReady(next.intrinsicWidth / next.intrinsicHeight.toFloat())
+  }
+
+  private fun filter(shown: Drawable) {
+    shown.isFilterBitmap = !isPixelArt
+    shown.colorFilter = if (isPixelArt) PIXEL_ART_COLORS else null
   }
 
   private fun fit() {

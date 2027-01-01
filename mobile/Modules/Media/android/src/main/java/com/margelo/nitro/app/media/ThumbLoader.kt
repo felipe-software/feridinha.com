@@ -3,14 +3,11 @@ package com.margelo.nitro.app.media
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import android.net.Uri
-import com.bumptech.glide.load.DataSource
-import com.bumptech.glide.load.engine.GlideException
-import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.target.Target
 import com.bumptech.glide.request.transition.Transition
 
-internal class ThumbLoader(private val onShow: (Bitmap, Boolean) -> Unit, private val onEmpty: (Boolean) -> Unit) {
+internal class ThumbLoader(private val onShow: (Bitmap) -> Unit, private val onEmpty: (Boolean) -> Unit) {
   private var target: Target<Bitmap>? = null
   private var stopFrame: (() -> Unit)? = null
 
@@ -33,11 +30,10 @@ internal class ThumbLoader(private val onShow: (Bitmap, Boolean) -> Unit, privat
 
   private fun loadFirst(file: MediaFile, sources: List<String>, onFail: () -> Unit) {
     val source = sources.firstOrNull() ?: return onFail()
-    var isInstant = false
     val next = object : CustomTarget<Bitmap>(Images.thumbSize, Images.thumbSize) {
       override fun onResourceReady(bitmap: Bitmap, transition: Transition<in Bitmap>?) {
         MediaRatios.keep(file.name, bitmap.width, bitmap.height)
-        onShow(bitmap, isInstant)
+        onShow(bitmap)
       }
 
       override fun onLoadCleared(placeholder: Drawable?) = onEmpty(false)
@@ -47,20 +43,7 @@ internal class ThumbLoader(private val onShow: (Bitmap, Boolean) -> Unit, privat
       }
     }
     target = next
-    Images.thumb(source).listener(object : RequestListener<Bitmap> {
-      override fun onResourceReady(
-        resource: Bitmap,
-        model: Any,
-        target: Target<Bitmap>?,
-        dataSource: DataSource,
-        isFirstResource: Boolean,
-      ): Boolean {
-        isInstant = dataSource == DataSource.MEMORY_CACHE
-        return false
-      }
-
-      override fun onLoadFailed(error: GlideException?, model: Any?, target: Target<Bitmap>, isFirstResource: Boolean) = false
-    }).into(next)
+    Images.thumb(source).into(next)
   }
 
   private fun loadFrame(file: MediaFile) {

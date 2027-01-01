@@ -3,19 +3,38 @@ import type { History, Upload } from "@/history/types"
 
 type Deletable = { deletedAt: string | null }
 
+type AchievementResponse = {
+    id: string
+    name: string
+    description: string | null
+    hiddenDescription: string | null
+    secretUrl: string | null
+    publicUrl: string | null
+}
+
 type HistoryResponse =
     | {
           success: true
           data: {
               name: string
               profileImage: string
+              createdAt: string
               uploads: (Upload & Deletable)[]
               albums: (History["albums"][number] & Deletable)[]
+              achievements: AchievementResponse[]
           }
       }
     | { success: false }
 
 export class SessionOverError extends Error {}
+
+const toAchievement = (achievement: AchievementResponse) => ({
+    id: achievement.id,
+    name: achievement.name,
+    description: achievement.description ?? achievement.hiddenDescription,
+    image: achievement.secretUrl ?? achievement.publicUrl,
+    isUnlocked: achievement.description !== null,
+})
 
 const isKept = ({ deletedAt }: Deletable) => !deletedAt
 
@@ -29,18 +48,20 @@ export const parseHistory = (response: string): History => {
     const body: HistoryResponse = JSON.parse(response)
     if (!body.success) throw new Error("The history request failed")
 
-    const { name, profileImage, uploads, albums } = body.data
+    const { name, profileImage, createdAt, uploads, albums, achievements } = body.data
     return {
-        user: { name, profileImage },
-        uploads: uploads.filter(isKept).map(({ name, mimeType, size, createdAt, albumId, origin, deleteCode }) => ({
-            name,
-            mimeType,
-            size,
-            createdAt,
-            albumId,
-            origin,
-            deleteCode,
+        user: { name, profileImage, createdAt },
+        uploads: uploads.filter(isKept).map((upload) => ({
+            name: upload.name,
+            mimeType: upload.mimeType,
+            size: upload.size,
+            createdAt: upload.createdAt,
+            albumId: upload.albumId,
+            origin: upload.origin,
+            deleteCode: upload.deleteCode,
+            description: upload.description,
         })),
         albums: albums.filter(isKept).map(({ id, name }) => ({ id, name })),
+        achievements: achievements.map(toAchievement),
     }
 }
