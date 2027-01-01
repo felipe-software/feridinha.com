@@ -3,9 +3,9 @@ import { type RefObject, useEffect, useRef } from "react"
 const HEIGHT = 48
 const SETTLED_TIME = 1
 
-type VideoBackdropProps = { videoRef: RefObject<HTMLVideoElement | null>; ratio: number }
+type VideoBackdropProps = { videoRef: RefObject<HTMLVideoElement | null>; ratio: number; poster?: string }
 
-const VideoBackdrop = ({ videoRef, ratio }: VideoBackdropProps) => {
+const VideoBackdrop = ({ videoRef, ratio, poster }: VideoBackdropProps) => {
     const canvasRef = useRef<HTMLCanvasElement>(null)
 
     useEffect(() => {
@@ -29,7 +29,15 @@ const VideoBackdrop = ({ videoRef, ratio }: VideoBackdropProps) => {
         }
     }, [videoRef])
 
-    return <canvas className="preview" ref={canvasRef} width={Math.round(HEIGHT * ratio)} height={HEIGHT} />
+    return (
+        <canvas
+            className="preview"
+            ref={canvasRef}
+            width={Math.round(HEIGHT * ratio)}
+            height={HEIGHT}
+            style={poster ? { background: `url("${poster}") center / cover` } : undefined}
+        />
+    )
 }
 
 export default VideoBackdrop

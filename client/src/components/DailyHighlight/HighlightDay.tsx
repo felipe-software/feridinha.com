@@ -39,7 +39,7 @@ const HighlightDay = ({ day, files }: HighlightDayProps) => {
                 <HighlightCarousel files={files} position={position} onPositionChange={setSelectedPosition} />
             ) : (
                 <HighlightPhoto>
-                    <FittedMedia file={file} hasControls key={file.name} />
+                    <FittedMedia file={file} hasControls hasPoster key={file.name} />
                 </HighlightPhoto>
             )}
             <LikeButton name={file.name} key={file.name} />
