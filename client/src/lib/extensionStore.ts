@@ -1,20 +1,30 @@
-import { FaChrome, FaFirefoxBrowser } from "react-icons/fa6"
+import type { AppLocale } from "@/i18n/config"
+import { getChromeStoreUrl, getFirefoxStoreUrl, getPlayStoreUrl } from "@/lib/links"
 
 const STORES = [
-    { browser: "Chrome", url: process.env.NEXT_PUBLIC_CHROME_EXTENSION_URL, Icon: FaChrome },
-    { browser: "Firefox", url: process.env.NEXT_PUBLIC_FIREFOX_EXTENSION_URL, Icon: FaFirefoxBrowser },
+    { platform: "Chrome", getUrl: getChromeStoreUrl, logo: "/logo/chrome.svg" },
+    { platform: "Firefox", getUrl: getFirefoxStoreUrl, logo: "/logo/firefox.svg" },
+    { platform: "Android", getUrl: getPlayStoreUrl, logo: "/logo/google-play.svg" },
+] as const
+
+const PLATFORM_AGENTS = [
+    { platform: "Firefox", agent: "Firefox/" },
+    { platform: "Android", agent: "Android" },
+    { platform: "Chrome", agent: "Chrome/" },
 ]
 
-export const PUBLISHED_STORES = STORES.filter(({ url }) => url)
+export const canInstallHere = () => navigator.userAgent.includes("Android") || !navigator.userAgent.includes("Mobile")
 
-const isFirefox = () => navigator.userAgent.includes("Firefox/")
-const isPhone = () => /Android|Mobile/.test(navigator.userAgent)
-
-export const canInstallExtension = () => isFirefox() || !isPhone()
-
-export const getBrowserStoreUrl = () => {
-    if (!canInstallExtension()) return
-    const isChromium = navigator.userAgent.includes("Chrome/")
-    const browser = isFirefox() ? "Firefox" : isChromium && "Chrome"
-    return PUBLISHED_STORES.find((store) => store.browser === browser)?.url
+export const getStores = (locale: AppLocale) => {
+    const current = PLATFORM_AGENTS.find(({ agent }) => navigator.userAgent.includes(agent))?.platform
+    const stores = STORES.map((store) => ({
+        ...store,
+        url: store.getUrl(locale),
+        isCurrent: store.platform === current,
+    }))
+    const getOrder = ({ platform, isCurrent }: (typeof stores)[number]) => {
+        if (platform === "Android") return 2
+        return isCurrent ? 0 : 1
+    }
+    return stores.toSorted((a, b) => getOrder(a) - getOrder(b))
 }

@@ -1,8 +1,10 @@
 import BadgesLink from "@/components/DailyHighlight/BadgesLink"
+import ExtensionBanner from "@/components/DailyHighlight/ExtensionBanner"
 import HighlightDay from "@/components/DailyHighlight/HighlightDay"
 import { HighlightShowcase, Tabs } from "@/components/DailyHighlight/styles"
 import { Frame, Slogan, Stage } from "@/components/landing/FeaturesBox/ExtensionDemo/styles"
 import type { DailyHighlight as Highlight } from "@/hooks/useDailyHighlights"
+import useExtensionCookie from "@/hooks/useExtensionCookie"
 import { AnimatePresence } from "motion/react"
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
@@ -10,24 +12,29 @@ import { useEffect, useState } from "react"
 const SLOGAN_DURATION = 800
 const DAYS = ["today", "yesterday"] as const
 
-const DailyHighlight = ({ days }: { days: Highlight[][] }) => {
+type DailyHighlightProps = { days: Highlight[][]; hasExtension: boolean }
+
+const DailyHighlight = ({ days, hasExtension }: DailyHighlightProps) => {
     const t = useTranslations("DailyHighlight")
     const tLanding = useTranslations("Landing")
-    const [isOpen, setIsOpen] = useState(false)
+    const [isReady, setIsReady] = useState(false)
     const [selectedIndex, setSelectedIndex] = useState(0)
-    const index = Math.min(selectedIndex, days.length - 1)
-    const files = days[index]
+    const hasHighlight = days.length > 0
+    const isOpen = hasHighlight && isReady
+    const index = Math.max(Math.min(selectedIndex, days.length - 1), 0)
+    const files = days[index] ?? []
     const day = DAYS[index]
     const hasTabs = days.length > 1
 
+    useExtensionCookie()
+
     useEffect(() => {
-        const timer = setTimeout(() => setIsOpen(true), SLOGAN_DURATION)
+        const timer = setTimeout(() => setIsReady(true), SLOGAN_DURATION)
         return () => clearTimeout(timer)
     }, [])
 
     return (
         <HighlightShowcase
-            $letter={{ x: 0, y: 0 }}
             $hasExtras={files.length > 1}
             $hasTabs={hasTabs}
             data-tutorial="true"
@@ -52,10 +59,11 @@ const DailyHighlight = ({ days }: { days: Highlight[][] }) => {
                 )}
                 <Frame>
                     <AnimatePresence initial={false}>
-                        <HighlightDay day={day} files={files} key={day} />
+                        {hasHighlight && <HighlightDay day={day} files={files} key={day} />}
                     </AnimatePresence>
                     {isOpen && <BadgesLink />}
                 </Frame>
+                {!hasExtension && <ExtensionBanner />}
             </Stage>
         </HighlightShowcase>
     )

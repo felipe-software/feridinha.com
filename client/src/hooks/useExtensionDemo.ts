@@ -9,34 +9,25 @@ const STEPS = [
     { status: "loading", cursor: "hand", duration: 1000 },
     { status: "done", cursor: "hand", duration: 950 },
 ] as const
-const SLOGAN_STEP = -2
-const SLOGAN_DURATION = 800
+const OPENING_STEP = -1
 const OPENING_DURATION = 900
 
-const getStepDuration = (step: number) => {
-    if (step === SLOGAN_STEP) return SLOGAN_DURATION
-    return step < 0 ? OPENING_DURATION : STEPS[step % STEPS.length].duration
-}
-
-const useExtensionDemo = ({ isAvailable, isInView }: { isAvailable: boolean; isInView: boolean }) => {
+const useExtensionDemo = () => {
     const isStill = useReducedMotion()
-    const [step, setStep] = useState(SLOGAN_STEP)
+    const [step, setStep] = useState(OPENING_STEP)
     const demoStep = Math.max(step, 0)
-    const { status, cursor: stepCursor } = STEPS[demoStep % STEPS.length]
+    const { status, cursor: stepCursor, duration } = STEPS[demoStep % STEPS.length]
     const network = NETWORKS[Math.floor(demoStep / STEPS.length) % NETWORKS.length]
-    const isPlaying = isAvailable && isInView && !isStill
-    const isOpen = isAvailable && (isStill || step !== SLOGAN_STEP)
-    const enteringCursor = step < 0 ? "hidden" : "arrow"
-    const movingCursor = step > 0 ? stepCursor : enteringCursor
-    const cursor = isStill ? "hand" : movingCursor
+    const isOpening = step === OPENING_STEP
+    const movingCursor = isOpening ? "hidden" : stepCursor
 
     useEffect(() => {
-        if (!isPlaying) return
-        const timer = setTimeout(() => setStep(step + 1), getStepDuration(step))
+        if (isStill) return
+        const timer = setTimeout(() => setStep(step + 1), isOpening ? OPENING_DURATION : duration)
         return () => clearTimeout(timer)
-    }, [isPlaying, step])
+    }, [isStill, isOpening, step, duration])
 
-    return { isOpen, isPlaying, network, status, cursor }
+    return { isPlaying: !isStill, network, status, cursor: isStill ? "hand" : movingCursor } as const
 }
 
 export default useExtensionDemo

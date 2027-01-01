@@ -7,7 +7,14 @@
 }
 
 .wrapper:where(:has([data-tutorial="true"])) {
+    --slogan-lift: 0rem;
+    min-height: 22rem;
+    align-content: center;
     margin: 13.5rem 3rem;
+}
+
+.wrapper > :not(:first-child) {
+    translate: 0 calc(-1 * var(--slogan-lift));
 }
 
 .wrapper:has([data-open="true"]) {
@@ -20,6 +27,7 @@
     /* font-family: "Work Sans", sans-serif; */
     margin: unset;
     font-size: 3.5rem;
+    line-height: 1.21;
     background: linear-gradient(
         159.23deg,
         var(--pink-gradient) -2.25%,
@@ -59,15 +67,31 @@
     background-size: 100% 4px;
 }
 
+@media (min-width: 61rem) {
+    .wrapper {
+        --lift: clamp(0rem, var(--navbar-height) + 47.25rem - 100svh, 8rem);
+    }
+
+    .wrapper:has([data-extension-banner]) {
+        --slogan-lift: calc(3.5rem + var(--lift));
+    }
+}
+
+@media (max-width: 60.99rem) {
+    .wrapper:has([data-extension-banner]) {
+        --slogan-lift: 2.25rem;
+    }
+
+    .wrapper:has([data-extension-banner]) > :nth-last-child(-n + 2) {
+        display: none;
+    }
+}
+
 @media (max-width: 830px) {
     .wrapper {
         transform: none !important;
         transition: transform none;
         margin: 17rem 3rem;
-    }
-
-    .wrapper:has([data-extension-stores]) {
-        margin-bottom: 20rem;
     }
 }
 
@@ -77,14 +101,15 @@
         width: 100%;
         height: fit-content;
     }
-    .wrapper:has([data-extension-stores]) {
-        margin-bottom: 32rem;
-    }
     .wrapper:has([data-highlight="true"]) {
         max-width: 35rem;
         margin: 0;
         padding: 0;
         transition: none !important;
+    }
+    .wrapper:has([data-extension-banner]) {
+        --slogan-lift: 0rem;
+        margin-bottom: 14rem;
     }
     .wrapper > h2 {
         font-size: 2.5rem;

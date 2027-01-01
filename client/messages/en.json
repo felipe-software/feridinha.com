@@ -214,8 +214,15 @@
     "sendText": "The best one of the day is picked and shows up like this on the home page:"
   },
   "ExtensionDemo": {
-    "install": "Install extension",
-    "installOn": "Install on {browser}",
+    "stores": {
+      "Chrome": "Install on Chrome",
+      "Firefox": "Install on Firefox",
+      "Android": "Get it on Google Play"
+    },
+    "headline": "One click saves the post",
+    "install": "Install",
+    "about": "Download posts from X, Instagram, TikTok and Reddit with one click.",
+    "devices": "Works on computers and Android.",
     "twitter": {
       "author": "Turtles",
       "handle": "@turtles",

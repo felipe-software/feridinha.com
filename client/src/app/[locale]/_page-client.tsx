@@ -12,9 +12,10 @@ import type { HomeReviews } from "@/services/api"
 interface HomePageClientProps {
     initialReviews?: HomeReviews
     initialUploadLimit?: number
+    hasExtension: boolean
 }
 
-export default function HomePageClient({ initialReviews, initialUploadLimit }: HomePageClientProps) {
+export default function HomePageClient({ initialReviews, initialUploadLimit, hasExtension }: HomePageClientProps) {
     useEffect(() => {
         document.documentElement.style.setProperty(
             "--nav-highlight",
@@ -30,7 +31,7 @@ export default function HomePageClient({ initialReviews, initialUploadLimit }: H
                     background: "var(--base)",
                 }}
             >
-                <FeaturesBox />
+                <FeaturesBox hasExtension={hasExtension} />
                 <UploadBox initialUploadLimit={initialUploadLimit} />
             </div>
             <div
