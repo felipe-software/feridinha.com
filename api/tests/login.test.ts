@@ -101,6 +101,7 @@ describe("Login Routes", () => {
 
         test.each([
             ["POST", "/login/google/link"],
+            ["POST", "/login/accounts/link/native"],
             ["POST", "/login/accounts/link/complete"],
             ["POST", "/login/accounts/merge/complete"],
             ["PUT", "/login/accounts/primary"],
@@ -604,6 +605,44 @@ describe("Login Routes", () => {
                 expect(((await unlinkLast.json()) as { code: string }).code).toBe("last_login_provider");
             } finally {
                 restore();
+            }
+        });
+
+        test("devolve ao app o vínculo iniciado por ele", async () => {
+            const restore = mockProvider("discord", `discord-app-${crypto.randomUUID()}`);
+            const openLink = async (answer: string) => {
+                const start = await fetch(`${baseURL}/login/discord/link`, {
+                    method: "POST",
+                    headers: { Authorization: testUser.token, "Content-Type": "application/json" },
+                    body: JSON.stringify({ client: "app" }),
+                });
+                const { pathname, search } = new URL(
+                    ((await start.json()) as { data: { redirectUrl: string } }).data.redirectUrl,
+                );
+                const intermediate = await fetch(`${baseURL}${pathname}${search}`, { redirect: "manual" });
+                const state = new URL(intermediate.headers.get("location")!).searchParams.get("state")!;
+                const cookie = (intermediate.headers.get("set-cookie") ?? "").match(/fd_oauth_state=[^;]+/)?.[0] ?? "";
+                const callback = await fetch(
+                    `${baseURL}/login/discord/callback?${answer}&state=${encodeURIComponent(state)}`,
+                    { headers: { Cookie: cookie }, redirect: "manual" },
+                );
+                return callback.headers.get("location")!;
+            };
+            try {
+                expect(await openLink("error=access_denied")).toBe(
+                    "com.feridinha.login://done?error=oauth_access_denied",
+                );
+                const location = await openLink("code=valid");
+                expect(location).toStartWith("com.feridinha.login://done?ticket=");
+                const complete = await fetch(`${baseURL}/login/accounts/link/complete`, {
+                    method: "POST",
+                    headers: { Authorization: testUser.token, "Content-Type": "application/json" },
+                    body: JSON.stringify({ ticket: new URL(location).searchParams.get("ticket") }),
+                });
+                expect(((await complete.json()) as { data: { kind: string } }).data.kind).toBe("linked");
+            } finally {
+                restore();
+                await database.oAuthAccount.deleteMany({ where: { userId: testUser.id, provider: "DISCORD" } });
             }
         });
 

@@ -1,6 +1,6 @@
-import { Device } from "app-device"
 import { readJson } from "@/api/readJson"
 import { openBrowserLogin } from "@/auth/browserLogin"
+import { createVerifier } from "@/auth/createVerifier"
 import { openNativeLogin } from "@/auth/nativeLogin"
 import { saveToken } from "@/auth/session"
 import type { LoginAnswer, LoginProvider } from "@/auth/types"
@@ -31,7 +31,7 @@ const openSession = async (answer: LoginAnswer) => {
 }
 
 export const logIn = async (provider: LoginProvider) => {
-    const verifier = Device.randomUUID() + Device.randomUUID()
+    const verifier = createVerifier()
     const answer = await requestAnswer(provider, verifier)
     if (!answer) return false
 

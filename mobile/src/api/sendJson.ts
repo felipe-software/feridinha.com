@@ -1,11 +1,14 @@
 import { readJson } from "@/api/readJson"
+import { VisibleError } from "@/api/VisibleError"
 import { getToken } from "@/auth/session"
 import { API_URL } from "@/config"
 import { languageTag } from "@/i18n"
 
-type Answer<Data> = { success: true; data: Data } | { success: false }
+type Answer<Data> = { success: true; data: Data } | { success: false; error?: string }
 
-export const sendJson = async <Data>(method: "POST" | "PATCH", path: string, content: object): Promise<Data> => {
+type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
+
+export const sendJson = async <Data>(method: Method, path: string, content?: object): Promise<Data> => {
     const token = getToken()
     const response = await fetch(`${API_URL}/${path}`, {
         method,
@@ -14,9 +17,9 @@ export const sendJson = async <Data>(method: "POST" | "PATCH", path: string, con
             "Content-Type": "application/json",
             ...(token && { Authorization: `Bearer ${token}` }),
         },
-        body: JSON.stringify(content),
+        body: content && JSON.stringify(content),
     })
     const answer = await readJson<Answer<Data>>(response)
-    if (!answer.success) throw new Error(`The request to ${path} failed`)
+    if (!answer.success) throw new VisibleError(answer.error)
     return answer.data
 }
