@@ -4,7 +4,7 @@ import { POSTHOG_PROXY_PATH } from "@/config/posthog"
 import { COUNTRY_HEADER, getRequestLocale, isSupportedLocale, LOCALE_COOKIE } from "@/i18n/config"
 import { getSiteByHost } from "@/config/sites"
 import { SITE_ROUTING } from "@/i18n/routing"
-import { getLegacyExtensionRedirect, getSiteRedirect, hasEnglishParam } from "@/lib/siteRedirect"
+import { getLegacyExtensionRedirect, getPortugueseRedirect, getSiteRedirect } from "@/lib/siteRedirect"
 
 const handleI18nRouting = createMiddleware(SITE_ROUTING.feridinha)
 const handleTheLittleFRouting = createMiddleware(SITE_ROUTING.thelittlef)
@@ -17,9 +17,9 @@ const redirectWithoutCache = (url: URL) => {
     return response
 }
 
-const handleTheLittleF = (request: NextRequest) => {
-    const response = handleTheLittleFRouting(request)
-    if (hasEnglishParam(request)) response.cookies.set(LOCALE_COOKIE, "en", LOCALE_COOKIE_OPTIONS)
+const redirectInPortuguese = (url: URL) => {
+    const response = redirectWithoutCache(url)
+    response.cookies.set(LOCALE_COOKIE, "pt-BR", LOCALE_COOKIE_OPTIONS)
     return response
 }
 
@@ -38,7 +38,10 @@ export function proxy(request: NextRequest) {
     const site = getSiteByHost(request.headers.get("host") ?? request.nextUrl.host)
     const siteRedirect = getSiteRedirect(site, request)
     if (siteRedirect) return redirectWithoutCache(siteRedirect)
-    if (site.id === "thelittlef") return handleTheLittleF(request)
+    if (site.id === "thelittlef") return handleTheLittleFRouting(request)
+
+    const portugueseRedirect = getPortugueseRedirect(request)
+    if (portugueseRedirect) return redirectInPortuguese(portugueseRedirect)
 
     const localeCookie = request.cookies.get(LOCALE_COOKIE)?.value
     const pathnameLocale = request.nextUrl.pathname.split("/")[1]

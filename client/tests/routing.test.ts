@@ -484,8 +484,8 @@ describe("site chosen by country and language", () => {
             ["English in Brazil", { url: `${feridinha}/en/faq`, country: "BR", language: "en-US" }, null],
             ["English abroad", { url: `${feridinha}/faq?a=1`, country: "US", language: "en-US" }, null],
             ["English URL abroad", { url: `${feridinha}/en/faq`, country: "US" }, null],
-            ["Brazil on The Little F", { url: `${thelittlef}/faq`, country: "BR", language: "en-US" }, `${feridinha}/faq`],
-            ["Portuguese on The Little F", { url: `${thelittlef}/`, country: "PT", language: "pt-PT" }, `${feridinha}/`],
+            ["Brazil on The Little F", { url: `${thelittlef}/faq`, country: "BR", language: "en-US" }, `${feridinha}/faq?lang=pt-BR`],
+            ["Portuguese on The Little F", { url: `${thelittlef}/`, country: "PT", language: "pt-PT" }, `${feridinha}/?lang=pt-BR`],
             ["English abroad on The Little F", { url: `${thelittlef}/`, country: "US", language: "en-US" }, null],
         ]
         for (const [name, input, expected] of cases) expect(visit(input), name).toBe(expected)
@@ -508,10 +508,16 @@ describe("site chosen by country and language", () => {
         }
     })
 
-    test("choosing English keeps a Portuguese browser on The Little F", () => {
+    test("only the English link keeps a Portuguese browser on The Little F", () => {
         const portugal = { country: "PT", language: "pt-PT" }
         expect(visit({ url: `${thelittlef}/?lang=en`, ...portugal })).toBeNull()
-        expect(visit({ url: `${thelittlef}/faq`, cookie: english, ...portugal })).toBeNull()
+        expect(visit({ url: `${thelittlef}/faq`, cookie: english, ...portugal })).toBe(`${feridinha}/faq?lang=pt-BR`)
+    })
+
+    test("visitors sent to feridinha.com get Portuguese even with English saved", () => {
+        const response = proxy(new NextRequest(`${feridinha}/faq?lang=pt-BR&a=1`, { headers: { cookie: english } }))
+        expect(response.headers.get("location")).toBe(`${feridinha}/faq?a=1`)
+        expect(response.cookies.get(LOCALE_COOKIE)?.value).toBe("pt-BR")
     })
 
     test("never moves sessions, the app account page or unknown countries", () => {
@@ -524,13 +530,14 @@ describe("site chosen by country and language", () => {
         expect(visit({ url: `${thelittlef}/`, language: "pt-BR" })).toBeNull()
     })
 
-    test("the extension page follows the visitor's country unless they chose a site", () => {
+    test("the extension page follows the visitor's country unless they signed in or asked for English", () => {
         const url = `${thelittlef}/extension/installed`
         const brazil = { country: "BR", language: "en-US" }
-        expect(visit({ url, ...brazil })).toBe(`${feridinha}/extension/installed`)
+        expect(visit({ url, ...brazil })).toBe(`${feridinha}/extension/installed?lang=pt-BR`)
         expect(visit({ url, country: "US", language: "en-US" })).toBeNull()
         expect(visit({ url, cookie: "fd_session=x", ...brazil })).toBeNull()
-        expect(visit({ url, cookie: english, ...brazil })).toBeNull()
+        expect(visit({ url, cookie: english, ...brazil })).toBe(`${feridinha}/extension/installed?lang=pt-BR`)
+        expect(visit({ url, cookie: english, country: "US", language: "en-US" })).toBeNull()
         expect(visit({ url: `${url}?lang=en`, ...brazil })).toBeNull()
     })
 
