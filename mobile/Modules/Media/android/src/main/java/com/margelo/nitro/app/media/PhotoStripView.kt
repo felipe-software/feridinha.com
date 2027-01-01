@@ -29,7 +29,8 @@ internal class PhotoStripView(context: Context) : RecyclerView(context) {
   private val density = resources.displayMetrics.density
   private val itemWidth = (ITEM_WIDTH * density).roundToInt()
   private val itemHeight = (ITEM_HEIGHT * density).roundToInt()
-  private val step = itemWidth + (ITEM_GAP * density).roundToInt()
+  private val gap = (ITEM_GAP * density).roundToInt()
+  private val step = itemWidth + gap
   private val manager = LinearLayoutManager(context, HORIZONTAL, false)
 
   init {
@@ -39,7 +40,7 @@ internal class PhotoStripView(context: Context) : RecyclerView(context) {
     clipToPadding = false
     clipChildren = false
     setHasFixedSize(true)
-    LinearSnapHelper().attachToRecyclerView(this)
+    FreeSnapHelper().attachToRecyclerView(this)
     addOnScrollListener(object : OnScrollListener() {
       override fun onScrollStateChanged(view: RecyclerView, state: Int) {
         if (state == SCROLL_STATE_DRAGGING) deck?.startScrubbing()
@@ -77,7 +78,7 @@ internal class PhotoStripView(context: Context) : RecyclerView(context) {
   private fun getPosition(): Float? {
     val view = getChildAt(0) ?: return null
     val index = getChildAdapterPosition(view).takeIf { it != NO_POSITION } ?: return null
-    return index + (paddingLeft - view.left) / step.toFloat()
+    return index + (paddingLeft - view.left + gap / 2) / step.toFloat()
   }
 
   private fun emphasize() {
@@ -96,7 +97,7 @@ internal class PhotoStripView(context: Context) : RecyclerView(context) {
 
   override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) {
     super.onSizeChanged(width, height, oldWidth, oldHeight)
-    val side = (width - itemWidth) / 2
+    val side = (width - step) / 2
     val top = (height - itemHeight) / 2
     setPadding(side, top, side, top)
     deck?.let { showPosition(it.position) }
@@ -112,6 +113,11 @@ internal class PhotoStripView(context: Context) : RecyclerView(context) {
     emphasize()
   }
 
+  // LinearSnapHelper flings at a constant speed, so a fast flick never slows down. This keeps the normal fling.
+  private class FreeSnapHelper : LinearSnapHelper() {
+    override fun onFling(velocityX: Int, velocityY: Int) = false
+  }
+
   private inner class Thumbs(private val deck: HybridPhotoDeck) : Adapter<ThumbHolder>() {
     override fun getItemCount() = deck.shownFiles.size
 
@@ -120,7 +126,7 @@ internal class PhotoStripView(context: Context) : RecyclerView(context) {
       thumb.isCompact = true
       thumb.setBackgroundColor(MediaColors.SURFACE)
       thumb.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-      thumb.layoutParams = LayoutParams(itemWidth, itemHeight).apply { marginEnd = step - itemWidth }
+      thumb.layoutParams = LayoutParams(itemWidth, itemHeight).apply { setMargins(gap / 2, 0, gap - gap / 2, 0) }
       return ThumbHolder(thumb).also { holder ->
         thumb.setOnClickListener { deck.select(holder.bindingAdapterPosition) }
       }

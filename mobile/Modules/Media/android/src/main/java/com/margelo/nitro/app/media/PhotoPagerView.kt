@@ -8,12 +8,14 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.RectF
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.animation.PathInterpolator
+import androidx.core.view.ViewCompat
 import com.margelo.nitro.renderer.Frame
 import com.margelo.nitro.renderer.NitroViewGroup
 import com.margelo.nitro.renderer.ViewState
@@ -71,6 +73,10 @@ internal class PhotoPagerView(context: Context) : NitroViewGroup(context) {
     setWillNotDraw(false)
     pages.tag = pagesState
     addView(pages)
+    ViewCompat.addOnUnhandledKeyEventListener(this) { _, event ->
+      if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_VOLUME_UP) deck?.unmute()
+      false
+    }
   }
 
   override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) {

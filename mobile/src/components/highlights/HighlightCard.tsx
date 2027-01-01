@@ -1,10 +1,9 @@
 import { StyledText, Touchable } from "app-controls"
-import { Picture, Video } from "app-media"
 import { useSafeAreaInsets, View } from "nitro-ui-renderer"
+import HighlightMedia from "@/components/highlights/HighlightMedia"
 import LikeButton from "@/components/highlights/LikeButton"
 import type { Highlight } from "@/highlights/types"
 import { getMediaKind } from "@/history/mediaKind"
-import { getUploadUrl } from "@/history/uploadUrl"
 import { useWindowSize } from "@/hooks/useWindowSize"
 import { messages } from "@/i18n"
 import { colors, fade } from "@/theme/colors"
@@ -19,11 +18,11 @@ export const getHeroHeight = (width: number) => width / HERO_RATIO
 
 type Props = { highlight: Highlight; isHero?: boolean; onOpen: () => void }
 
-const HighlightCard = ({ highlight: { name, mimeType, credit }, isHero = false, onOpen }: Props) => {
+const HighlightCard = ({ highlight, isHero = false, onOpen }: Props) => {
+    const { name, mimeType, credit } = highlight
     const { top } = useSafeAreaInsets()
     const { width } = useWindowSize()
     const kind = getMediaKind(mimeType)
-    const Media = kind === "video" ? Video : Picture
     const sender = credit ? messages.sentBy(credit) : messages.sentByCommunity
     const side = isHero ? 0 : SIDE
     const height = isHero ? getHeroHeight(width) : width - side * 2
@@ -34,7 +33,7 @@ const HighlightCard = ({ highlight: { name, mimeType, credit }, isHero = false, 
                 layout={{ height, overflow: "hidden" }}
                 style={{ background: colors.surface, cornerRadius: isHero ? 0 : 18 }}
             >
-                <Media uri={getUploadUrl(name)} layout={FILL} />
+                <HighlightMedia highlight={highlight} />
                 <Touchable
                     role="button"
                     label={`${messages[kind]}, ${sender}`}

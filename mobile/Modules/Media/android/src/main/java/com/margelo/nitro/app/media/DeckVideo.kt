@@ -54,6 +54,10 @@ internal class DeckVideo(private val onPlayback: (Playback) -> Unit) : Player.Li
     report()
   }
 
+  fun unmute() {
+    if (file != null && isMuted) toggleMuted()
+  }
+
   fun seek(progress: Float) {
     val shown = player ?: return
     val duration = shown.duration.takeIf { it > 0 } ?: return
