@@ -11,6 +11,7 @@ type HistoryResponse =
               profileImage: string
               uploads: (Upload & Deletable)[]
               albums: (History["albums"][number] & Deletable)[]
+              renewedToken?: string
           }
       }
     | { success: false }
@@ -25,12 +26,12 @@ export const requestHistory = async (token: string) => {
     return response.text()
 }
 
-export const parseHistory = (response: string): History => {
+export const parseHistory = (response: string): { history: History; renewedToken?: string } => {
     const body: HistoryResponse = JSON.parse(response)
     if (!body.success) throw new Error("The history request failed")
 
-    const { name, profileImage, uploads, albums } = body.data
-    return {
+    const { name, profileImage, uploads, albums, renewedToken } = body.data
+    const history = {
         user: { name, profileImage },
         uploads: uploads.filter(isKept).map(({ name, mimeType, size, createdAt, albumId, origin, deleteCode }) => ({
             name,
@@ -43,4 +44,5 @@ export const parseHistory = (response: string): History => {
         })),
         albums: albums.filter(isKept).map(({ id, name }) => ({ id, name })),
     }
+    return { history, renewedToken }
 }
