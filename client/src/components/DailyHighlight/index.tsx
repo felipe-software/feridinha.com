@@ -12,9 +12,7 @@ import { useEffect, useState } from "react"
 const SLOGAN_DURATION = 800
 const DAYS = ["today", "yesterday"] as const
 
-type DailyHighlightProps = { days: Highlight[][]; hasExtension: boolean }
-
-const DailyHighlight = ({ days, hasExtension }: DailyHighlightProps) => {
+const DailyHighlight = ({ days }: { days: Highlight[][] }) => {
     const t = useTranslations("DailyHighlight")
     const tLanding = useTranslations("Landing")
     const [isReady, setIsReady] = useState(false)
@@ -63,7 +61,7 @@ const DailyHighlight = ({ days, hasExtension }: DailyHighlightProps) => {
                     </AnimatePresence>
                     {isOpen && <BadgesLink />}
                 </Frame>
-                {!hasExtension && <ExtensionBanner />}
+                <ExtensionBanner />
             </Stage>
         </HighlightShowcase>
     )
