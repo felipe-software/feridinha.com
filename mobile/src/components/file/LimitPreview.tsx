@@ -59,8 +59,7 @@ const LimitPreview = ({ width, height, footerHeight, isShown }: Props) => {
                 <StyledText
                     role="hidden"
                     text={`${limit}MB`}
-                    family="system"
-                    weight={900}
+                    weight={800}
                     fontSize={width * 0.26}
                     lineHeight={LIMIT_NUMBER_HEIGHT}
                     tracking={-4}

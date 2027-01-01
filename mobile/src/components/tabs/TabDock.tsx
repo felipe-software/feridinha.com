@@ -72,7 +72,7 @@ const TabDock = ({ tab, sendLabel, onChangeTab, onSend }: Props) => {
                                 alignItems: "center",
                                 justifyContent: "center",
                             }}
-                            style={{ background: colors.surface, cornerRadius: TRACK_HEIGHT / 2 }}
+                            style={{ background: colors.purple, cornerRadius: TRACK_HEIGHT / 2 }}
                         >
                             <Icon image={addIcon} size={38} />
                         </Touchable>

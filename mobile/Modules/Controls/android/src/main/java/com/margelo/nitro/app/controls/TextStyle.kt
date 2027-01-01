@@ -2,7 +2,6 @@ package com.margelo.nitro.app.controls
 
 internal data class TextStyle(
   val text: String = "",
-  val family: TextFamily = TextFamily.INTER,
   val weight: Int = 600,
   val fontSize: Float = 16f,
   val lineHeight: Float? = null,

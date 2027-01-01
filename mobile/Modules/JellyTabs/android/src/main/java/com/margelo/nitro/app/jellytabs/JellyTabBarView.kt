@@ -224,7 +224,7 @@ internal class JellyTabBarView(context: Context) :
 
   private fun addFace(row: JellyLayerView, tab: JellyTabItem, isActive: Boolean, color: Int): JellyTabFaceView {
     val pressedRasterScale = if (isActive) ACTIVE_PRESSED_RASTER_SCALE else INACTIVE_PRESSED_RASTER_SCALE
-    val face = JellyTabFaceView(context, isActive, pressedRasterScale)
+    val face = JellyTabFaceView(context, pressedRasterScale)
     face.setContent(tab.label, if (isActive) tab.activePath else tab.inactivePath)
     face.setContentColor(color)
     row.addView(face)

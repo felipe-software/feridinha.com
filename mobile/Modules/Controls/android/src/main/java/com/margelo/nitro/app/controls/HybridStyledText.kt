@@ -25,10 +25,6 @@ class HybridStyledText private constructor(private val view: StyledTextView, ove
     get() = style.text
     set(value) { style = style.copy(text = value) }
 
-  override var family: TextFamily
-    get() = style.family
-    set(value) { style = style.copy(family = value) }
-
   override var weight: Double
     get() = style.weight.toDouble()
     set(value) { style = style.copy(weight = value.toInt()) }
@@ -115,9 +111,9 @@ class HybridStyledText private constructor(private val view: StyledTextView, ove
       return HybridStyledText(view, ViewState(view, view.measure))
     }
 
-    override fun measureEms(text: String, family: TextFamily, weight: Double): Double {
+    override fun measureEms(text: String, weight: Double): Double {
       val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG)
-      paint.typeface = TextFonts.find(family, weight.toInt())
+      paint.typeface = TextFonts.find(weight.toInt())
       paint.textSize = MEASURE_SIZE
       return (paint.measureText(text) / MEASURE_SIZE).toDouble()
     }

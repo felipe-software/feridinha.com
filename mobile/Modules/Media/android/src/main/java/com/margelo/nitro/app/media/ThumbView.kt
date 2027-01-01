@@ -15,7 +15,6 @@ import android.graphics.drawable.RippleDrawable
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
-import com.margelo.nitro.app.controls.TextFamily
 import com.margelo.nitro.app.controls.TextFonts
 
 private const val FILE_GLYPH = 28f
@@ -66,7 +65,7 @@ internal class ThumbView(context: Context) : View(context) {
   private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
     color = MediaColors.FOREGROUND
     textSize = TEXT_SIZE * density
-    typeface = TextFonts.find(TextFamily.INTER, 700)
+    typeface = TextFonts.find(700)
   }
   private val shadePaint = Paint()
   private val selectedPaint = Paint().apply {
