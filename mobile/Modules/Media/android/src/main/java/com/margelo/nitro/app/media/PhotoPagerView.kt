@@ -52,6 +52,7 @@ internal class PhotoPagerView(context: Context) : NitroViewGroup(context) {
   private val density = resources.displayMetrics.density
   private val slop = ViewConfiguration.get(context).scaledTouchSlop
   private val pagesState = ViewState(pages)
+  private val covered = mutableListOf<View>()
   private var stage = StagePose.open.copy(opacity = 0f, backdrop = 0f, openness = 0f)
   private var flight: ValueAnimator? = null
   private var hasOpened = false
@@ -205,9 +206,17 @@ internal class PhotoPagerView(context: Context) : NitroViewGroup(context) {
   }
 
   private fun coverSiblings(isCovered: Boolean) {
+    if (!isCovered) {
+      covered.forEach { it.visibility = VISIBLE }
+      covered.clear()
+      return
+    }
     val group = parent as? ViewGroup ?: return
     for (index in 0 until group.indexOfChild(this)) {
-      group.getChildAt(index).visibility = if (isCovered) INVISIBLE else VISIBLE
+      val sibling = group.getChildAt(index)
+      if (sibling.visibility != VISIBLE) continue
+      sibling.visibility = INVISIBLE
+      covered += sibling
     }
   }
 

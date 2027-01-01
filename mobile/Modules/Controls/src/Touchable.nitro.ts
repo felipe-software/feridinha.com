@@ -13,6 +13,7 @@ export declare class Touchable extends View {
     blocksTouches: boolean
     isDisabled: boolean
     isSelected: boolean
+    isInvisible: boolean
     label?: string
     role?: TouchableRole
 

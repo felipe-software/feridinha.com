@@ -8,13 +8,15 @@ import { colors, fade } from "@/theme/colors"
 
 const FADE_HEIGHT = 56
 const CONTENT_GAP = 16
-const TRACK_HEIGHT = 64
-const TRACK_WIDTH = 188
-const EDGE_SPACE = 20
-const MAX_WIDTH = 430
-const SHADOW = Application.supportsShadows ? [{ offsetX: 0, offsetY: 4, blurRadius: 16, color: colors.shadow }] : undefined
+export const TRACK_HEIGHT = 64
+const TRACK_WIDTH = TAB_NAMES.length > 2 ? 244 : 188
+export const EDGE_SPACE = 20
+export const MAX_WIDTH = 430
+export const DOCK_SHADOW = Application.supportsShadows
+    ? [{ offsetX: 0, offsetY: 4, blurRadius: 16, color: colors.shadow }]
+    : undefined
 
-const getEdgeSpace = (bottomInset: number) => Math.max(bottomInset, EDGE_SPACE) + 8
+export const getEdgeSpace = (bottomInset: number) => Math.max(bottomInset, EDGE_SPACE) + 8
 
 export const getDockSpace = (bottomInset: number) => CONTENT_GAP + TRACK_HEIGHT + getEdgeSpace(bottomInset)
 
@@ -45,7 +47,7 @@ const TabDock = ({ tab, sendLabel, onChangeTab, onSend }: Props) => {
                         paddingHorizontal: EDGE_SPACE,
                     }}
                 >
-                    <View style={{ cornerRadius: TRACK_HEIGHT / 2, boxShadow: SHADOW }}>
+                    <View style={{ cornerRadius: TRACK_HEIGHT / 2, boxShadow: DOCK_SHADOW }}>
                         <JellyTabBar
                             tabs={TAB_ITEMS}
                             selectedIndex={TAB_NAMES.indexOf(tab)}
@@ -58,7 +60,7 @@ const TabDock = ({ tab, sendLabel, onChangeTab, onSend }: Props) => {
                             layout={{ width: TRACK_WIDTH, height: TRACK_HEIGHT }}
                         />
                     </View>
-                    <View style={{ cornerRadius: TRACK_HEIGHT / 2, boxShadow: SHADOW }}>
+                    <View style={{ cornerRadius: TRACK_HEIGHT / 2, boxShadow: DOCK_SHADOW }}>
                         <Touchable
                             role="button"
                             label={sendLabel}

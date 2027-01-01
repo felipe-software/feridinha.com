@@ -1,5 +1,6 @@
 package com.margelo.nitro.app.controls
 
+import android.view.View
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.ErrorSource
 import com.margelo.nitro.core.callOnUI
@@ -34,6 +35,10 @@ class HybridTouchable private constructor(private val view: TouchView, override 
   override var isSelected: Boolean
     get() = view.isSelected
     set(value) { view.isSelected = value }
+
+  override var isInvisible: Boolean
+    get() = view.visibility != View.VISIBLE
+    set(value) { view.visibility = if (value) View.INVISIBLE else View.VISIBLE }
 
   override fun scrollIntoView(margin: Double) = view.scrollIntoView((margin * nativeState.density).roundToInt())
 

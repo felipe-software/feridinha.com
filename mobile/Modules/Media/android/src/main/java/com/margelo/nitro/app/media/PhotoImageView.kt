@@ -43,7 +43,7 @@ private val FRAMING = PathInterpolator(0f, 0f, 0.58f, 1f)
 
 @SuppressLint("ViewConstructor")
 internal class PhotoImageView(context: Context, private val page: PhotoPageView) : View(context) {
-  private val loader = ThumbLoader(::showPreview, { _ -> showPreview(null, true) })
+  private val loader = ThumbLoader(::showPreview, { _ -> showPreview(null) })
   private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
   private val slop = ViewConfiguration.get(context).scaledTouchSlop
   private val scroller = OverScroller(context)
@@ -156,7 +156,7 @@ internal class PhotoImageView(context: Context, private val page: PhotoPageView)
     request.into(next)
   }
 
-  private fun showPreview(bitmap: Bitmap?, isInstant: Boolean) {
+  private fun showPreview(bitmap: Bitmap?) {
     preview = bitmap
     updateRatio()
     invalidate()
