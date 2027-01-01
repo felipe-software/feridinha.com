@@ -1,3 +1,5 @@
+import type { LinkedAccount } from "@/auth/types"
+
 export type Network = "INSTAGRAM" | "TIKTOK" | "TWITTER" | "REDDIT"
 
 export type Upload = {
@@ -26,4 +28,5 @@ export type History = {
     uploads: Upload[]
     albums: { id: string; name: string }[]
     achievements?: Achievement[]
+    linkedAccounts?: LinkedAccount[]
 }

@@ -13,14 +13,16 @@ const oauthStateSchema = z.object({
     intent: z.enum(["login", "link"]),
     expectedUserId: z.string().optional(),
     appChallenge: appChallengeSchema.optional(),
+    isAppLink: z.boolean().optional(),
 });
 
 const linkInitSchema = z.object({
     provider: z.nativeEnum(OAuthProvider),
     expectedUserId: z.string().min(1),
+    isAppLink: z.boolean().optional(),
 });
 
-const linkCompletionSchema = linkInitSchema.extend({
+const linkCompletionSchema = linkInitSchema.omit({ isAppLink: true }).extend({
     providerAccountId: z.string().min(1),
     providerDisplayName: z.string().trim().min(1).max(256),
     providerProfileImage: z.string().trim().min(1).max(2048),

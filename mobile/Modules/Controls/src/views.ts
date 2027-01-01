@@ -5,7 +5,6 @@ import { Shapes as ShapesView } from "./Shapes.nitro"
 import type { ShapeFill } from "./ShapeFill"
 import { StyledText as StyledTextView } from "./StyledText.nitro"
 import type { TextEllipsis } from "./TextEllipsis"
-import type { TextFamily } from "./TextFamily"
 import type { TextRole } from "./TextRole"
 import { Touchable as TouchableView } from "./Touchable.nitro"
 import type { TouchableRole } from "./TouchableRole"
@@ -26,7 +25,6 @@ export type TouchableProps = SharedViewProps & {
 export type StyledTextProps = LeafProps & {
     text: string
     color?: ColorValue
-    family?: TextFamily
     weight?: number
     fontSize: number
     lineHeight?: number
@@ -92,9 +90,6 @@ export const StyledText = registerView("StyledText", () => new StyledTextView(),
     },
     color: (view, color) => {
         view.color = processColor(color ?? 0xf8f8f8ff)
-    },
-    family: (view, family) => {
-        view.family = family ?? "inter"
     },
     weight: (view, weight) => {
         view.weight = weight ?? 600

@@ -19,6 +19,7 @@ import android.util.TypedValue
 import android.view.View
 import android.widget.Button
 import androidx.core.graphics.PathParser
+import com.margelo.nitro.app.controls.TextFonts
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -32,8 +33,8 @@ private const val ROUNDING_TOLERANCE = 0.0001f
 private const val ICON_SIZE_DP = 32f
 private const val ICON_LABEL_GAP_DP = 1f
 private const val LABEL_SIZE_SP = 11f
-private const val ACTIVE_LABEL_WEIGHT = 600
-private const val INACTIVE_LABEL_WEIGHT = 500
+private const val LABEL_MAX_SCALE = 1.2f
+private const val LABEL_WEIGHT = 600
 
 private fun parseIconPath(pathData: String) =
   PathParser.createPathFromPathData(pathData).apply { fillType = Path.FillType.EVEN_ODD }
@@ -59,7 +60,6 @@ private fun textBoxSpan(start: Float, length: Float): Int {
 
 internal class JellyTabFaceView(
   context: Context,
-  isActive: Boolean,
   private val pressedRasterScale: Float,
 ) : View(context) {
   private val density = resources.displayMetrics.density
@@ -67,8 +67,13 @@ internal class JellyTabFaceView(
   private val labelPaint = TextPaint(TextPaint.ANTI_ALIAS_FLAG)
   private val iconBakePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
   private val labelStyle = LabelStyleSpan(
-    size = ceil(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, LABEL_SIZE_SP, resources.displayMetrics)),
-    face = labelTypeface(if (isActive) ACTIVE_LABEL_WEIGHT else INACTIVE_LABEL_WEIGHT),
+    size = ceil(
+      min(
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, LABEL_SIZE_SP, resources.displayMetrics),
+        LABEL_SIZE_SP * LABEL_MAX_SCALE * density,
+      ),
+    ),
+    face = TextFonts.find(LABEL_WEIGHT),
   )
   private val pressedBounds = RectF()
   private var iconPath = ""
@@ -210,10 +215,6 @@ internal class JellyTabFaceView(
     return builder.build()
   }
 }
-
-private fun labelTypeface(weight: Int): Typeface =
-  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) Typeface.create(Typeface.DEFAULT, weight, false)
-  else Typeface.DEFAULT
 
 private class LabelStyleSpan(private val size: Float, private val face: Typeface) : MetricAffectingSpan() {
   override fun updateDrawState(paint: TextPaint) = apply(paint)

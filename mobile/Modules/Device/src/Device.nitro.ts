@@ -23,6 +23,7 @@ export declare class Device extends HybridObject {
     static shareText(text: string): void
     static readClipboard(): string
     static copyText(text: string): void
+    static copySecret(text: string): void
 
     static randomUUID(): string
     static sha256(text: string, encoding: DigestEncoding): string

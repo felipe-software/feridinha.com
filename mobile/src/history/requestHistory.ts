@@ -1,3 +1,4 @@
+import type { LinkedAccount } from "@/auth/types"
 import { API_URL } from "@/config"
 import type { History, Upload } from "@/history/types"
 
@@ -22,6 +23,7 @@ type HistoryResponse =
               uploads: (Upload & Deletable)[]
               albums: (History["albums"][number] & Deletable)[]
               achievements: AchievementResponse[]
+              authProviders: LinkedAccount[]
               renewedToken?: string
           }
       }
@@ -49,7 +51,7 @@ export const parseHistory = (response: string) => {
     const body: HistoryResponse = JSON.parse(response)
     if (!body.success) throw new Error("The history request failed")
 
-    const { name, profileImage, createdAt, uploads, albums, achievements, renewedToken } = body.data
+    const { name, profileImage, createdAt, uploads, albums, achievements, authProviders, renewedToken } = body.data
     const history: History = {
         user: { name, profileImage, createdAt },
         uploads: uploads.filter(isKept).map((upload) => ({
@@ -64,6 +66,7 @@ export const parseHistory = (response: string) => {
         })),
         albums: albums.filter(isKept).map(({ id, name }) => ({ id, name })),
         achievements: achievements.map(toAchievement),
+        linkedAccounts: authProviders,
     }
     return { history, renewedToken }
 }

@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.PersistableBundle
 import android.provider.Settings
 import android.util.Base64
 import android.widget.Toast
@@ -14,6 +15,8 @@ import com.margelo.nitro.renderer.AndroidHost
 import java.security.MessageDigest
 import java.util.Locale
 import java.util.UUID
+
+private const val IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
 
 class HybridDevice : HybridDeviceSpec() {
   companion object : HybridDeviceSpec.Companion {
@@ -59,6 +62,12 @@ class HybridDevice : HybridDeviceSpec() {
       clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(activity)?.toString().orEmpty()
 
     override fun copyText(text: String) = clipboard.setPrimaryClip(ClipData.newPlainText(null, text))
+
+    override fun copySecret(text: String) {
+      val clip = ClipData.newPlainText(null, text)
+      clip.description.extras = PersistableBundle().apply { putBoolean(IS_SENSITIVE, true) }
+      clipboard.setPrimaryClip(clip)
+    }
 
     override fun randomUUID(): String = UUID.randomUUID().toString()
 
