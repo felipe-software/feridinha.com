@@ -1,7 +1,7 @@
 import { StyledText } from "app-controls"
 import { TextInput, View } from "nitro-ui-renderer"
 import type { TextInput as TextInputView } from "nitro-ui-renderer/hybrids"
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import ContentSheet from "@/components/sheet/ContentSheet"
 import SheetTitle from "@/components/sheet/SheetTitle"
 import ActionButton from "@/components/ui/ActionButton"
@@ -24,20 +24,11 @@ const TextSheet = ({ title, placeholder, defaultValue, maxLength, multiline, onS
     const [isPending, setIsPending] = useState(false)
     const [hasError, setHasError] = useState(false)
 
-    useEffect(() => {
-        const field = input.current
-        field?.focus()
-        return () => {
-            field?.blur()
-        }
-    }, [])
-
     const save = async (close: () => void) => {
         setHasError(false)
         setIsPending(true)
         try {
             await onSave(input.current?.text.trim() ?? "")
-            input.current?.blur()
             close()
         } catch {
             setHasError(true)

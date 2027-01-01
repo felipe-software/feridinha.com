@@ -1,5 +1,6 @@
 export { Loader, Reveal, Shapes, StyledText, Touchable } from "./views"
 export { Motion } from "./Motion.nitro"
+export { SheetKeyboard } from "./SheetKeyboard.nitro"
 export { StyledText as StyledTextView } from "./StyledText.nitro"
 export { Touchable as TouchableView } from "./Touchable.nitro"
 export { Shapes as ShapesView } from "./Shapes.nitro"
