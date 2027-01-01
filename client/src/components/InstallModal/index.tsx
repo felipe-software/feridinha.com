@@ -5,6 +5,7 @@ import { EXTENSION_COOKIE } from "@/config/cookies"
 import useExtensionConnection from "@/hooks/useExtensionConnection"
 import useInstallPath from "@/hooks/useInstallPath"
 import { useModalStore } from "@/hooks/useModalStore"
+import useSite from "@/hooks/useSite"
 import { canInstallHere, getStores } from "@/lib/extensionStore"
 import Cookies from "js-cookie"
 import { useTranslations } from "next-intl"
@@ -13,6 +14,8 @@ import { useEventListener } from "usehooks-ts"
 
 const InstallModal = () => {
     const t = useTranslations()
+    const { locales } = useSite()
+    const [siteLocale] = locales
     const setModalPage = useModalStore((state) => state.setPage)
     const close = () => setModalPage(null)
     const { status } = useExtensionConnection()
@@ -42,7 +45,7 @@ const InstallModal = () => {
                         {!canInstallHere() && <p>{t("ExtensionDemo.devices")}</p>}
                     </div>
                     <div className="stores">
-                        {getStores().map(({ platform, url, logo, isCurrent }) => (
+                        {getStores(siteLocale).map(({ platform, url, logo, isCurrent }) => (
                             <StoreLink $isCurrent={isCurrent} href={url} target="_blank" rel="noreferrer" key={platform}>
                                 <img src={logo} alt="" />
                                 {t(`ExtensionDemo.stores.${platform}`)}

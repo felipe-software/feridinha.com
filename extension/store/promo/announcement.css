@@ -1,0 +1,133 @@
+.text {
+    top: 66px;
+    bottom: 66px;
+    justify-content: space-between;
+    height: auto;
+}
+
+.brand {
+    font-size: 36px;
+    line-height: 1;
+}
+
+h1 {
+    margin: 0 0 30px;
+    font-size: 92px;
+}
+
+.stores {
+    gap: 14px;
+}
+
+.stores li {
+    gap: 14px;
+    height: 68px;
+    padding: 0 26px 0 20px;
+    border-radius: 18px;
+    background: var(--foreground);
+    color: #111218;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.stores img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+
+@media (aspect-ratio: 16 / 9) {
+    body {
+        width: 1600px;
+        height: 900px;
+    }
+
+    .text {
+        top: 68px;
+        bottom: 68px;
+        left: 68px;
+        zoom: 1.2;
+    }
+
+    h1 {
+        margin-bottom: 40px;
+        font-size: 115px;
+    }
+
+    .art {
+        top: 70px;
+        left: 712px;
+        zoom: 1.3;
+    }
+
+    .photo {
+        height: 400px;
+    }
+
+    .lens {
+        top: 270px;
+    }
+}
+
+@media (aspect-ratio: 4 / 5), (aspect-ratio: 9 / 16) {
+    body {
+        width: 1080px;
+        height: 1350px;
+    }
+
+    .text {
+        top: 432px;
+        bottom: 48px;
+        left: 54px;
+        zoom: 1.48;
+    }
+
+    h1 {
+        margin-bottom: 28px;
+        font-size: 94px;
+    }
+
+    .art {
+        top: 34px;
+        left: 58px;
+        zoom: 1.36;
+    }
+
+    .post {
+        width: 620px;
+        rotate: 3deg;
+    }
+
+    .photo {
+        height: 226px;
+        object-position: 50% 32%;
+    }
+
+    .lens {
+        top: 98px;
+        left: 390px;
+    }
+}
+
+@media (aspect-ratio: 9 / 16) {
+    body {
+        height: 1920px;
+    }
+
+    .text {
+        top: 612px;
+        bottom: 215px;
+    }
+
+    .art {
+        top: 170px;
+    }
+
+    .photo {
+        height: 300px;
+    }
+
+    .lens {
+        top: 170px;
+    }
+}
