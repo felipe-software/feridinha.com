@@ -5,7 +5,6 @@ import {
     COUNTRY_HEADER,
     getBrowserLocale,
     isSupportedLocale,
-    LOCALE_COOKIE,
 } from "@/i18n/config"
 import { DELETE_ACCOUNT_PATH, EXTENSION_PATH } from "@/lib/links"
 
@@ -24,7 +23,6 @@ const getPathWithoutLocale = ({ nextUrl }: NextRequest) => {
 
 const getVisitor = (request: NextRequest) => ({
     country: request.headers.get(COUNTRY_HEADER)?.trim().toUpperCase(),
-    localeCookie: request.cookies.get(LOCALE_COOKIE)?.value,
     acceptLanguage: request.headers.get("accept-language"),
 })
 
@@ -39,17 +37,26 @@ const buildFeridinhaUrl = (request: NextRequest) => {
     const url = new URL(SITES.feridinha.url)
     url.pathname = getPathWithoutLocale(request)
     url.search = request.nextUrl.search
+    url.searchParams.set(LANGUAGE_PARAM, "pt-BR")
     return url
 }
 
-export const hasEnglishParam = ({ nextUrl }: NextRequest) => nextUrl.searchParams.get(LANGUAGE_PARAM) === "en"
+const hasEnglishParam = ({ nextUrl }: NextRequest) => nextUrl.searchParams.get(LANGUAGE_PARAM) === "en"
 
 const getFeridinhaUrl = (request: NextRequest) => {
-    const { country, localeCookie, acceptLanguage } = getVisitor(request)
-    const hasChosenEnglish = localeCookie === "en" || hasEnglishParam(request)
-    if (hasChosenEnglish) return
+    const { country, acceptLanguage } = getVisitor(request)
+    if (hasEnglishParam(request)) return
 
     if (country === "BR" || isPortugueseBrowser(acceptLanguage)) return buildFeridinhaUrl(request)
+}
+
+export const getPortugueseRedirect = (request: NextRequest) => {
+    if (request.nextUrl.searchParams.get(LANGUAGE_PARAM) !== "pt-BR") return
+
+    const url = request.nextUrl.clone()
+    url.pathname = getPathWithoutLocale(request)
+    url.searchParams.delete(LANGUAGE_PARAM)
+    return url
 }
 
 export const getLegacyExtensionRedirect = (request: NextRequest) => {
