@@ -11,4 +11,5 @@ export const EASE = {
     calm: [0.54, 0, 0.46, 1],
 }
 
+export const PAGE_FADE = 150
 export const SPRING = { stiffness: 210, damping: 24 }

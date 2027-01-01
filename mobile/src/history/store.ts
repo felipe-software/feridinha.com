@@ -108,6 +108,11 @@ export const refreshHistory = () => {
     return refresh
 }
 
+export const reloadHistory = async () => {
+    await running?.refresh
+    return refreshHistory()
+}
+
 export const addUpload = ({ name, mimeType, size, origin }: Pick<Upload, "name" | "mimeType" | "size" | "origin">) => {
     syncHistory()
     const upload: Upload = { name, mimeType, size, createdAt: new Date().toISOString(), albumId: null, origin }

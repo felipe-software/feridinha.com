@@ -2,6 +2,7 @@ import { StyledText } from "app-controls"
 import { TextInput, View } from "nitro-ui-renderer"
 import type { TextInput as TextInputView } from "nitro-ui-renderer/hybrids"
 import { useRef, useState } from "react"
+import { getErrorText } from "@/api/VisibleError"
 import ContentSheet from "@/components/sheet/ContentSheet"
 import SheetTitle from "@/components/sheet/SheetTitle"
 import ActionButton from "@/components/ui/ActionButton"
@@ -15,23 +16,33 @@ type Props = {
     defaultValue: string
     maxLength: number
     multiline?: boolean
+    saveLabel?: string
     onSave: (text: string) => Promise<void>
     onClosed: () => void
 }
 
-const TextSheet = ({ title, placeholder, defaultValue, maxLength, multiline, onSave, onClosed }: Props) => {
+const TextSheet = ({
+    title,
+    placeholder,
+    defaultValue,
+    maxLength,
+    multiline,
+    saveLabel = messages.save,
+    onSave,
+    onClosed,
+}: Props) => {
     const input = useRef<TextInputView>(null)
     const [isPending, setIsPending] = useState(false)
-    const [hasError, setHasError] = useState(false)
+    const [errorText, setErrorText] = useState<string>()
 
     const save = async (close: () => void) => {
-        setHasError(false)
+        setErrorText(undefined)
         setIsPending(true)
         try {
             await onSave(input.current?.text.trim() ?? "")
             close()
-        } catch {
-            setHasError(true)
+        } catch (error) {
+            setErrorText(getErrorText(error))
         } finally {
             setIsPending(false)
         }
@@ -55,11 +66,11 @@ const TextSheet = ({ title, placeholder, defaultValue, maxLength, multiline, onS
                             style={{ background: colors.surface }}
                         />
                     </View>
-                    {hasError && <StyledText isLive text={messages.actionError} fontSize={15} maxScale={1.3} />}
+                    {errorText && <StyledText isLive text={errorText} fontSize={15} lineHeight={22} maxScale={1.3} />}
                     <ActionButton
                         isPrimary
                         icon={checkIcon}
-                        label={messages.save}
+                        label={saveLabel}
                         isPending={isPending}
                         onPress={() => save(close)}
                     />

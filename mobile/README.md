@@ -3,7 +3,8 @@
 Android app that saves posts from X, Instagram, TikTok and Reddit to Feridinha and to the gallery. The sheet then offers three actions: copy the file, copy the link or share.
 The app itself shows the history of the account: albums, photos and videos, with upload, details, delete and filters by media type and by the network each post came from. Holding a file starts a selection, to delete several files or to create an album from them. An album can be renamed and shared as a link, and its files can have a description.
 The highlights tab shows the community picks of today and yesterday, with likes, and is hidden in The Little F. The picks come from the PostHog flag `daily-highlight`, the same one the site reads. The star in the viewer suggests one of your own photos or videos.
-The tab bar has the gallery, the highlights and the account, which holds the achievements, the tutorial, sign out and account deletion.
+The tab bar has the gallery, the highlights and the account, which holds the achievements, the linked accounts, the API keys, the tutorial, sign out and account deletion.
+Linked accounts connects and disconnects Twitch, Google and Discord, picks which one gives the name and picture, and merges two accounts when the new login already has one. API keys creates, copies and deletes keys, and has the values to set up DankChat.
 Uploads are anonymous up to 15MB. Past that, the sheet offers a login, which raises the limit to 100MB. The onboarding ends on the same login, and it can be skipped.
 Store reviewers hold the logo on the login screen to type an access code, which opens a demo account. The API only takes it when `APP_ACCESS_CODE` is set.
 Three ways in: the system Share menu (a post link or any file), the "Save link" Quick Settings tile (reads the copied link) and the "Send" button in the app.
