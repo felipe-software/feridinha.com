@@ -1,4 +1,4 @@
-import { clearToken, getToken, hasToken } from "@/auth/session"
+import { clearToken, getToken, hasToken, saveToken } from "@/auth/session"
 import { parseHistory, requestHistory, SessionOverError } from "@/history/requestHistory"
 import { deleteSavedHistory, getSavedVersion, readSavedHistory, saveHistory } from "@/history/savedHistory"
 import type { History, Upload } from "@/history/types"
@@ -75,11 +75,12 @@ export const syncHistory = () => {
 
 const showResponse = (response: string) => {
     if (response === shownResponse) return
-    const history = parseHistory(response)
+    const { history, renewedToken } = parseHistory(response)
     history.uploads.forEach(({ name }) => unlistedUploads.delete(name))
     const listedUploads = history.uploads.filter(({ name }) => !removedNames.has(name))
     showHistory({ ...history, uploads: sortNewestFirst([...unlistedUploads.values(), ...listedUploads]) })
     shownResponse = unlistedUploads.size ? undefined : response
+    if (renewedToken) saveToken(renewedToken)
 }
 
 const loadHistory = async (token: string) => {

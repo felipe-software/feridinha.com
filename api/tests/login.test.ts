@@ -128,6 +128,30 @@ describe("Login Routes", () => {
             expect(Array.isArray(json.data.achievements)).toBe(true);
         });
 
+        test("renova apenas tokens com mais de um dia", async () => {
+            const requestRenewal = async (headers: Record<string, string>) => {
+                const res = await fetch(`${baseURL}/login/validate`, { headers });
+                expect(res.status).toBe(200);
+                return ((await res.json()) as { data: { renewedToken?: string } }).data.renewedToken;
+            };
+            const { sessionId, iat } = jwt.decode(testUser.token) as { sessionId: string; iat: number };
+            const twoDaysAgo = iat - 2 * 24 * 60 * 60;
+            const oldToken = jwt.sign({ sessionId, iat: twoDaysAgo }, env.JWT_SECRET, { expiresIn: "30d" });
+
+            expect(await requestRenewal({ Authorization: testUser.token })).toBeUndefined();
+
+            const renewedToken = await requestRenewal({ Authorization: `Bearer ${oldToken}` });
+            const renewed = jwt.decode(renewedToken!) as { sessionId: string; iat: number };
+            expect(renewed.sessionId).toBe(sessionId);
+            expect(renewed.iat).toBeGreaterThanOrEqual(iat);
+            expect(await requestRenewal({ Authorization: renewedToken! })).toBeUndefined();
+
+            const { secret } = await database.apiKey.create({
+                data: { name: "renewal", secret: crypto.randomUUID(), userId: testUser.id },
+            });
+            expect(await requestRenewal({ token: secret })).toBeUndefined();
+        });
+
         test("retorna provedores sem expor campos internos", async () => {
             const res = await fetch(`${baseURL}/login/validate`, {
                 headers: { Authorization: testUser.token },

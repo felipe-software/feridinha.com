@@ -48,7 +48,7 @@ const authMiddleware =
 
         try {
             const user = await session.verify(rawToken);
-            req.session = { user };
+            req.session = { user, token: rawToken };
             return next();
         } catch (error) {
             const errorName = error instanceof Error ? error.name : "";
