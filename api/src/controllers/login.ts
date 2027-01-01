@@ -689,6 +689,7 @@ const getSession: RequestHandler = async (req, res) => {
 
 const validateLogin: RequestHandler = async (req, res) => {
     const user = req.session.user!;
+    const { token } = req.session;
     await achievements.handleUpdate(user, { context: "login" });
     const [allAchievements, albums, uploads] = await Promise.all([
         database.achievement.findMany({}),
@@ -725,6 +726,7 @@ const validateLogin: RequestHandler = async (req, res) => {
             profileImage: account.profileImage ?? user.profileImage,
             isPrimary: account.provider === user.primaryOAuthProvider,
         })),
+        renewedToken: token && (await session.renewJwt(token)),
     });
 };
 

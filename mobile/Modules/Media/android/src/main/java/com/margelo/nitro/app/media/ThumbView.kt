@@ -8,17 +8,16 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Shader
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.RippleDrawable
-import android.os.SystemClock
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import com.margelo.nitro.app.controls.TextFamily
 import com.margelo.nitro.app.controls.TextFonts
 
-private const val FADE = 150f
 private const val FILE_GLYPH = 28f
 private const val COMPACT_FILE_GLYPH = 18f
 private const val FILE_GAP = 4f
@@ -30,6 +29,10 @@ private const val PILL_GLYPH_GAP = 4f
 private const val PILL_SIDE = 6f
 private const val PILL_BOTTOM = 4f
 private const val PILL_SHADE = 0xB3
+private const val SELECTED_SHADE = 0x99
+private const val CHECK_RADIUS = 12f
+private const val CHECK_INSET = 18f
+private const val CHECK_STROKE = 2f
 
 internal class ThumbView(context: Context) : View(context) {
   var group: String? = null
@@ -66,10 +69,21 @@ internal class ThumbView(context: Context) : View(context) {
     typeface = TextFonts.find(TextFamily.INTER, 700)
   }
   private val shadePaint = Paint()
+  private val selectedPaint = Paint().apply {
+    color = (SELECTED_SHADE shl 24) or (MediaColors.BASE_DARK and 0xFFFFFF)
+  }
+  private val checkPath = Path()
+  private val checkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    color = MediaColors.FOREGROUND
+    style = Paint.Style.STROKE
+    strokeWidth = CHECK_STROKE * density
+    strokeCap = Paint.Cap.ROUND
+    strokeJoin = Paint.Join.ROUND
+  }
+  private val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = MediaColors.PURPLE }
   private val surfacePaint = Paint().apply { color = MediaColors.SURFACE }
 
   private var bitmap: Bitmap? = null
-  private var shownAt = 0L
   private var isEmpty = false
   private var duration: String? = null
   private var stopDuration: (() -> Unit)? = null
@@ -85,6 +99,11 @@ internal class ThumbView(context: Context) : View(context) {
     if (foreground == null) {
       foreground = RippleDrawable(ColorStateList.valueOf(MediaColors.RIPPLE), null, ColorDrawable(Color.WHITE))
     }
+  }
+
+  fun setLongPress(onLongPress: (() -> Unit)?) {
+    setOnLongClickListener(onLongPress?.let { press -> OnLongClickListener { press(); true } })
+    isLongClickable = onLongPress != null
   }
 
   private fun reload() {
@@ -109,10 +128,9 @@ internal class ThumbView(context: Context) : View(context) {
     }
   }
 
-  private fun show(next: Bitmap, isInstant: Boolean) {
+  private fun show(next: Bitmap) {
     bitmap = next
     isEmpty = false
-    shownAt = if (isInstant) 0 else SystemClock.uptimeMillis()
     matrix.cover(next.width, next.height, width, height)
     invalidate()
   }
@@ -159,19 +177,31 @@ internal class ThumbView(context: Context) : View(context) {
 
   override fun onDraw(canvas: Canvas) {
     if (ThumbCells.flying === this) return
-    if (isEmpty) return drawFile(canvas)
-    bitmap?.let { drawImage(canvas, it) }
-    duration?.let { drawDuration(canvas, it) }
+    if (isEmpty) drawFile(canvas)
+    else {
+      bitmap?.let { drawImage(canvas, it) }
+      duration?.let { drawDuration(canvas, it) }
+    }
+    if (isSelected) drawCheck(canvas)
+  }
+
+  private fun drawCheck(canvas: Canvas) {
+    canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), selectedPaint)
+    val x = width - CHECK_INSET * density
+    val y = CHECK_INSET * density
+    canvas.drawCircle(x, y, CHECK_RADIUS * density, badgePaint)
+    checkPath.rewind()
+    checkPath.moveTo(x - 5 * density, y)
+    checkPath.lineTo(x - 1.5f * density, y + 3.5f * density)
+    checkPath.lineTo(x + 5 * density, y - 4 * density)
+    canvas.drawPath(checkPath, checkPaint)
   }
 
   private fun drawImage(canvas: Canvas, image: Bitmap) {
-    val shown = ((SystemClock.uptimeMillis() - shownAt) / FADE).coerceAtMost(1f)
-    imagePaint.alpha = (shown * 255).toInt()
     val save = canvas.save()
     canvas.clipRect(0, 0, width, height)
     canvas.drawBitmap(image, matrix, imagePaint)
     canvas.restoreToCount(save)
-    if (shown < 1f) postInvalidateOnAnimation()
   }
 
   private fun drawDuration(canvas: Canvas, text: String) {

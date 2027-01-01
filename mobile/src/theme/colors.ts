@@ -10,6 +10,7 @@ export const colors = {
     shadow: "#00000077",
     ripple: "#f8f8f833",
     purple: "#b13aec",
+    like: "#ff5555",
     twitch: "#9146ff",
     discord: "#5865f2",
     list: "#efedf4",

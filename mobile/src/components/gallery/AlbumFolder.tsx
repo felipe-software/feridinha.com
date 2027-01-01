@@ -1,6 +1,7 @@
 import { StyledText, Touchable } from "app-controls"
 import { Thumb } from "app-media"
 import { View } from "nitro-ui-renderer"
+import FolderBack from "@/components/gallery/FolderBack"
 import { getMediaFile } from "@/history/mediaFile"
 import type { Album } from "@/history/types"
 import { messages } from "@/i18n"
@@ -25,14 +26,7 @@ const AlbumFolder = ({ album: { name, uploads }, onPress }: Props) => {
     const places = COVER_PLACES.slice(-covers.length)
     return (
         <View layout={{ width: FOLDER_WIDTH, height: FOLDER_HEIGHT }}>
-            <View
-                layout={{ position: "absolute", top: 10, left: 0, width: 56, height: 20 }}
-                style={{ background: colors.folder, cornerRadius: 8, maskedCorners: ["topLeft", "topRight"] }}
-            />
-            <View
-                layout={{ position: "absolute", top: 18, right: 0, bottom: 0, left: 0 }}
-                style={{ background: colors.folder, cornerRadius: 12 }}
-            />
+            <FolderBack color={colors.folder} />
             {covers.toReversed().map((upload, i) => (
                 <View
                     key={upload.name}

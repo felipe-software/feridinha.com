@@ -8,6 +8,7 @@ export declare class Picture extends View {
     public constructor()
 
     uri?: string
+    isPixelArt: boolean
     onReady?: (ratio: number) => void
     onFail?: () => void
 }

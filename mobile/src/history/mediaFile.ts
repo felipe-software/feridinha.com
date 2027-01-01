@@ -11,7 +11,7 @@ const VIDEO_THUMB = "cdn-cgi/media/mode=frame,time=0s,width=720,height=720,fit=s
 
 const files = new WeakMap<Upload, MediaFile>()
 
-const getThumb = (name: string, kind: MediaKind) => {
+export const getThumb = (name: string, kind: MediaKind) => {
     if (kind === "file") return undefined
     const options = kind === "image" ? IMAGE_THUMB : VIDEO_THUMB
     return `${THUMB_URL}/${options}/${THUMB_URL}/${name}`

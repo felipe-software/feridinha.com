@@ -66,11 +66,11 @@ const ShareDisc = ({ isDone, isChoosing, y, choosingArea, doneY, onPress }: Prop
                 height: DISC_SIZE,
             }}
         >
-            {isWaiting && !Device.isMotionReduced && (
-                <DiscRing isLooping size={DISC_SIZE} scale={1.22} duration={1500} />
-            )}
-            {isDone && <DiscRing size={DISC_SIZE} scale={1.9} duration={700} delay={620} />}
             <View ref={mover} layout={FILL}>
+                {isWaiting && !Device.isMotionReduced && (
+                    <DiscRing isLooping size={DISC_SIZE} scale={1.22} duration={1500} />
+                )}
+                {isDone && <DiscRing size={DISC_SIZE} scale={1.9} duration={700} delay={620} />}
                 <Touchable
                     role={isDone ? "hidden" : "button"}
                     label={messages.share}

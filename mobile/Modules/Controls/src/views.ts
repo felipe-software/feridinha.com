@@ -18,6 +18,7 @@ export type TouchableProps = SharedViewProps & {
     blocksTouches?: boolean
     isDisabled?: boolean
     isSelected?: boolean
+    isInvisible?: boolean
     label?: string
     role?: TouchableRole
 }
@@ -72,6 +73,9 @@ export const Touchable = registerView("Touchable", () => new TouchableView(), {
     },
     isSelected: (view, isSelected) => {
         view.isSelected = isSelected ?? false
+    },
+    isInvisible: (view, isInvisible) => {
+        view.isInvisible = isInvisible ?? false
     },
     label: (view, label) => {
         view.label = label

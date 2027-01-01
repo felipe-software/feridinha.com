@@ -17,6 +17,7 @@ class HybridPicture private constructor(view: PictureView, override val nativeSt
   }
 
   override var uri by view::uri
+  override var isPixelArt by view::isPixelArt
   override var onReady: Callback<(Double) -> Unit>? = null
   override var onFail: Callback<() -> Unit>? = null
 

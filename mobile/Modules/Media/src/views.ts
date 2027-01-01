@@ -14,11 +14,14 @@ export type ThumbProps = LeafProps & {
     group?: string
     hasDuration?: boolean
     attempt?: number
+    isSelected?: boolean
     onPress?: () => void
+    onLongPress?: () => void
 }
 
 export type PictureProps = LeafProps & {
     uri: string
+    isPixelArt?: boolean
     onReady?: (ratio: number) => void
     onFail?: () => void
 }
@@ -57,8 +60,14 @@ export const Thumb = registerView("Thumb", () => new ThumbView(), {
     attempt: (view, attempt) => {
         view.attempt = attempt ?? 0
     },
+    isSelected: (view, isSelected) => {
+        view.isSelected = isSelected ?? false
+    },
     onPress: (view, onPress) => {
         view.onPress = onPress
+    },
+    onLongPress: (view, onLongPress) => {
+        view.onLongPress = onLongPress
     },
 })
 
@@ -66,6 +75,9 @@ export const Picture = registerView("Picture", () => new PictureView(), {
     ...viewPropsSetters,
     uri: (view, uri) => {
         view.uri = uri
+    },
+    isPixelArt: (view, isPixelArt) => {
+        view.isPixelArt = isPixelArt ?? false
     },
     onReady: (view, onReady) => {
         view.onReady = onReady

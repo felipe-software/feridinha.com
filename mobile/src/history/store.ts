@@ -1,4 +1,4 @@
-import { clearToken, getToken, hasToken } from "@/auth/session"
+import { clearToken, getToken, hasToken, saveToken } from "@/auth/session"
 import { parseHistory, requestHistory, SessionOverError } from "@/history/requestHistory"
 import { deleteSavedHistory, getSavedVersion, readSavedHistory, saveHistory } from "@/history/savedHistory"
 import type { History, Upload } from "@/history/types"
@@ -75,11 +75,12 @@ export const syncHistory = () => {
 
 const showResponse = (response: string) => {
     if (response === shownResponse) return
-    const history = parseHistory(response)
+    const { history, renewedToken } = parseHistory(response)
     history.uploads.forEach(({ name }) => unlistedUploads.delete(name))
     const listedUploads = history.uploads.filter(({ name }) => !removedNames.has(name))
     showHistory({ ...history, uploads: sortNewestFirst([...unlistedUploads.values(), ...listedUploads]) })
     shownResponse = unlistedUploads.size ? undefined : response
+    if (renewedToken) saveToken(renewedToken)
 }
 
 const loadHistory = async (token: string) => {
@@ -124,8 +125,26 @@ export const removeUpload = (name: string) => {
     if (history) showHistory({ ...history, uploads: history.uploads.filter((upload) => upload.name !== name) })
 }
 
+export const changeUploads = (names: string[], change: Partial<Upload>) => {
+    const apply = (upload: Upload) => (names.includes(upload.name) ? { ...upload, ...change } : upload)
+    unlistedUploads.forEach((upload, name) => unlistedUploads.set(name, apply(upload)))
+    shownResponse = undefined
+    const { history } = store.get()
+    if (history) showHistory({ ...history, uploads: history.uploads.map(apply) })
+}
+
+export const saveAlbum = (id: string, name: string) => {
+    shownResponse = undefined
+    const { history } = store.get()
+    if (!history) return
+    const others = history.albums.filter((album) => album.id !== id)
+    showHistory({ ...history, albums: [...others, { id, name }] })
+}
+
 export const getHistory = () => store.get().history
 
 export const useHistory = store.useState
+export const useUpload = (name: string) =>
+    store.useSelected(({ history }) => history?.uploads.find((upload) => upload.name === name))
 export const useIsLoggedIn = () => store.useSelected(({ isLoggedIn }) => isLoggedIn)
 export const useRefreshes = () => store.useSelected(({ refreshes }) => refreshes)

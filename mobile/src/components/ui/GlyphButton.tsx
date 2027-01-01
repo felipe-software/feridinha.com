@@ -10,14 +10,15 @@ type Props = {
     label: string
     onPress: () => void
     isLoading?: boolean
+    isDisabled?: boolean
     color?: string
 }
 
-const GlyphButton = ({ icon, label, onPress, isLoading, color }: Props) => (
+const GlyphButton = ({ icon, label, onPress, isLoading, isDisabled, color }: Props) => (
     <Touchable
         role="button"
         label={label}
-        isDisabled={isLoading}
+        isDisabled={isLoading || isDisabled}
         ripple={colors.listGlyph}
         onPress={onPress}
         layout={{ width: 48, height: 48, alignItems: "center", justifyContent: "center" }}
