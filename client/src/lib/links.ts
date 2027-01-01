@@ -10,4 +10,5 @@ export const getChromeStoreUrl = (locale: AppLocale) =>
     `https://chromewebstore.google.com/detail/the-little-f-social-media/jkbnnlmhchnebfoodnnpkniehlemffal?hl=${locale}`
 export const getFirefoxStoreUrl = (locale: AppLocale) =>
     `https://addons.mozilla.org/${locale}/firefox/addon/feridinha-com/`
-export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.feridinha.app"
+export const getPlayStoreUrl = (locale: AppLocale) =>
+    `https://play.google.com/store/apps/details?id=com.feridinha.app&hl=${locale}`

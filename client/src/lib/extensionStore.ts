@@ -1,10 +1,10 @@
 import type { AppLocale } from "@/i18n/config"
-import { getChromeStoreUrl, getFirefoxStoreUrl, PLAY_STORE_URL } from "@/lib/links"
+import { getChromeStoreUrl, getFirefoxStoreUrl, getPlayStoreUrl } from "@/lib/links"
 
 const STORES = [
     { platform: "Chrome", getUrl: getChromeStoreUrl, logo: "/logo/chrome.svg" },
     { platform: "Firefox", getUrl: getFirefoxStoreUrl, logo: "/logo/firefox.svg" },
-    { platform: "Android", getUrl: () => PLAY_STORE_URL, logo: "/logo/google-play.svg" },
+    { platform: "Android", getUrl: getPlayStoreUrl, logo: "/logo/google-play.svg" },
 ] as const
 
 const PLATFORM_AGENTS = [
