@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [api, client]
+        project: [api, client, download-worker]
 
     steps:
       - name: Checkout repository
