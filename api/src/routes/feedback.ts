@@ -1,6 +1,8 @@
 import logger from "@/config/logger";
+import { getRequestSite } from "@/config/sites";
 import middlewares from "@/middlewares";
 import database from "@/services/database";
+import posthog from "@/services/posthog";
 import { tryP } from "@/utils/promises";
 import { Review } from "@prisma/client";
 import { Router } from "express";
@@ -114,6 +116,14 @@ route.post(
             logger.error({ msg: "Erro ao criar review", error, body });
             return res.error(req.t("feedback.reviewCreateError"));
         }
+
+        const { id, name } = req.session.user!;
+        posthog.capture(id, "review_created", {
+            name,
+            content: result.content,
+            has_suggestion: Boolean(result.suggestion),
+            site: getRequestSite(req).id,
+        });
 
         res.success(req.t("feedback.reviewCreated"), result);
     })
