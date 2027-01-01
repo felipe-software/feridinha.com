@@ -15,7 +15,7 @@ const cards: TypeCard[] = ["person-add", "dns", "data-object", "auto-awesome"]
 let isActive = true
 let currentInterval: any = null
 
-const FeaturesBox = ({ hasExtension = false }: { hasExtension?: boolean }) => {
+const FeaturesBox = () => {
     const t = useTranslations("Landing")
     const [currentActive, setCurrentActive] = useState<TypeCard | null>("person-add")
     const highlights = useDailyHighlights()
@@ -59,7 +59,7 @@ const FeaturesBox = ({ hasExtension = false }: { hasExtension?: boolean }) => {
             onMouseEnter={disableInterval}
             className={styles.wrapper}
         >
-            <DailyHighlight days={highlights} hasExtension={hasExtension} />
+            <DailyHighlight days={highlights} />
             <div
                 className={`${cardStyles["card"]} ${cardStyles["card-person-add"]} ${
                     currentActive === "person-add" ? cardStyles["active"] : ""
