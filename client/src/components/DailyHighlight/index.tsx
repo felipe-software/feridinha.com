@@ -29,8 +29,9 @@ const DailyHighlight = ({ days }: { days: Highlight[][] }) => {
         <HighlightShowcase
             $letter={{ x: 0, y: 0 }}
             $hasExtras={files.length > 1}
-            $hasTabs={isOpen && hasTabs}
+            $hasTabs={hasTabs}
             data-tutorial="true"
+            data-highlight="true"
             data-open={isOpen}
         >
             <Slogan className="main-text no-select">{tLanding.rich("heroTitle", { f: (chunks) => chunks })}</Slogan>

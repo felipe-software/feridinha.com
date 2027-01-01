@@ -80,6 +80,12 @@
     .wrapper:has([data-extension-stores]) {
         margin-bottom: 32rem;
     }
+    .wrapper:has([data-highlight="true"]) {
+        max-width: 35rem;
+        margin: 0;
+        padding: 0;
+        transition: none !important;
+    }
     .wrapper > h2 {
         font-size: 2.5rem;
     }
