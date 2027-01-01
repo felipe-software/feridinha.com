@@ -19,10 +19,20 @@ class HybridThumb private constructor(private val view: ThumbView, override val 
   override var hasDuration by view::hasDuration
   override var attempt by view::attempt
 
+  override var isSelected: Boolean
+    get() = view.isSelected
+    set(value) { view.isSelected = value }
+
   override var onPress: Callback<() -> Unit>? = null
     set(value) {
       field = value
       view.setPress(value?.let { { it.callOnUI(ErrorSource.UI_CALLBACK) } })
+    }
+
+  override var onLongPress: Callback<() -> Unit>? = null
+    set(value) {
+      field = value
+      view.setLongPress(value?.let { { it.callOnUI(ErrorSource.UI_CALLBACK) } })
     }
 
   companion object : HybridThumbSpec.Companion {

@@ -8,12 +8,14 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.RectF
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.animation.PathInterpolator
+import androidx.core.view.ViewCompat
 import com.margelo.nitro.renderer.Frame
 import com.margelo.nitro.renderer.NitroViewGroup
 import com.margelo.nitro.renderer.ViewState
@@ -52,6 +54,7 @@ internal class PhotoPagerView(context: Context) : NitroViewGroup(context) {
   private val density = resources.displayMetrics.density
   private val slop = ViewConfiguration.get(context).scaledTouchSlop
   private val pagesState = ViewState(pages)
+  private val covered = mutableListOf<View>()
   private var stage = StagePose.open.copy(opacity = 0f, backdrop = 0f, openness = 0f)
   private var flight: ValueAnimator? = null
   private var hasOpened = false
@@ -70,6 +73,10 @@ internal class PhotoPagerView(context: Context) : NitroViewGroup(context) {
     setWillNotDraw(false)
     pages.tag = pagesState
     addView(pages)
+    ViewCompat.addOnUnhandledKeyEventListener(this) { _, event ->
+      if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_VOLUME_UP) deck?.unmute()
+      false
+    }
   }
 
   override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) {
@@ -205,9 +212,17 @@ internal class PhotoPagerView(context: Context) : NitroViewGroup(context) {
   }
 
   private fun coverSiblings(isCovered: Boolean) {
+    if (!isCovered) {
+      covered.forEach { it.visibility = VISIBLE }
+      covered.clear()
+      return
+    }
     val group = parent as? ViewGroup ?: return
     for (index in 0 until group.indexOfChild(this)) {
-      group.getChildAt(index).visibility = if (isCovered) INVISIBLE else VISIBLE
+      val sibling = group.getChildAt(index)
+      if (sibling.visibility != VISIBLE) continue
+      sibling.visibility = INVISIBLE
+      covered += sibling
     }
   }
 

@@ -12,5 +12,7 @@ export declare class Thumb extends View {
     group?: string
     hasDuration: boolean
     attempt: number
+    isSelected: boolean
     onPress?: () => void
+    onLongPress?: () => void
 }

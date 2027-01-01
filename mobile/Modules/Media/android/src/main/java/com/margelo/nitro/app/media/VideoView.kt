@@ -66,6 +66,11 @@ internal class VideoView(context: Context) : ViewGroup(context), Player.Listener
     player = null
   }
 
+  override fun onVisibilityAggregated(isVisible: Boolean) {
+    super.onVisibilityAggregated(isVisible)
+    player?.playWhenReady = isVisible
+  }
+
   override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =
     setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec))
 

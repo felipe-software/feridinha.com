@@ -7,7 +7,13 @@
             "bun": "1.5.0",
             "autoIncrement": true,
             "android": {
-                "image": "ubuntu-26.04-jdk-17-ndk-r27b-sdk-57"
+                "image": "ubuntu-26.04-jdk-17-ndk-r27b-sdk-57",
+                "env": {
+                    "ORG_GRADLE_PROJECT_nitroUIAbis": "arm64-v8a",
+                    "CMAKE_C_COMPILER_LAUNCHER": "ccache",
+                    "CMAKE_CXX_COMPILER_LAUNCHER": "ccache",
+                    "CCACHE_COMPILERCHECK": "content"
+                }
             }
         },
         "preview": {

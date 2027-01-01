@@ -5,7 +5,7 @@ import personIcon from "@/icons/solar/user-bold.svg"
 import { colors } from "@/theme/colors"
 import { FILL } from "@/theme/layout"
 
-const AVATAR_SIZE = 56
+const AVATAR_SIZE = 76
 
 const Avatar = ({ image }: { image?: string }) => (
     <View
@@ -18,7 +18,7 @@ const Avatar = ({ image }: { image?: string }) => (
         }}
         style={{ background: colors.surface, cornerRadius: AVATAR_SIZE / 2 }}
     >
-        <Icon image={personIcon} size={22} />
+        <Icon image={personIcon} size={30} />
         {image && <Picture uri={image} layout={FILL} />}
     </View>
 )
