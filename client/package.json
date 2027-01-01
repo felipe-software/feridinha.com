@@ -11,7 +11,7 @@
     "build:logo": "bun scripts/buildLogo.ts"
   },
   "dependencies": {
-    "@discordapp/twemoji": "^16.0.1",
+    "@discordapp/twemoji": "^17.0.3",
     "@hookform/resolvers": "^5.9.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@tanstack/react-query": "^5.108.9",
