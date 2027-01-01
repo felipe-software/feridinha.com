@@ -38,7 +38,12 @@ const HighlightCarousel = ({ files, position, onPositionChange }: HighlightCarou
             <Track ref={trackRef} onScroll={handleScroll}>
                 {files.map((file, index) => (
                     <Slide key={file.name}>
-                        <FittedMedia file={file} isActive={index === position} hasControls={index === position} />
+                        <FittedMedia
+                            file={file}
+                            isActive={index === position}
+                            hasControls={index === position}
+                            hasPoster
+                        />
                         {index !== position && (
                             <PeekButton
                                 type="button"
