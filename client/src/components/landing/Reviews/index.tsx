@@ -4,19 +4,30 @@ import { useModalStore } from "@/hooks/useModalStore"
 import CreateReviewPage from "@/app/[locale]/create-review/page"
 import { useHomeReviews } from "@/hooks/useHomeReviews"
 import type { HomeReviews } from "@/services/api"
-import { useFormatter, useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useEffect } from "react"
 import { LuBan, LuCheckCheck, LuHourglass, LuPencil } from "react-icons/lu"
 import { toast } from "react-toastify"
-import { Box, CarouselBase, Container } from "./styles"
-import Image from "next/image"
+import ReviewRow from "./ReviewRow"
+import { Container, Rows } from "./styles"
+
+const ROW_COUNT = 3
 
 export default function Reviews({ initialReviews }: { initialReviews?: HomeReviews }) {
     const modalStore = useModalStore()
     const t = useTranslations("Reviews")
-    const format = useFormatter()
+    const locale = useLocale()
     const { data, error, isPending: isLoading } = useHomeReviews(initialReviews)
     const reviews = data?.public
+    const localizedReviews = (reviews ?? []).map((review) => ({
+        ...review,
+        content: (locale === "en" && review.contentEn) || review.content,
+    }))
+    const reviewsByLength = localizedReviews.sort((a, b) => a.content.length - b.content.length)
+    const rowSize = Math.ceil(reviewsByLength.length / ROW_COUNT)
+    const rows = Array.from({ length: ROW_COUNT }, (_, index) =>
+        reviewsByLength.slice(index * rowSize, (index + 1) * rowSize),
+    ).filter((row) => row.length > 0)
     const myReview = data?.yours
     const containerVariants = {
         hidden: {
@@ -107,59 +118,11 @@ export default function Reviews({ initialReviews }: { initialReviews?: HomeRevie
                 Criar review
             </button> */}
 
-                <CarouselBase
-                    infiniteLoop={false}
-                    showStatus={false}
-                    autoPlay={true}
-                    interval={7000}
-                    showThumbs={false}
-                    swipeable={true}
-                    showIndicators={false}
-                    showArrows={true}
-                    stopOnHover={true}
-                    // dynamicHeight={true}
-                >
-                    {(reviews || []).map((review) => (
-                        <Box key={review.id} className="box">
-                            <Image
-                                className="profile-picture no-select"
-                                src={review.user.profileImage}
-                                alt={t("userImageAlt")}
-                                style={{
-                                    aspectRatio: "1/1",
-                                    height: "75%",
-                                    width: "auto",
-                                }}
-                                height={200}
-                                width={200}
-                                loading="lazy"
-                            ></Image>
-                            <div className="about">
-                                <h4>{review.content}</h4>
-                                <span className="user">
-                                    <a
-                                        className="author"
-                                        style={{ color: review.user.color }}
-                                        href={`//twitch.tv/${review.user.name}`}
-                                        target="_blank"
-                                    >
-                                        @{review.user.name}
-                                    </a>
-                                    <p className="profession">
-                                        {t("userSince", {
-                                            date: format.dateTime(new Date(review.user.createdAt), {
-                                                day: "numeric",
-                                                month: "numeric",
-                                                year: "numeric",
-                                            }),
-                                            count: review.user.uploadCount,
-                                        })}
-                                    </p>
-                                </span>
-                            </div>
-                        </Box>
+                <Rows>
+                    {rows.map((row, index) => (
+                        <ReviewRow key={index} reviews={row} isReversed={index % 2 === 1} />
                     ))}
-                </CarouselBase>
+                </Rows>
                 {reviews?.length === 0 && (
                     <p
                         style={{

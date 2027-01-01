@@ -258,6 +258,7 @@ const fetchMyAlbums = async (): Promise<ApiResponse<Album[]>> => {
 export interface Review {
     id: string
     content: string
+    contentEn: string | null
     user: {
         name: string
         uploadCount: number
