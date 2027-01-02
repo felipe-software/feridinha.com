@@ -7,7 +7,7 @@ import { notFound } from "next/navigation"
 import "../globals.css"
 import { Providers } from "@/app/providers"
 import StyledComponentsRegistry from "@/lib/registry"
-import { inter } from "@/lib/fonts"
+import { icons, inter } from "@/lib/fonts"
 import ViewTransitionFix from "@/app/_polyfill"
 // import ViewTransitionsPolyfill from "@/app/_polyfill"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
@@ -55,7 +55,7 @@ export default async function RootLayout({ children, params }: LocaleLayoutProps
                 </head>
                 <ViewTransitionFix />
                 {/* <ViewTransitionsPolyfill /> */}
-                <body className={inter.className} style={{ backgroundColor: "rgb(24, 25, 34)" }}>
+                <body className={`${inter.className} ${icons.variable}`} style={{ backgroundColor: "rgb(24, 25, 34)" }}>
                     <NextIntlClientProvider>
                         <NuqsAdapter>
                             <StyledComponentsRegistry>

@@ -21,7 +21,7 @@ export const Container = styled(motion.div)`
         font-size: 3rem;
         user-select: none;
         span {
-            font-family: "Material Symbols Rounded";
+            font-family: var(--font-icons);
             font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 48;
             transform: translateY(0.075ch);
             color: #50fa7b;

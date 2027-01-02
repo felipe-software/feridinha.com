@@ -48,7 +48,7 @@ export const Card = styled(Tilt)`
     }
 
     .card-icon {
-        font-family: "Material Symbols Rounded";
+        font-family: var(--font-icons);
         font-size: 4rem;
         font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 48;
         transition: opacity 0.3s ease;
