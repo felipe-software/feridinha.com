@@ -78,6 +78,6 @@ if (!process.argv.includes("--write")) {
     }
 
     const font = new Uint8Array(await fontResponse.arrayBuffer())
-    await writeFile(new URL("../public/my_icons.woff2", import.meta.url), font)
-    console.log(`Wrote ${font.byteLength} bytes with ${icons.size} icons to public/my_icons.woff2`)
+    await writeFile(new URL("./assets/fonts/my_icons.woff2", import.meta.url), font)
+    console.log(`Wrote ${font.byteLength} bytes with ${icons.size} icons to src/assets/fonts/my_icons.woff2`)
 }

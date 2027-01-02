@@ -17,7 +17,7 @@
 }
 
 .card .card-icon {
-    font-family: "Material Symbols Rounded";
+    font-family: var(--font-icons);
     font-size: 4rem;
     margin: 0.5rem;
     font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 48;
@@ -29,7 +29,7 @@
 }
 
 .card .card-icon-after {
-    font-family: "Material Symbols Rounded";
+    font-family: var(--font-icons);
     font-size: 4rem;
     position: absolute !important;
     margin-left: 1.5rem;

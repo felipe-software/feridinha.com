@@ -4,12 +4,11 @@
 /* @import "tailwindcss/preflight.css" layer(base); */
 @import "tailwindcss/utilities.css" layer(utilities);
 
+/* Empty zero-width glyphs, so icon names never show as text while the icon font loads. */
 @font-face {
-    font-family: "Material Symbols Rounded";
-    src: url("/my_icons.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 100 700;
-    font-display: swap;
+    font-family: "Icon Placeholder";
+    src: url("data:font/woff2;base64,d09GMgABAAAAAAEgAAoAAAAAAzwAAADZAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAgXIKFDQBNgIkAwYLBgAEIAV7ByAboAKgHoVxm5P0nZfTl1LVp8Tz/3//v7nO3u/1/emhAD9/0LwR6QMOOKKI0jCKr25OMBVbtRqKiB9/kHuEJ54jqBscDxrIQLTJQhmMOFCgA48w6OA2fAUZePt1RrRRkU8rTR7Y6yhMm57L9LV3BAAmGCicK8G59oPWgs2yYILov30NDNAICg1oECq5EEAQvg7lR0//21Xf8Pvx92iIoAwQRq+FZREBAAQQDCUA4AjbjYA4RsCw5VhJ74jpSiGHQ7ebK74qi5dXOiq1S7wpIcHRygLDwPZV9cEC") format("woff2");
+    font-display: block;
 }
 
 :root {
@@ -87,6 +86,15 @@ body {
     font-family: inherit;
 }
 
+/* Firefox only loads a fallback web font that some text already uses. */
+body::after {
+    content: "a";
+    position: absolute;
+    top: 0;
+    visibility: hidden;
+    font-family: "Icon Placeholder";
+}
+
 button,
 input,
 textarea,
@@ -136,7 +144,8 @@ button.reset-button {
 
 .material-icon {
     user-select: none;
-    font-family: "Material Symbols Rounded";
+    font-family: var(--font-icons);
+    min-width: 1em;
     font-weight: normal;
     font-style: normal;
     font-size: 2rem;
@@ -159,8 +168,8 @@ button.reset-button {
 }
 
 .material-symbols-rounded {
-    font-family: "Material Symbols Rounded";
-    font-display: block !important;
+    font-family: var(--font-icons);
+    min-width: 1em;
     font-weight: normal;
     font-style: normal;
     font-size: 24px;
